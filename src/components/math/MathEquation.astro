@@ -1,0 +1,28 @@
+
+---
+import katex from "katex";
+
+interface Props {
+  tex: string;
+  display?: boolean;
+}
+
+const { tex, display = true } = Astro.props;
+
+const html = katex.renderToString(tex, {
+  displayMode: display,
+  throwOnError: false,
+  output: "htmlAndMathml",
+});
+---
+
+<div class="math-equation">
+  <Fragment set:html={html} />
+</div>
+
+<style>
+  .math-equation {
+    overflow-x: auto;
+    padding: 1rem 0;
+  }
+</style>

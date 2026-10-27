@@ -1,0 +1,269 @@
+
+---
+title: "What Is a Vector?"
+description: "Learn vectors from first principles through interactive visualizations, mathematical derivations, and exercises."
+order: 1
+section: "Linear Algebra"
+---
+
+import MathEquation from "../../../components/math/MathEquation.astro";
+import VectorExplorer from "../../../components/interactive/VectorExplorer";
+import NumericExercise from "../../../components/exercises/NumericExercise";
+import { vectorMagnitudeExercise } from "../../../exercises/vectorExercises";
+
+# What Is a Vector?
+
+Vectors are among the most fundamental mathematical objects in linear algebra.
+
+Before we can understand embeddings, attention mechanisms, and residual streams in Transformers, we need to understand what vectors are and how they behave.
+
+In this lesson, you will learn to:
+
+- Interpret vectors geometrically.
+- Represent vectors using coordinates.
+- Understand vector components.
+- Calculate the Euclidean magnitude of a vector.
+- Connect vectors to Transformer representations.
+
+## 1. Intuition — A Vector as Displacement
+
+Imagine standing at the origin of a coordinate system.
+
+You walk **3 units to the right** and **2 units upward**.
+
+Your displacement can be represented by a vector:
+
+<MathEquation
+  tex={String.raw`\mathbf{v} = \begin{bmatrix} 3 \\ 2 \end{bmatrix}`}
+/>
+
+The two numbers are called the **components** of the vector.
+
+- The first component describes horizontal displacement.
+- The second component describes vertical displacement.
+
+We can also write the same vector as:
+
+<MathEquation
+  tex={String.raw`\mathbf{v} = (3, 2)`}
+/>
+
+Geometrically, we can visualize this vector as an arrow pointing from the origin to the point (3, 2).
+
+An arrow is a useful visualization, but the mathematical idea of a vector is more general.
+
+## 2. Interactive Experiment — Explore Vectors
+
+Use the sliders below to change the vector components.
+
+Observe what happens to the arrow when you change its horizontal and vertical components.
+
+<VectorExplorer client:load />
+
+### Things to investigate
+
+**Experiment A — Change the horizontal component**
+
+Keep the vertical component fixed at 2.
+
+Change the horizontal component from 3 to -3.
+
+What happens to the direction of the vector?
+
+**Experiment B — Change the vertical component**
+
+Set the horizontal component to 0.
+
+Change the vertical component from -4 to 4.
+
+What happens to the arrow?
+
+**Experiment C — The zero vector**
+
+Set both components to 0.
+
+What happens to the magnitude?
+
+Notice that the zero vector has magnitude zero and no defined direction.
+
+## 3. Mathematical Derivation — Vector Magnitude
+
+Consider a two-dimensional vector:
+
+<MathEquation
+  tex={String.raw`\mathbf{v} = \begin{bmatrix} v_x \\ v_y \end{bmatrix}`}
+/>
+
+Its components form the horizontal and vertical sides of a right triangle.
+
+The vector itself corresponds to the hypotenuse.
+
+According to the Pythagorean theorem:
+
+<MathEquation
+  tex={String.raw`a^2 + b^2 = c^2`}
+/>
+
+Applying this relationship to our vector gives:
+
+<MathEquation
+  tex={String.raw`v_x^2 + v_y^2 = \|\mathbf{v}\|^2`}
+/>
+
+Taking the nonnegative square root:
+
+<MathEquation
+  tex={String.raw`\boxed{\|\mathbf{v}\| = \sqrt{v_x^2 + v_y^2}}`}
+/>
+
+The symbol <MathEquation tex={String.raw`\|\mathbf{v}\|`} display={false} /> represents the **Euclidean norm**, or magnitude, of the vector.
+
+### Worked Example
+
+Consider:
+
+<MathEquation
+  tex={String.raw`\mathbf{v} = \begin{bmatrix} 3 \\ 2 \end{bmatrix}`}
+/>
+
+Substitute the components into the formula:
+
+<MathEquation
+  tex={String.raw`\|\mathbf{v}\| = \sqrt{3^2 + 2^2}`}
+/>
+
+Square each component:
+
+<MathEquation
+  tex={String.raw`\|\mathbf{v}\| = \sqrt{9 + 4}`}
+/>
+
+Add:
+
+<MathEquation
+  tex={String.raw`\boxed{\|\mathbf{v}\| = \sqrt{13} \approx 3.606}`}
+/>
+
+This is the distance from the origin to the point (3, 2).
+
+### Important Mathematical Properties
+
+The Euclidean norm has several important properties.
+
+**Nonnegativity**
+
+<MathEquation
+  tex={String.raw`\|\mathbf{v}\| \geq 0`}
+/>
+
+A vector's magnitude cannot be negative.
+
+**Zero vector**
+
+<MathEquation
+  tex={String.raw`\|\mathbf{v}\| = 0 \iff \mathbf{v} = \mathbf{0}`}
+/>
+
+Only the zero vector has magnitude zero.
+
+**Scaling**
+
+For any real number <MathEquation tex={String.raw`c`} display={false} />:
+
+<MathEquation
+  tex={String.raw`\|c\mathbf{v}\| = |c|\|\mathbf{v}\|`}
+/>
+
+Multiplying a vector by a scalar changes its magnitude by the absolute value of that scalar.
+
+A negative scalar also reverses the direction of a nonzero vector.
+
+## 4. Test Your Understanding
+
+Now calculate a vector magnitude yourself.
+
+Try solving the problem on paper before entering your answer.
+
+<NumericExercise
+  exercise={vectorMagnitudeExercise}
+  client:load
+/>
+
+Pay attention to the feedback.
+
+If your answer is incorrect, use the explanation to identify what you should reconsider, then try again.
+
+## 5. A More General Mathematical View
+
+So far, we have studied vectors in two dimensions.
+
+But vectors are not limited to two components.
+
+A vector in three-dimensional real coordinate space can be written as:
+
+<MathEquation
+  tex={String.raw`\mathbf{v} = \begin{bmatrix} v_1 \\ v_2 \\ v_3 \end{bmatrix}`}
+/>
+
+More generally, a vector in <MathEquation tex={String.raw`\mathbb{R}^n`} display={false} /> has n real-valued components:
+
+<MathEquation
+  tex={String.raw`\mathbf{v} = \begin{bmatrix} v_1 \\ v_2 \\ \vdots \\ v_n \end{bmatrix}`}
+/>
+
+Its Euclidean magnitude is:
+
+<MathEquation
+  tex={String.raw`\boxed{\|\mathbf{v}\|_2 = \sqrt{\sum_{i=1}^{n} v_i^2}}`}
+/>
+
+The same principle applies whether a vector has 2, 3, 128, or thousands of components.
+
+Later, we will study the formal definition of a vector space and discover why vectors do not have to be represented as geometric arrows.
+
+## 6. Connection to Transformers
+
+Transformers perform computations on vectors.
+
+For example, a token can be associated with an embedding vector:
+
+<MathEquation
+  tex={String.raw`\mathbf{e} \in \mathbb{R}^{d_{\text{model}}}`}
+/>
+
+Here, <MathEquation tex={String.raw`d_{\text{model}}`} display={false} /> is the dimensionality of the model's representation space.
+
+A model with a hidden dimension of 768, for example, uses hidden-state vectors with 768 components.
+
+These components are not ordinary horizontal and vertical distances.
+
+Instead, they are coordinates in a learned representation space.
+
+During a forward pass, Transformer layers transform hidden-state vectors through operations involving matrices, attention, normalization, nonlinear functions, and residual connections.
+
+Understanding vectors is therefore essential for understanding how information is represented and transformed inside a Transformer.
+
+### What We Will Study Later
+
+Our future lessons will build toward questions such as:
+
+- How are token embeddings represented mathematically?
+- What does matrix multiplication do to a hidden-state vector?
+- Why are dot products important in attention?
+- How do residual connections combine vectors?
+- How can mathematical tools help us interpret learned representations?
+
+Each question builds on the mathematics we are learning now.
+
+## 7. Lesson Summary
+
+You have learned that:
+
+- A vector can be represented by a list of components.
+- In two dimensions, vectors can be visualized as arrows.
+- The Euclidean norm measures a vector's magnitude.
+- The Pythagorean theorem explains the two-dimensional magnitude formula.
+- The same norm generalizes to higher dimensions.
+- Transformers operate on high-dimensional vector representations.
+
+**Next lesson:** Vector Addition and Linear Combinations.
