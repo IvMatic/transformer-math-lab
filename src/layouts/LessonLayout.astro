@@ -1,0 +1,60 @@
+
+---
+import BaseLayout from "./BaseLayout.astro";
+import LessonSidebar from "../components/layout/LessonSidebar.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  section: string;
+  order: number;
+  lessonId: string;
+}
+
+const {
+  title,
+  description,
+  section,
+  order,
+  lessonId
+} = Astro.props;
+---
+
+<BaseLayout title={title} description={description}>
+  <div class="lesson-layout">
+    <LessonSidebar currentLessonId={lessonId} />
+
+    <article class="lesson-content">
+      <p class="lesson-category">
+        {section} · Lesson {order}
+      </p>
+
+      <slot />
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .lesson-layout {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .lesson-content {
+    min-width: 0;
+  }
+
+  .lesson-category {
+    color: #64748b;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  @media (max-width: 768px) {
+    .lesson-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
