@@ -1,6 +1,7 @@
 
 ---
 import { getCollection } from "astro:content";
+import { sortLessons } from "../../lib/curriculum";
 
 interface Props {
   currentLessonId: string;
@@ -10,17 +11,7 @@ const { currentLessonId } = Astro.props;
 
 const lessons = await getCollection("lessons");
 
-const sortedLessons = [...lessons].sort((a, b) => {
-  const sectionComparison = a.data.section.localeCompare(
-    b.data.section
-  );
-
-  if (sectionComparison !== 0) {
-    return sectionComparison;
-  }
-
-  return a.data.order - b.data.order;
-});
+const sortedLessons = sortLessons(lessons);
 
 const sections = [...new Set(
   sortedLessons.map((lesson) => lesson.data.section)
