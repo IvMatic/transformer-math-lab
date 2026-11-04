@@ -9,7 +9,11 @@ section: "Linear Algebra"
 import MathEquation from "../../../components/math/MathEquation.astro";
 import VectorExplorer from "../../../components/interactive/VectorExplorer";
 import NumericExercise from "../../../components/exercises/NumericExercise";
-import { vectorMagnitudeExercise } from "../../../exercises/vectorExercises";
+import {
+  vectorMagnitudeExercise,
+  horizontalComponentExercise,
+  scalingMagnitudeExercise
+} from "../../../exercises/vectorExercises";
 import DisplacementExplorer from "../../../components/interactive/DisplacementExplorer";
 
 
@@ -383,20 +387,46 @@ Their directions differ, but their lengths are equal.
 This demonstrates that vector magnitude and vector direction are different properties.
 
 
-## 4. Test Your Understanding
 
-Now calculate a vector magnitude yourself.
+## 4. Lesson Checkpoint — Test Your Understanding
 
-Try solving the problem on paper before entering your answer.
+You have explored vectors geometrically and derived their magnitude.
+
+Now test whether you can apply the ideas independently.
+
+Try solving each question on paper before entering your answer.
+
+### Question 1 — Displacement
+
+<NumericExercise
+  exercise={horizontalComponentExercise}
+  client:load
+/>
+
+### Question 2 — Vector Magnitude
 
 <NumericExercise
   exercise={vectorMagnitudeExercise}
   client:load
 />
 
-Pay attention to the feedback.
+### Question 3 — Scaling
 
-If your answer is incorrect, use the explanation to identify what you should reconsider, then try again.
+<NumericExercise
+  exercise={scalingMagnitudeExercise}
+  client:load
+/>
+
+### Reflect on Your Answers
+
+Before moving on, make sure you can explain:
+
+- Why displacement is calculated as endpoint minus starting point.
+- Why Euclidean magnitude cannot be negative.
+- Why a negative scalar changes direction but not the sign of magnitude.
+
+Being able to explain these relationships is more important than memorizing individual answers.
+
 
 ## 5. A More General Mathematical View
 

@@ -44,5 +44,84 @@ export const vectorMagnitudeExercise: NumericExercise = {
         "You've calculated the squared magnitude. " +
         "What final operation is missing?"
     }
+    
+  ]
+};
+
+
+export const horizontalComponentExercise: NumericExercise = {
+  id: "vector-component-01",
+  title: "Understand Vector Components",
+
+  question:
+    "A vector starts at P = (2, 1) and ends at Q = (-3, 4). " +
+    "What is its horizontal displacement?",
+
+  correctAnswer: -5,
+
+  successFeedback:
+    "Correct! Horizontal displacement is the endpoint's " +
+    "x-coordinate minus the starting x-coordinate: " +
+    "-3 - 2 = -5.",
+
+  generalHint:
+    "Subtract the starting x-coordinate from the " +
+    "endpoint x-coordinate.",
+
+  mistakes: [
+    {
+      answer: 5,
+      feedback:
+        "You found the correct distance horizontally, " +
+        "but the displacement is signed. " +
+        "Moving left gives a negative horizontal component."
+    },
+    {
+      answer: -1,
+      feedback:
+        "You may have added the x-coordinates instead of " +
+        "subtracting them. Displacement is endpoint minus start."
+    }
+  ]
+};
+
+export const scalingMagnitudeExercise: NumericExercise = {
+  id: "vector-scaling-01",
+  title: "Understand Vector Scaling",
+
+  question:
+    "A vector has magnitude 6. It is multiplied by -3. " +
+    "What is the magnitude of the resulting vector?",
+
+  correctAnswer: 18,
+
+  successFeedback:
+    "Correct! Multiplying by -3 reverses the direction " +
+    "and multiplies the magnitude by 3. " +
+    "The resulting magnitude is 18.",
+
+  generalHint:
+    "The magnitude of a scaled vector depends on " +
+    "the absolute value of the scalar.",
+
+  mistakes: [
+    {
+      answer: -18,
+      feedback:
+        "The negative sign changes the direction, " +
+        "but magnitude cannot be negative."
+    },
+    {
+      answer: 3,
+      feedback:
+        "You may have subtracted the scalar's absolute value. " +
+        "Scaling a vector multiplies its length."
+    },
+    {
+      answer: 2,
+      feedback:
+        "You may have divided the magnitude by 3. " +
+        "Multiplying a vector by -3 triples its length."
+    }
   ]
 };
