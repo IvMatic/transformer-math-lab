@@ -191,97 +191,197 @@ What happens to the magnitude?
 
 Notice that the zero vector has magnitude zero and no defined direction.
 
-## 3. Mathematical Derivation — Vector Magnitude
 
-Consider a two-dimensional vector:
+## 3. Mathematical Derivation — Why Does the Magnitude Formula Work?
 
-<MathEquation
-  tex={String.raw`\mathbf{v} = \begin{bmatrix} v_x \\ v_y \end{bmatrix}`}
-/>
+We can describe a vector using its components, but how do we calculate its length?
 
-Its components form the horizontal and vertical sides of a right triangle.
-
-The vector itself corresponds to the hypotenuse.
-
-According to the Pythagorean theorem:
+Consider the vector:
 
 <MathEquation
-  tex={String.raw`a^2 + b^2 = c^2`}
+  tex={String.raw`\mathbf{v} = \begin{bmatrix}3\\2\end{bmatrix}`}
 />
 
-Applying this relationship to our vector gives:
+It describes a displacement of 3 units horizontally and 2 units vertically.
+
+### Step 1 — Recognize a Right Triangle
+
+Imagine drawing a horizontal line from the origin, followed by a vertical line to the vector's endpoint.
+
+These two components meet at a right angle.
+
+The vector itself connects the starting point directly to the endpoint.
+
+Therefore:
+
+- The horizontal component has length 3.
+- The vertical component has length 2.
+- The vector's magnitude is the length of the hypotenuse.
+
+### Step 2 — Apply the Pythagorean Theorem
+
+For a right triangle with perpendicular sides of lengths a and b, and hypotenuse c:
 
 <MathEquation
-  tex={String.raw`v_x^2 + v_y^2 = \|\mathbf{v}\|^2`}
+  tex={String.raw`a^2+b^2=c^2`}
 />
 
-Taking the nonnegative square root:
+In our example:
 
 <MathEquation
-  tex={String.raw`\boxed{\|\mathbf{v}\| = \sqrt{v_x^2 + v_y^2}}`}
+  tex={String.raw`3^2+2^2=\|\mathbf{v}\|^2`}
 />
 
-The symbol <MathEquation tex={String.raw`\|\mathbf{v}\|`} display={false} /> represents the **Euclidean norm**, or magnitude, of the vector.
+We can simplify:
 
-### Worked Example
+<MathEquation
+  tex={String.raw`9+4=\|\mathbf{v}\|^2`}
+/>
+
+Therefore:
+
+<MathEquation
+  tex={String.raw`\|\mathbf{v}\|^2=13`}
+/>
+
+### Step 3 — Take the Square Root
+
+Our calculation gives the squared magnitude, not the magnitude itself.
+
+To obtain the length, we take the nonnegative square root:
+
+<MathEquation
+  tex={String.raw`\boxed{\|\mathbf{v}\|=\sqrt{13}\approx3.606}`}
+/>
+
+The vector's magnitude is approximately 3.606 units.
+
+### Step 4 — Generalize the Result
+
+Now consider any two-dimensional vector:
+
+<MathEquation
+  tex={String.raw`\mathbf{v}=\begin{bmatrix}v_x\\v_y\end{bmatrix}`}
+/>
+
+The horizontal and vertical components are perpendicular.
+
+The lengths of the two sides are |v_x| and |v_y|.
+
+Applying the Pythagorean theorem:
+
+<MathEquation
+  tex={String.raw`|v_x|^2+|v_y|^2=\|\mathbf{v}\|^2`}
+/>
+
+Since squaring removes the sign:
+
+<MathEquation
+  tex={String.raw`v_x^2+v_y^2=\|\mathbf{v}\|^2`}
+/>
+
+Finally:
+
+<MathEquation
+  tex={String.raw`\boxed{\|\mathbf{v}\|=\sqrt{v_x^2+v_y^2}}`}
+/>
+
+This is the Euclidean norm of a vector in two dimensions.
+
+### Why Doesn't a Negative Component Produce a Negative Length?
 
 Consider:
 
 <MathEquation
-  tex={String.raw`\mathbf{v} = \begin{bmatrix} 3 \\ 2 \end{bmatrix}`}
+  tex={String.raw`\mathbf{v}=\begin{bmatrix}-3\\4\end{bmatrix}`}
 />
 
-Substitute the components into the formula:
+Its magnitude is:
 
 <MathEquation
-  tex={String.raw`\|\mathbf{v}\| = \sqrt{3^2 + 2^2}`}
+  tex={String.raw`\|\mathbf{v}\|=\sqrt{(-3)^2+4^2}`}
 />
 
-Square each component:
+Therefore:
 
 <MathEquation
-  tex={String.raw`\|\mathbf{v}\| = \sqrt{9 + 4}`}
+  tex={String.raw`\|\mathbf{v}\|=\sqrt{9+16}=5`}
 />
 
-Add:
+The negative horizontal component tells us the displacement points left.
 
-<MathEquation
-  tex={String.raw`\boxed{\|\mathbf{v}\| = \sqrt{13} \approx 3.606}`}
-/>
+It does not imply a negative length.
 
-This is the distance from the origin to the point (3, 2).
-
-### Important Mathematical Properties
-
-The Euclidean norm has several important properties.
+### Important Properties
 
 **Nonnegativity**
 
 <MathEquation
-  tex={String.raw`\|\mathbf{v}\| \geq 0`}
+  tex={String.raw`\|\mathbf{v}\|\geq0`}
 />
-
-A vector's magnitude cannot be negative.
 
 **Zero vector**
 
 <MathEquation
-  tex={String.raw`\|\mathbf{v}\| = 0 \iff \mathbf{v} = \mathbf{0}`}
+  tex={String.raw`\|\mathbf{v}\|=0\iff\mathbf{v}=\mathbf{0}`}
 />
-
-Only the zero vector has magnitude zero.
 
 **Scaling**
 
-For any real number <MathEquation tex={String.raw`c`} display={false} />:
+For any real scalar c:
 
 <MathEquation
-  tex={String.raw`\|c\mathbf{v}\| = |c|\|\mathbf{v}\|`}
+  tex={String.raw`\|c\mathbf{v}\|=|c|\|\mathbf{v}\|`}
 />
 
-Multiplying a vector by a scalar changes its magnitude by the absolute value of that scalar.
+Multiplying a vector by c multiplies its magnitude by |c|.
 
-A negative scalar also reverses the direction of a nonzero vector.
+If c is negative, a nonzero vector also reverses direction.
+
+### Check Your Understanding
+
+Before looking at the solution, consider:
+
+If a vector has magnitude 5, what happens to its magnitude when we multiply it by -2?
+
+<details>
+  <summary>Reveal the explanation</summary>
+
+  The new magnitude is 10.
+
+  <MathEquation
+    tex={String.raw`\|-2\mathbf{v}\|=|-2|\|\mathbf{v}\|=2(5)=10`}
+  />
+
+  The negative sign reverses the vector's direction, while its length is doubled.
+</details>
+
+
+### Guided Experiment — Does Direction Affect Magnitude?
+
+Return to the Vector Explorer in Section 2.
+
+Try these vectors:
+
+1. (3, 4)
+2. (-3, 4)
+3. (-3, -4)
+4. (3, -4)
+
+Before moving the sliders, predict the magnitude of each vector.
+
+What do you notice?
+
+All four vectors have the same magnitude:
+
+<MathEquation
+  tex={String.raw`\sqrt{3^2+4^2}=5`}
+/>
+
+Their directions differ, but their lengths are equal.
+
+This demonstrates that vector magnitude and vector direction are different properties.
+
 
 ## 4. Test Your Understanding
 
