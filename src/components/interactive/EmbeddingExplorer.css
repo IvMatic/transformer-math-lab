@@ -1,0 +1,196 @@
+
+.embedding-explorer {
+  margin: 2rem 0;
+  padding: 1.5rem;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+}
+
+.embedding-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.embedding-header h3 {
+  margin: 0;
+}
+
+.embedding-badge {
+  padding: 0.25rem 0.65rem;
+  border-radius: 6px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.embedding-explorer > p {
+  margin-top: 1rem;
+  color: #475569;
+}
+
+.embedding-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin: 2rem 0;
+}
+
+.embedding-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.embedding-slider-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.9rem;
+}
+
+.embedding-controls input {
+  width: 100%;
+  accent-color: #2563eb;
+}
+
+.embedding-result {
+  padding: 1.5rem;
+  background: #f8fafc;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.embedding-result h4 {
+  margin: 0 0 1rem;
+}
+
+.embedding-vector {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+
+.embedding-vector {
+  display: flex;
+  justify-content: center;
+  margin: 1.5rem 0 2rem;
+}
+
+.embedding-matrix {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+
+  min-width: 110px;
+  padding: 0.5rem 1.4rem;
+
+  font-family: ui-monospace, monospace;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.embedding-matrix::before,
+.embedding-matrix::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  border-color: #334155;
+  border-style: solid;
+}
+
+.embedding-matrix::before {
+  left: 0;
+  border-width: 2px 0 2px 3px;
+}
+
+.embedding-matrix::after {
+  right: 0;
+  border-width: 2px 3px 2px 0;
+}
+
+.embedding-value {
+  display: block;
+  line-height: 1.45;
+}
+
+
+.embedding-magnitude {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  border-top: 1px solid #e2e8f0;
+  padding-top: 1rem;
+}
+
+.embedding-magnitude strong {
+  font-size: 1.5rem;
+  color: #1d4ed8;
+}
+
+
+.embedding-calculation {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+
+  border-top: 1px solid #e2e8f0;
+  text-align: center;
+}
+
+.embedding-formula {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 0.95rem;
+  color: #475569;
+}
+
+.embedding-formula-result {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #1d4ed8;
+}
+
+
+.embedding-explorer button {
+  margin-top: 1.25rem;
+  padding: 0.7rem 1.1rem;
+
+  background: #ffffff;
+  color: #334155;
+
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.embedding-explorer button:hover {
+  background: #f1f5f9;
+}
+
+@media (max-width: 550px) {
+  .embedding-controls {
+    grid-template-columns: 1fr;
+  }
+}

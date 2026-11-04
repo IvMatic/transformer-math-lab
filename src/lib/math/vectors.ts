@@ -17,3 +17,9 @@ export function addVectors(
     y: a.y + b.y,
   };
 }
+
+export function euclideanNorm(
+  components: readonly number[]
+): number {
+  return Math.hypot(...components);
+}

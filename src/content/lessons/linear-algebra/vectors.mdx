@@ -15,6 +15,7 @@ import {
   scalingMagnitudeExercise
 } from "../../../exercises/vectorExercises";
 import DisplacementExplorer from "../../../components/interactive/DisplacementExplorer";
+import EmbeddingExplorer from "../../../components/interactive/EmbeddingExplorer";
 
 
 # What Is a Vector?
@@ -506,6 +507,68 @@ Therefore:
 />
 
 The same Euclidean norm that we derived from a two-dimensional right triangle also works in higher-dimensional Euclidean spaces.
+
+
+### Interactive Investigation — Explore a 4D Vector
+
+A four-dimensional vector cannot be displayed directly
+as an ordinary arrow on a two-dimensional screen.
+
+But we can still investigate its coordinates and
+calculate its Euclidean norm.
+
+Before moving the sliders, consider:
+
+**What happens to the magnitude if every coordinate
+is set to zero?**
+
+<EmbeddingExplorer client:load />
+
+### Try These Experiments
+
+**Experiment A — The zero vector**
+
+Set every coordinate to 0.
+
+What is the magnitude?
+
+**Experiment B — One nonzero coordinate**
+
+Set the first coordinate to 1 and all remaining
+coordinates to 0.
+
+What is the magnitude?
+
+**Experiment C — Negative coordinates**
+
+Change the first coordinate from 1 to -1.
+
+Does its magnitude change?
+
+**Experiment D — Several nonzero coordinates**
+
+Set the vector to:
+
+<MathEquation
+  tex={String.raw`\mathbf{e}=\begin{bmatrix}0.5\\0.5\\0.5\\0.5\end{bmatrix}`}
+/>
+
+Predict its magnitude before checking the result.
+
+### Mathematical Insight
+
+The Euclidean norm depends on the squares of all
+the coordinates.
+
+Changing the sign of one coordinate does not
+change the norm.
+
+Adding additional nonzero components can increase
+the norm.
+
+These relationships remain valid in higher-dimensional
+Euclidean spaces.
+
 
 ### How Tokens Become Vectors
 

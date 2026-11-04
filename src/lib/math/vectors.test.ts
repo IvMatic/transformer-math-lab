@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   vectorMagnitude,
   addVectors,
+  euclideanNorm,
 } from "./vectors";
 
 describe("Vector mathematics", () => {
@@ -31,5 +32,29 @@ describe("Vector mathematics", () => {
     );
 
     expect(result).toEqual({ x: 1, y: 7 });
+  });
+});
+
+
+describe("Higher-dimensional Euclidean norm", () => {
+  it("calculates the norm of a 4D vector", () => {
+    const result = euclideanNorm([0.2, -0.5, 0.8, 0.1]);
+
+    expect(result).toBeCloseTo(Math.sqrt(0.94), 10);
+  });
+
+  it("calculates the norm of a zero vector", () => {
+    expect(euclideanNorm([0, 0, 0, 0])).toBe(0);
+  });
+
+  it("does not change the norm when a sign changes", () => {
+    const positive = euclideanNorm([1, 0, 0, 0]);
+    const negative = euclideanNorm([-1, 0, 0, 0]);
+
+    expect(positive).toBe(negative);
+  });
+
+  it("calculates a four-dimensional unit vector", () => {
+    expect(euclideanNorm([0.5, 0.5, 0.5, 0.5])).toBe(1);
   });
 });
