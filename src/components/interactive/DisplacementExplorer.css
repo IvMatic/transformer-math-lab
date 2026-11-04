@@ -1,0 +1,65 @@
+
+.displacement-explorer {
+  max-width: 650px;
+  margin: 2rem auto;
+  padding: 1.5rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.displacement-explorer h3 {
+  margin-top: 0;
+}
+
+.displacement-explorer svg {
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  margin: 1rem auto;
+  background: #fafcff;
+  border-radius: 8px;
+}
+
+.displacement-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin: 1.5rem 0;
+}
+
+.displacement-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.displacement-controls input {
+  width: 100%;
+}
+
+.displacement-result {
+  padding: 1rem;
+  background: #f1f5f9;
+  border-radius: 8px;
+}
+
+.displacement-result p {
+  margin-bottom: 0.25rem;
+}
+
+.displacement-explorer button {
+  margin-top: 1rem;
+  padding: 0.65rem 1rem;
+  background: white;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+@media (max-width: 500px) {
+  .displacement-controls {
+    grid-template-columns: 1fr;
+  }
+}

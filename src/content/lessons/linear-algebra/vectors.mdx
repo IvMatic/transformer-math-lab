@@ -10,47 +10,152 @@ import MathEquation from "../../../components/math/MathEquation.astro";
 import VectorExplorer from "../../../components/interactive/VectorExplorer";
 import NumericExercise from "../../../components/exercises/NumericExercise";
 import { vectorMagnitudeExercise } from "../../../exercises/vectorExercises";
+import DisplacementExplorer from "../../../components/interactive/DisplacementExplorer";
+
 
 # What Is a Vector?
 
-Vectors are among the most fundamental mathematical objects in linear algebra.
+Imagine that you are standing at the origin of a coordinate system.
 
-Before we can understand embeddings, attention mechanisms, and residual streams in Transformers, we need to understand what vectors are and how they behave.
+Someone gives you two instructions:
 
-In this lesson, you will learn to:
+- Move 3 units to the right.
+- Move 2 units upward.
 
-- Interpret vectors geometrically.
-- Represent vectors using coordinates.
-- Understand vector components.
-- Calculate the Euclidean magnitude of a vector.
-- Connect vectors to Transformer representations.
+Where will you end up?
 
-## 1. Intuition — A Vector as Displacement
+You might answer: **at the point (3, 2).**
 
-Imagine standing at the origin of a coordinate system.
+But there is a deeper mathematical question:
 
-You walk **3 units to the right** and **2 units upward**.
+**How can we describe the movement itself, independently of where we started?**
 
-Your displacement can be represented by a vector:
+That is one of the ideas vectors allow us to express.
+
+A vector can describe a displacement: a change in position with a direction and magnitude.
+
+In this lesson, we will explore how vectors are represented, how their components determine their geometry, and why vectors play a central role in Transformer models.
+
+## Learning Objectives
+
+By the end of this lesson, you should be able to:
+
+- Distinguish between a point and a displacement vector.
+- Interpret positive, negative, and zero vector components.
+- Represent a vector using coordinates.
+- Derive the Euclidean norm using the Pythagorean theorem.
+- Explain how vectors generalize to higher dimensions.
+- Recognize why Transformer models operate on vector representations.
+
+
+
+## 1. Intuition — Points and Displacement Vectors
+
+A point tells us **where something is**.
+
+A displacement vector tells us **how position changes**.
+
+For example, let:
 
 <MathEquation
-  tex={String.raw`\mathbf{v} = \begin{bmatrix} 3 \\ 2 \end{bmatrix}`}
+  tex={String.raw`P = (1,1), \qquad Q = (4,3)`}
 />
 
-The two numbers are called the **components** of the vector.
+To move from point P to point Q, we travel:
 
-- The first component describes horizontal displacement.
-- The second component describes vertical displacement.
+- 3 units horizontally.
+- 2 units vertically.
 
-We can also write the same vector as:
+We can calculate this displacement by subtracting the coordinates:
 
 <MathEquation
-  tex={String.raw`\mathbf{v} = (3, 2)`}
+  tex={String.raw`\overrightarrow{PQ} = \begin{bmatrix}4-1\\3-1\end{bmatrix} = \begin{bmatrix}3\\2\end{bmatrix}`}
 />
 
-Geometrically, we can visualize this vector as an arrow pointing from the origin to the point (3, 2).
+Now consider two different points:
 
-An arrow is a useful visualization, but the mathematical idea of a vector is more general.
+<MathEquation
+  tex={String.raw`R = (-2,0), \qquad S = (1,2)`}
+/>
+
+Their displacement is:
+
+<MathEquation
+  tex={String.raw`\overrightarrow{RS} = \begin{bmatrix}1-(-2)\\2-0\end{bmatrix} = \begin{bmatrix}3\\2\end{bmatrix}`}
+/>
+
+Notice something important:
+
+<MathEquation
+  tex={String.raw`\boxed{\overrightarrow{PQ} = \overrightarrow{RS}}`}
+/>
+
+Although the two arrows start at different points, they represent the **same displacement vector**.
+
+In ordinary Euclidean geometry, we can move a free vector without changing its mathematical identity, provided its direction and magnitude remain unchanged.
+
+### Vector Components
+
+We usually write a two-dimensional vector as:
+
+<MathEquation
+  tex={String.raw`\mathbf{v} = \begin{bmatrix}v_x\\v_y\end{bmatrix}`}
+/>
+
+Here:
+
+- `v_x` represents the horizontal component.
+- `v_y` represents the vertical component.
+
+For our displacement:
+
+<MathEquation
+  tex={String.raw`\mathbf{v} = \begin{bmatrix}3\\2\end{bmatrix}`}
+/>
+
+The first component is positive, so the displacement points to the right.
+
+The second component is positive, so the displacement points upward.
+
+If a component is negative, its corresponding displacement is in the opposite direction.
+
+### A Useful Distinction
+
+A point such as (3, 2) and a vector with components (3, 2) use similar notation, but they represent different mathematical ideas.
+
+A point specifies a location relative to a coordinate system.
+
+A displacement vector specifies a change in position.
+
+Once we choose an origin, we can also associate a point with its **position vector**: the vector from the origin to that point.
+
+That is why points and vectors often appear interchangeable in introductory coordinate diagrams, even though the underlying concepts are distinct.
+
+### Interactive Investigation — Does Position Matter?
+
+The blue vector starts at the origin.
+
+The orange vector can start anywhere within the
+allowed coordinate range.
+
+Before moving the sliders, predict:
+
+**Will changing the orange vector's starting
+position change its components?**
+
+<DisplacementExplorer client:load />
+
+Move the orange vector to at least three different
+positions.
+
+For each position, subtract the starting coordinates
+from the endpoint coordinates.
+
+What stays constant?
+
+**Key insight:** Translating a free vector does not
+change its components, direction, or magnitude.
+
 
 ## 2. Interactive Experiment — Explore Vectors
 
