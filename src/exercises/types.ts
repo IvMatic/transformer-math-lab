@@ -12,3 +12,18 @@ export interface NumericExercise {
     feedback: string;
   }[];
 }
+
+
+export interface MultipleChoiceOption {
+  id: string;
+  text: string;
+  feedback: string;
+}
+
+export interface MultipleChoiceExercise {
+  id: string;
+  title: string;
+  question: string;
+  options: MultipleChoiceOption[];
+  correctOptionId: string;
+}

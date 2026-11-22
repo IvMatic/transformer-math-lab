@@ -17,6 +17,10 @@ import {
 import DisplacementExplorer from "../../../components/interactive/DisplacementExplorer";
 import EmbeddingExplorer from "../../../components/interactive/EmbeddingExplorer";
 import ConceptCard from "../../../components/learning/ConceptCard.astro";
+import VectorConstruction from "../../../components/animations/VectorConstruction";
+import MultipleChoiceExercise from "../../../components/exercises/MultipleChoiceExercise";
+
+import { vectorTranslationExercise } from "../../../exercises/vectorExercises";
 
 
 # What Is a Vector?
@@ -180,7 +184,41 @@ What stays constant?
 change its components, direction, or magnitude.
 
 
+### Conceptual Challenge
+
+You have seen how a vector can move between different
+positions.
+
+Now test whether you understand which properties
+remain unchanged.
+
+<MultipleChoiceExercise
+  exercise={vectorTranslationExercise}
+  client:load
+/>
+
+
+
 ## 2. Interactive Experiment — Explore Vectors
+
+
+### Visual Explanation — How a Vector Is Constructed
+
+A displacement in two dimensions can be described using
+a horizontal and a vertical component.
+
+Play the animation below to see how these components
+combine into a single displacement vector.
+
+<VectorConstruction client:visible />
+
+Notice that the orange and green movements describe
+changes along the coordinate axes, while the blue vector
+represents the total displacement.
+
+The resulting vector depends on the starting and ending
+points, not on the particular path taken between them.
+
 
 Use the sliders below to change the vector components.
 

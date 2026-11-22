@@ -1,5 +1,8 @@
 
-import type { NumericExercise } from "./types";
+import type {
+  NumericExercise,
+  MultipleChoiceExercise
+} from "./types";
 import { vectorMagnitude } from "../lib/math/vectors";
 
 const vector = { x: -3, y: 4 };
@@ -124,4 +127,47 @@ export const scalingMagnitudeExercise: NumericExercise = {
         "Multiplying a vector by -3 triples its length."
     }
   ]
+};
+
+export const vectorTranslationExercise: MultipleChoiceExercise = {
+  id: "vector-translation-01",
+
+  title: "Does Position Matter?",
+
+  question:
+    "What happens to a free vector when we " +
+    "translate it to a different starting point?",
+
+  correctOptionId: "c",
+
+  options: [
+    {
+      id: "a",
+      text: "Only its magnitude changes.",
+      feedback:
+        "Translation does not change the length " +
+        "of a free vector.",
+    },
+    {
+      id: "b",
+      text: "Only its direction changes.",
+      feedback:
+        "Moving the entire vector preserves " +
+        "its direction.",
+    },
+    {
+      id: "c",
+      text: "Neither its direction nor magnitude changes.",
+      feedback:
+        "Correct! Translating a free vector preserves " +
+        "both its direction and magnitude.",
+    },
+    {
+      id: "d",
+      text: "Both its direction and magnitude change.",
+      feedback:
+        "The starting and ending positions change, " +
+        "but their difference remains constant.",
+    },
+  ],
 };
