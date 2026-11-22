@@ -16,6 +16,7 @@ import {
 } from "../../../exercises/vectorExercises";
 import DisplacementExplorer from "../../../components/interactive/DisplacementExplorer";
 import EmbeddingExplorer from "../../../components/interactive/EmbeddingExplorer";
+import ConceptCard from "../../../components/learning/ConceptCard.astro";
 
 
 # What Is a Vector?
@@ -98,6 +99,23 @@ Notice something important:
 Although the two arrows start at different points, they represent the **same displacement vector**.
 
 In ordinary Euclidean geometry, we can move a free vector without changing its mathematical identity, provided its direction and magnitude remain unchanged.
+
+
+<ConceptCard
+  title="Position is not displacement"
+  label="Mathematical Insight"
+>
+  A point describes a location.
+
+  A displacement vector describes a change in location.
+
+  Different starting points can produce exactly the same
+  displacement vector.
+
+  <MathEquation
+    tex={String.raw`\overrightarrow{PQ}=\overrightarrow{RS}=\begin{bmatrix}3\\2\end{bmatrix}`}
+  />
+</ConceptCard>
 
 ### Vector Components
 

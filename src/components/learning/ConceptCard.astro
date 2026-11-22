@@ -1,0 +1,55 @@
+
+---
+interface Props {
+  title: string;
+  label?: string;
+}
+
+const {
+  title,
+  label = "Key Concept"
+} = Astro.props;
+---
+
+<section class="concept-card">
+  <p class="concept-label">{label}</p>
+
+  <h3>{title}</h3>
+
+  <div class="concept-content">
+    <slot />
+  </div>
+</section>
+
+<style>
+  .concept-card {
+    margin: 2rem 0;
+    padding: clamp(1rem, 3vw, 1.75rem);
+
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+
+  .concept-label {
+    margin: 0 0 0.75rem;
+    color: var(--color-primary);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  h3 {
+    margin: 0 0 1rem;
+  }
+
+  .concept-content {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .concept-content :global(p:last-child) {
+    margin-bottom: 0;
+  }
+</style>
