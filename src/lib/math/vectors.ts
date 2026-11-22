@@ -23,3 +23,30 @@ export function euclideanNorm(
 ): number {
   return Math.hypot(...components);
 }
+
+
+export function snapToGrid(
+  value: number,
+  step = 1
+): number {
+  return Math.round(value / step) * step || 0;
+}
+
+export function clampCoordinate(
+  value: number,
+  min: number,
+  max: number
+): number {
+  return Math.max(min, Math.min(max, value));
+}
+
+export function hasTargetMagnitude(
+  vector: Vector2,
+  target: number,
+  tolerance = 0.001
+): boolean {
+  return (
+    Math.abs(vectorMagnitude(vector) - target)
+    <= tolerance
+  );
+}

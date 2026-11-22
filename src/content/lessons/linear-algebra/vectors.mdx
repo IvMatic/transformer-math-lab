@@ -24,6 +24,7 @@ import { vectorTranslationExercise } from "../../../exercises/vectorExercises";
 import FillInBlankExercise from "../../../components/exercises/FillInBlankExercise";
 
 import { vectorNormDerivation } from "../../../exercises/vectorExercises";
+import DraggableVector from "../../../components/interactive/DraggableVector";
 
 
 # What Is a Vector?
@@ -414,6 +415,30 @@ Now complete the calculation yourself.
   exercise={vectorNormDerivation}
   client:load
 />
+
+
+### Geometric Challenge — Vectors with Equal Magnitude
+
+Different vectors can have exactly the same magnitude,
+even when their components and directions differ.
+
+Construct a vector whose Euclidean norm is exactly 5.
+
+<DraggableVector
+  targetMagnitude={5}
+  client:load
+/>
+
+The set of all vectors satisfying
+
+<MathEquation
+  tex={String.raw`x^2+y^2=25`}
+/>
+
+forms a circle of radius 5 centered at the origin.
+
+In higher-dimensional Euclidean spaces, the analogous
+set forms a hypersphere.
 
 ### Check Your Understanding
 
