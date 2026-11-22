@@ -27,3 +27,32 @@ export interface MultipleChoiceExercise {
   options: MultipleChoiceOption[];
   correctOptionId: string;
 }
+
+
+
+export interface EquationBlank {
+  id: string;
+  label: string;
+  correctAnswer: number;
+  tolerance?: number;
+  hint: string;
+}
+
+export type EquationPart =
+  | {
+      type: "math";
+      tex: string;
+    }
+  | {
+      type: "blank";
+      blankId: string;
+    };
+
+export interface FillInBlankExercise {
+  id: string;
+  title: string;
+  question: string;
+  parts: EquationPart[];
+  blanks: EquationBlank[];
+  successFeedback: string;
+}

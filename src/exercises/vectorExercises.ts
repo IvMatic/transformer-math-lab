@@ -1,7 +1,8 @@
 
 import type {
   NumericExercise,
-  MultipleChoiceExercise
+  MultipleChoiceExercise,
+  FillInBlankExercise,
 } from "./types";
 import { vectorMagnitude } from "../lib/math/vectors";
 
@@ -170,4 +171,56 @@ export const vectorTranslationExercise: MultipleChoiceExercise = {
         "but their difference remains constant.",
     },
   ],
+};
+
+
+export const vectorNormDerivation: FillInBlankExercise = {
+  id: "vector-norm-derivation-01",
+
+  title: "Complete the Derivation",
+
+  question:
+    "Calculate the Euclidean norm of the vector (3, 4).",
+
+  parts: [
+    {
+      type: "math",
+      tex: String.raw`\|\mathbf v\|_2 = \sqrt{3^2+4^2}`,
+    },
+    {
+      type: "math",
+      tex: "=",
+    },
+    {
+      type: "blank",
+      blankId: "squared-norm",
+    },
+    {
+      type: "math",
+      tex: String.raw`^{1/2}=`,
+    },
+    {
+      type: "blank",
+      blankId: "norm",
+    },
+  ],
+
+  blanks: [
+    {
+      id: "squared-norm",
+      label: "Squared magnitude",
+      correctAnswer: 25,
+      hint: "Calculate 3 squared plus 4 squared.",
+    },
+    {
+      id: "norm",
+      label: "Vector magnitude",
+      correctAnswer: 5,
+      hint: "Calculate the square root of the previous result.",
+    },
+  ],
+
+  successFeedback:
+    "Excellent! You calculated the squared magnitude " +
+    "and then applied the square root.",
 };
