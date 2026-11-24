@@ -2,13 +2,15 @@
 interface Props {
   /** Unique on the page and stable across visits; also scopes introduction completion. */
   id: string;
-  /** Each phase receives content through a named `discover-${id}` slot. */
-  phases: { id: string; title: string }[];
+  /** Optional guided phases; omit to use the plain `discover` slot. */
+  phases?: { id: string; title: string }[];
+  /** Set false to start in Discover on every page load. */
+  rememberIntroduction?: boolean;
 }
 
-const { id, phases } = Astro.props;
-if (!phases.length || new Set(phases.map((phase) => phase.id)).size !== phases.length) {
-  throw new Error("LessonNavigation requires at least one phase with unique phase IDs.");
+const { id, phases = [], rememberIntroduction = true } = Astro.props;
+if (new Set(phases.map((phase) => phase.id)).size !== phases.length) {
+  throw new Error("LessonNavigation requires unique phase IDs.");
 }
 const sections = [
   { id: "discover", title: "Discover" },
@@ -18,7 +20,7 @@ const sections = [
 ];
 ---
 
-<lesson-navigation id={id}>
+<lesson-navigation id={id} data-remember-introduction={String(rememberIntroduction)}>
   <div class="lesson-tabs" role="tablist" aria-label="Lesson sections" hidden>
     {sections.map((section, index) => (
       <button
@@ -40,7 +42,7 @@ const sections = [
       aria-labelledby={`${id}-tab-${section.id}`}
       tabindex="0"
     >
-      {section.id === "discover" ? (
+      {section.id === "discover" && phases.length > 0 ? (
         <>
           {phases.map((phase, index) => (
             <section data-phase aria-labelledby={`${id}-phase-${phase.id}`}>
@@ -68,9 +70,10 @@ const sections = [
       const tabs = Array.from(this.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
       const panels = Array.from(this.querySelectorAll<HTMLElement>('[role="tabpanel"]'));
       const phases = Array.from(this.querySelectorAll<HTMLElement>("[data-phase]"));
-      const previous = this.querySelector<HTMLButtonElement>("[data-previous]")!;
-      const next = this.querySelector<HTMLButtonElement>("[data-continue]")!;
+      const previous = this.querySelector<HTMLButtonElement>("[data-previous]");
+      const next = this.querySelector<HTMLButtonElement>("[data-continue]");
       const completionKey = `transformer-math-lab:introduction:${this.id}:v1`;
+      const rememberIntroduction = this.dataset.rememberIntroduction !== "false";
       let activePhase = 0;
 
       const selectTab = (index: number, focus = false) => {
@@ -83,6 +86,7 @@ const sections = [
       };
 
       const showPhase = (focus = false) => {
+        if (!phases.length || !previous || !next) return;
         phases.forEach((phase, index) => { phase.hidden = index !== activePhase; });
         previous.disabled = activePhase === 0;
         next.textContent = activePhase === phases.length - 1 ? "Continue to Math Theory" : "Continue";
@@ -105,26 +109,31 @@ const sections = [
         });
       });
 
-      previous.addEventListener("click", () => {
+      previous?.addEventListener("click", () => {
         activePhase = Math.max(0, activePhase - 1);
         showPhase(true);
       });
-      next.addEventListener("click", () => {
+      next?.addEventListener("click", () => {
         if (activePhase < phases.length - 1) {
           activePhase += 1;
           showPhase(true);
         } else {
-          try { localStorage.setItem(completionKey, "complete"); } catch { /* Storage is optional. */ }
+          if (rememberIntroduction) {
+            try { localStorage.setItem(completionKey, "complete"); } catch { /* Storage is optional. */ }
+          }
           selectTab(1, true);
         }
       });
 
       let introductionComplete = false;
-      try { introductionComplete = localStorage.getItem(completionKey) === "complete"; } catch { /* Use Discover. */ }
+      if (rememberIntroduction) {
+        try { introductionComplete = localStorage.getItem(completionKey) === "complete"; } catch { /* Use Discover. */ }
+      }
       showPhase();
       selectTab(introductionComplete ? 1 : 0);
       this.querySelector<HTMLElement>(".lesson-tabs")!.hidden = false;
-      this.querySelector<HTMLElement>(".phase-controls")!.hidden = false;
+      const phaseControls = this.querySelector<HTMLElement>(".phase-controls");
+      if (phaseControls) phaseControls.hidden = false;
     }
   }
 
@@ -184,6 +193,9 @@ const sections = [
     padding-top: var(--space-lg);
     overflow-wrap: break-word;
   }
+
+  .lesson-panel :global(.math-equation) { max-width: 100%; overflow-x: auto; }
+  .lesson-panel :global(.katex) { overflow-wrap: normal; }
 
   h2 { margin-top: 0; }
   h2 small {

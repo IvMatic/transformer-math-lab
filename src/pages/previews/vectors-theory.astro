@@ -1,0 +1,62 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import LessonNavigation from "../../components/learning/LessonNavigation.astro";
+import VectorDefinitions from "../../components/lessons/vectors/theory/VectorDefinitions.mdx";
+import VectorMagnitudeTheory from "../../components/lessons/vectors/theory/VectorMagnitudeTheory.mdx";
+import EqualMagnitudeTheory from "../../components/lessons/vectors/theory/EqualMagnitudeTheory.mdx";
+import HigherDimensionalVectors from "../../components/lessons/vectors/theory/HigherDimensionalVectors.mdx";
+
+// The shell requires a Discover entry; this is only a placeholder, not a guided phase.
+const phases = [{ id: "placeholder", title: "Discover — preview placeholder" }];
+---
+
+<BaseLayout title="What Is a Vector? — Theory integration preview">
+  <article class="preview">
+    <h1>What Is a Vector?</h1>
+    <p class="preview-notice">
+      Theory integration preview. Open Math Theory to read the existing mathematical
+      explanations. Discover, Practice, and Transformer are unfinished placeholders.
+      The <a href="/learn/linear-algebra/vectors/">published lesson</a> remains available in full.
+    </p>
+
+    <LessonNavigation id="vectors-theory-preview" phases={phases}>
+      <p slot="discover-placeholder">
+        Discover is not integrated in this preview. No guided investigations have been
+        migrated. Open Math Theory directly or use Continue to Math Theory.
+      </p>
+      <div slot="math-theory" class="theory-content">
+        <h2>Math Theory</h2>
+        <p class="preview-notice">
+          These passages are shared with the published lesson, in their original order.
+          Original section numbers are retained. Interactive investigations and exercises
+          remain in the published lesson.
+        </p>
+        <VectorDefinitions />
+        <VectorMagnitudeTheory />
+        <EqualMagnitudeTheory />
+        <HigherDimensionalVectors />
+      </div>
+      <div slot="practice">
+        <h2>Practice — preview placeholder</h2>
+        <p>Practice is not integrated in this preview. Exercises remain in the published lesson.</p>
+      </div>
+      <div slot="transformer">
+        <h2>Transformer — preview placeholder</h2>
+        <p>Transformer applications are not integrated in this preview. The existing explanations remain in the published lesson.</p>
+      </div>
+    </LessonNavigation>
+  </article>
+</BaseLayout>
+
+<style>
+  .preview {
+    width: 100%;
+    max-width: var(--reading-width);
+    min-width: 0;
+    margin: 0 auto;
+  }
+  .preview-notice { color: var(--color-muted); }
+  .theory-content { min-width: 0; }
+  .theory-content :global(.math-equation) { max-width: 100%; overflow-x: auto; }
+  .theory-content :global(.katex) { overflow-wrap: normal; }
+</style>

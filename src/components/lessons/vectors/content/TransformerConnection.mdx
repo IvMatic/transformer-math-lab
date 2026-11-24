@@ -1,0 +1,221 @@
+import MathEquation from "../../../math/MathEquation.astro";
+import EmbeddingExplorer from "../../../interactive/EmbeddingExplorer";
+
+## 6. Connection to Transformers — Vectors as Representations
+
+So far, we have visualized vectors as arrows in a two-dimensional coordinate system.
+
+But vectors are not limited to physical displacement or geometric arrows.
+
+A vector can also represent numerical information.
+
+This is fundamental to understanding Transformers.
+
+### From Two Dimensions to Many Dimensions
+
+Consider the vector:
+
+<MathEquation
+  tex={String.raw`\mathbf{v}=\begin{bmatrix}3\\2\end{bmatrix}\in\mathbb{R}^2`}
+/>
+
+It contains two coordinates.
+
+Now consider:
+
+<MathEquation
+  tex={String.raw`\mathbf{e}=\begin{bmatrix}0.2\\-0.5\\0.8\\0.1\end{bmatrix}\in\mathbb{R}^4`}
+/>
+
+This vector has four coordinates.
+
+Although we cannot directly visualize a four-dimensional vector as an ordinary arrow on a flat screen, we can still calculate with it.
+
+For example, its Euclidean norm is:
+
+<MathEquation
+  tex={String.raw`\|\mathbf{e}\|_2=\sqrt{0.2^2+(-0.5)^2+0.8^2+0.1^2}`}
+/>
+
+Squaring each component gives:
+
+<MathEquation
+  tex={String.raw`\|\mathbf{e}\|_2=\sqrt{0.04+0.25+0.64+0.01}`}
+/>
+
+Therefore:
+
+<MathEquation
+  tex={String.raw`\boxed{\|\mathbf{e}\|_2=\sqrt{0.94}\approx0.970}`}
+/>
+
+The same Euclidean norm that we derived from a two-dimensional right triangle also works in higher-dimensional Euclidean spaces.
+
+
+### Interactive Investigation — Explore a 4D Vector
+
+A four-dimensional vector cannot be displayed directly
+as an ordinary arrow on a two-dimensional screen.
+
+But we can still investigate its coordinates and
+calculate its Euclidean norm.
+
+Before moving the sliders, consider:
+
+**What happens to the magnitude if every coordinate
+is set to zero?**
+
+<EmbeddingExplorer client:load />
+
+### Try These Experiments
+
+**Experiment A — The zero vector**
+
+Set every coordinate to 0.
+
+What is the magnitude?
+
+**Experiment B — One nonzero coordinate**
+
+Set the first coordinate to 1 and all remaining
+coordinates to 0.
+
+What is the magnitude?
+
+**Experiment C — Negative coordinates**
+
+Change the first coordinate from 1 to -1.
+
+Does its magnitude change?
+
+**Experiment D — Several nonzero coordinates**
+
+Set the vector to:
+
+<MathEquation
+  tex={String.raw`\mathbf{e}=\begin{bmatrix}0.5\\0.5\\0.5\\0.5\end{bmatrix}`}
+/>
+
+Predict its magnitude before checking the result.
+
+### Mathematical Insight
+
+The Euclidean norm depends on the squares of all
+the coordinates.
+
+Changing the sign of one coordinate does not
+change the norm.
+
+Adding additional nonzero components can increase
+the norm.
+
+These relationships remain valid in higher-dimensional
+Euclidean spaces.
+
+
+### How Tokens Become Vectors
+
+A language model processes text as a sequence of tokens.
+
+Each token is assigned an integer ID from the model's vocabulary.
+
+The Transformer uses a learned embedding table to retrieve a vector for each token ID.
+
+Suppose our hypothetical model has:
+
+- A vocabulary of 10,000 possible token IDs.
+- An embedding dimension of 4.
+
+Its embedding table has the shape:
+
+<MathEquation
+  tex={String.raw`E\in\mathbb{R}^{10000\times4}`}
+/>
+
+Each row contains four learned numbers.
+
+If token 42 has the embedding:
+
+<MathEquation
+  tex={String.raw`\mathbf{e}_{42}=\begin{bmatrix}0.2\\-0.5\\0.8\\0.1\end{bmatrix}`}
+/>
+
+then those four numbers are its embedding coordinates.
+
+**Important:** These values are hypothetical. They do not come from a trained language model.
+
+### What Do Embedding Coordinates Mean?
+
+In our geometric example, the first coordinate represented horizontal displacement and the second represented vertical displacement.
+
+In a Transformer, embedding coordinates generally do not have such simple, predefined physical interpretations.
+
+Their values are learned during model training.
+
+A single coordinate does not necessarily correspond to a particular human-understandable concept.
+
+Representations can also depend on the choice of basis.
+
+Therefore, we should not assume that one coordinate means "positivity," another means "plurality," and another means "animal."
+
+Understanding how information is represented across many dimensions is one of the motivations for mechanistic interpretability research.
+
+### Token Embeddings vs. Hidden States
+
+A token embedding is a learned vector retrieved from the embedding table.
+
+A hidden state is a representation that has been processed by the model.
+
+As information passes through Transformer layers, hidden states are updated using operations involving attention, matrix multiplication, nonlinear functions, and residual connections.
+
+The same token can therefore acquire different contextual representations depending on the surrounding text.
+
+We will study these transformations mathematically in later lessons.
+
+### Why Are We Learning Linear Algebra?
+
+The mathematics of vectors provides the foundation for understanding:
+
+- Token embeddings and hidden-state representations.
+- Vector addition in residual connections.
+- Dot products in attention score calculations.
+- Matrix transformations inside Transformer layers.
+- Mathematical methods used to investigate internal representations.
+
+Our next lessons will develop these operations one at a time.
+
+
+<h3 id="check-your-understanding-1">Check Your Understanding</h3>
+
+Before continuing, try answering these questions:
+
+**Question A:** Can a vector have 768 components even though we cannot draw it directly on a two-dimensional coordinate system?
+
+**Question B:** Does the first coordinate of every Transformer embedding represent the same human-defined semantic feature?
+
+**Question C:** If a vector has four components instead of two, can we still calculate its Euclidean norm?
+
+<details>
+  <summary>Reveal explanations</summary>
+
+  **A:** Yes. A vector in R^768 has 768 real-valued coordinates. Direct visualization in 2D is not required for mathematical validity.
+
+  **B:** No. Learned representation coordinates do not generally have predefined human-understandable meanings.
+
+  **C:** Yes. We square all four components, add them, and take the nonnegative square root.
+
+</details>
+
+
+## 7. Lesson Summary
+
+You have learned that:
+
+- A vector can be represented by a list of components.
+- In two dimensions, vectors can be visualized as arrows.
+- The Euclidean norm measures a vector's magnitude.
+- The Pythagorean theorem explains the two-dimensional magnitude formula.
+- The same norm generalizes to higher dimensions.
+- Transformers operate on high-dimensional vector representations.
+
+**Next lesson:** Vector Addition and Linear Combinations.
