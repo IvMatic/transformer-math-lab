@@ -1,0 +1,113 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+
+const vectorLessons = await getCollection("lessons", (lesson) =>
+  lesson.id === "linear-algebra/vectors" || lesson.id.startsWith("linear-algebra/vectors/")
+);
+
+const topics = [
+  {
+    title: "Vectors",
+    description: "Explore displacement, components, and magnitude, then connect vectors to Transformer representations.",
+    href: "/learn/linear-algebra/topics/vectors/",
+    lessonCount: vectorLessons.length,
+  },
+  {
+    title: "Matrices",
+    description: "Explore how matrices represent linear transformations and organize computations.",
+    href: undefined,
+    lessonCount: 0,
+  },
+];
+---
+
+<BaseLayout
+  title="Linear Algebra"
+  description="Explore vectors and matrices, the mathematical foundations of Transformer representations and transformations."
+>
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="/">Home</a></li>
+      <li><span aria-hidden="true">/</span> <span aria-current="page">Linear Algebra</span></li>
+    </ol>
+  </nav>
+
+  <h1>Linear Algebra</h1>
+  <p class="introduction">
+    Linear algebra studies vectors, vector spaces, and linear transformations.
+    Begin with the geometry of vectors, then build toward the matrix operations
+    that transform representations inside Transformer models.
+  </p>
+
+  <section aria-labelledby="topics-heading">
+    <h2 id="topics-heading">Explore topics</h2>
+    <ul class="topic-grid">
+      {topics.map((topic) => {
+        const available = Boolean(topic.href) && topic.lessonCount > 0;
+        const Card = available ? "a" : "div";
+
+        return (
+          <li>
+            <Card class="topic-card" href={available ? topic.href : undefined}>
+              <h3>{topic.title}</h3>
+              <p>{topic.description}</p>
+              <span class="topic-status">
+                {available
+                  ? `${topic.lessonCount} published ${topic.lessonCount === 1 ? "lesson" : "lessons"} · Start learning →`
+                  : "Coming soon"}
+              </span>
+            </Card>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .breadcrumb { margin-bottom: var(--space-lg); font-size: 0.9rem; }
+  .breadcrumb ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+  .breadcrumb li { margin: 0; }
+  .breadcrumb [aria-current] { color: var(--color-muted); }
+  .introduction { max-width: var(--reading-width); }
+
+  .topic-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-lg);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+  .topic-grid li { min-width: 0; margin: 0; }
+
+  .topic-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: var(--space-lg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-text);
+    text-decoration: none;
+    overflow-wrap: break-word;
+  }
+  .topic-card h3 { margin: 0 0 var(--space-sm); }
+  .topic-card p { margin-bottom: var(--space-lg); }
+  .topic-status { margin-top: auto; color: var(--color-muted); font-size: 0.9rem; }
+  a.topic-card h3,
+  a.topic-card .topic-status { color: var(--color-primary); }
+  a.topic-card .topic-status { font-weight: 600; }
+  a.topic-card:hover { border-color: var(--color-primary); }
+  a.topic-card:hover h3 { text-decoration: underline; }
+  a.topic-card:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; }
+</style>

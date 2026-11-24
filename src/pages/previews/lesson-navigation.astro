@@ -1,0 +1,48 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import LessonNavigation from "../../components/learning/LessonNavigation.astro";
+
+const phases = [
+  { id: "welcome", title: "Explore the navigation" },
+  { id: "try", title: "Keep your place" },
+  { id: "finish", title: "Choose where to go next" },
+];
+---
+
+<BaseLayout title="Lesson navigation preview">
+  <article class="preview">
+    <h1>Lesson navigation preview</h1>
+    <p>This demonstration contains no lesson material. The <a href="/learn/linear-algebra/vectors/">vectors lesson</a> is unchanged.</p>
+
+    <LessonNavigation id="navigation-preview" phases={phases}>
+      <p slot="discover-welcome">Use Continue to explore three phases, or open any section now.</p>
+      <div slot="discover-try">
+        <p>Enter a note, switch sections, then return to Discover. Your phase and note stay in place.</p>
+        <label for="discover-note">Discover note</label>
+        <input id="discover-note" type="text" />
+      </div>
+      <p slot="discover-finish">Continue opens Math Theory. Future visits to this preview start there; Discover stays available.</p>
+      <div slot="math-theory">
+        <h2>Math Theory</h2>
+        <p>This slot will hold the lesson's mathematical explanation after content migration.</p>
+      </div>
+      <div slot="practice">
+        <h2>Practice</h2>
+        <p>This input demonstrates state retention without introducing or copying an exercise.</p>
+        <label for="practice-note">Practice note</label>
+        <input id="practice-note" type="text" />
+      </div>
+      <div slot="transformer">
+        <h2>Transformer</h2>
+        <p>This slot will hold the lesson's Transformer connection after content migration.</p>
+      </div>
+    </LessonNavigation>
+  </article>
+</BaseLayout>
+
+<style>
+  .preview { max-width: var(--reading-width); min-width: 0; margin: 0 auto; }
+  h2 { margin-top: 0; }
+  label { display: block; }
+  input { width: 100%; min-width: 0; min-height: var(--touch-target); }
+</style>

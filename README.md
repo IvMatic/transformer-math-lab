@@ -1,3 +1,38 @@
+# Lesson navigation preview
+
+From `site/`, run `npm run dev -- --background`, then open
+<http://localhost:4321/previews/lesson-navigation/> (use the port printed by Astro
+if 4321 is occupied). Stop the server with `npm run astro -- dev stop`.
+
+The preview uses placeholder text and note inputs; the existing vectors lesson
+is unchanged. Full integration requires a later migration of its content into
+the section and phase slots, without copying the lesson into the preview.
+
+`src/components/learning/LessonNavigation.astro` accepts:
+
+- `id`: a stable, page-unique ID used for accessible relationships and saved
+  introduction completion. Use a different ID for each lesson.
+- `phases`: a nonempty array of `{ id, title }` objects with unique phase IDs.
+- Named slots: `discover-${phase.id}` for each phase, plus `math-theory`,
+  `practice`, and `transformer`. Slots accept Astro markup and existing hydrated
+  interactive components.
+
+All panels and phases remain in the DOM. Switching sections or phases preserves
+mounted exercise state and the current Discover phase. Left/Right arrow keys,
+Home, and End select and focus tabs; Tab enters the selected panel. Previous and
+Continue move between phases; the final Continue opens Math Theory.
+
+First visits start in Discover. Finishing the introduction saves completion in
+local storage, so subsequent visits start in Math Theory. Every section remains
+available at all times. If storage is unavailable, navigation still works and
+new visits start in Discover. Exercise answers and active phases are retained
+only while the page stays mounted, not across reloads. With JavaScript disabled,
+all content is visible and the navigation controls are hidden.
+
+To repeat the first-visit preview, remove
+`transformer-math-lab:introduction:navigation-preview:v1` from this site's local
+storage in browser developer tools, then reload (or use a fresh private window).
+
 # Astro Starter Kit: Minimal
 
 ```sh

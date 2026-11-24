@@ -1,0 +1,210 @@
+---
+interface Props {
+  /** Unique on the page and stable across visits; also scopes introduction completion. */
+  id: string;
+  /** Each phase receives content through a named `discover-${id}` slot. */
+  phases: { id: string; title: string }[];
+}
+
+const { id, phases } = Astro.props;
+if (!phases.length || new Set(phases.map((phase) => phase.id)).size !== phases.length) {
+  throw new Error("LessonNavigation requires at least one phase with unique phase IDs.");
+}
+const sections = [
+  { id: "discover", title: "Discover" },
+  { id: "math-theory", title: "Math Theory" },
+  { id: "practice", title: "Practice" },
+  { id: "transformer", title: "Transformer" },
+];
+---
+
+<lesson-navigation id={id}>
+  <div class="lesson-tabs" role="tablist" aria-label="Lesson sections" hidden>
+    {sections.map((section, index) => (
+      <button
+        type="button"
+        role="tab"
+        id={`${id}-tab-${section.id}`}
+        aria-controls={`${id}-panel-${section.id}`}
+        aria-selected={index === 0 ? "true" : "false"}
+        tabindex={index === 0 ? 0 : -1}
+      >{section.title}</button>
+    ))}
+  </div>
+
+  {sections.map((section) => (
+    <section
+      class="lesson-panel"
+      role="tabpanel"
+      id={`${id}-panel-${section.id}`}
+      aria-labelledby={`${id}-tab-${section.id}`}
+      tabindex="0"
+    >
+      {section.id === "discover" ? (
+        <>
+          {phases.map((phase, index) => (
+            <section data-phase aria-labelledby={`${id}-phase-${phase.id}`}>
+              <h2 id={`${id}-phase-${phase.id}`} tabindex="-1">
+                <small>Phase {index + 1} of {phases.length}</small>
+                {phase.title}
+              </h2>
+              <slot name={`discover-${phase.id}`} />
+            </section>
+          ))}
+          <div class="phase-controls" hidden>
+            <button type="button" data-previous disabled>Previous</button>
+            <button type="button" data-continue>Continue</button>
+          </div>
+        </>
+      ) : <slot name={section.id} />}
+    </section>
+  ))}
+</lesson-navigation>
+
+<script>
+  class LessonNavigation extends HTMLElement {
+    connectedCallback() {
+      // Hide rather than remove content: mounted islands and inputs retain their state.
+      const tabs = Array.from(this.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+      const panels = Array.from(this.querySelectorAll<HTMLElement>('[role="tabpanel"]'));
+      const phases = Array.from(this.querySelectorAll<HTMLElement>("[data-phase]"));
+      const previous = this.querySelector<HTMLButtonElement>("[data-previous]")!;
+      const next = this.querySelector<HTMLButtonElement>("[data-continue]")!;
+      const completionKey = `transformer-math-lab:introduction:${this.id}:v1`;
+      let activePhase = 0;
+
+      const selectTab = (index: number, focus = false) => {
+        tabs.forEach((tab, tabIndex) => {
+          tab.setAttribute("aria-selected", String(tabIndex === index));
+          tab.tabIndex = tabIndex === index ? 0 : -1;
+          panels[tabIndex].hidden = tabIndex !== index;
+        });
+        if (focus) tabs[index].focus();
+      };
+
+      const showPhase = (focus = false) => {
+        phases.forEach((phase, index) => { phase.hidden = index !== activePhase; });
+        previous.disabled = activePhase === 0;
+        next.textContent = activePhase === phases.length - 1 ? "Continue to Math Theory" : "Continue";
+        if (focus) phases[activePhase].querySelector<HTMLElement>("h2")!.focus();
+      };
+
+      tabs.forEach((tab, index) => {
+        tab.addEventListener("click", () => selectTab(index));
+        tab.addEventListener("keydown", (event) => {
+          let target: number;
+          switch (event.key) {
+            case "ArrowRight": target = (index + 1) % tabs.length; break;
+            case "ArrowLeft": target = (index - 1 + tabs.length) % tabs.length; break;
+            case "Home": target = 0; break;
+            case "End": target = tabs.length - 1; break;
+            default: return;
+          }
+          event.preventDefault();
+          selectTab(target, true);
+        });
+      });
+
+      previous.addEventListener("click", () => {
+        activePhase = Math.max(0, activePhase - 1);
+        showPhase(true);
+      });
+      next.addEventListener("click", () => {
+        if (activePhase < phases.length - 1) {
+          activePhase += 1;
+          showPhase(true);
+        } else {
+          try { localStorage.setItem(completionKey, "complete"); } catch { /* Storage is optional. */ }
+          selectTab(1, true);
+        }
+      });
+
+      let introductionComplete = false;
+      try { introductionComplete = localStorage.getItem(completionKey) === "complete"; } catch { /* Use Discover. */ }
+      showPhase();
+      selectTab(introductionComplete ? 1 : 0);
+      this.querySelector<HTMLElement>(".lesson-tabs")!.hidden = false;
+      this.querySelector<HTMLElement>(".phase-controls")!.hidden = false;
+    }
+  }
+
+  if (!customElements.get("lesson-navigation")) {
+    customElements.define("lesson-navigation", LessonNavigation);
+  }
+</script>
+
+<style>
+  lesson-navigation {
+    display: block;
+    min-width: 0;
+  }
+
+  [hidden] { display: none !important; }
+
+  .lesson-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    padding: var(--space-xs);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+  }
+
+  button {
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-background);
+    color: var(--color-text);
+    font-size: 0.9rem;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+  }
+
+  [role="tab"] { flex: 1 1 auto; }
+
+  [aria-selected="true"] {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: white;
+  }
+
+  button:disabled { opacity: 0.55; cursor: default; }
+
+  button:focus-visible,
+  .lesson-panel:focus-visible,
+  h2:focus {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+
+  .lesson-panel {
+    min-width: 0;
+    padding-top: var(--space-lg);
+    overflow-wrap: break-word;
+  }
+
+  h2 { margin-top: 0; }
+  h2 small {
+    display: block;
+    margin-bottom: var(--space-xs);
+    color: var(--color-muted);
+    font-size: 0.85rem;
+    font-weight: 400;
+    letter-spacing: normal;
+  }
+
+  .phase-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    margin-top: var(--space-lg);
+  }
+
+  @media (max-width: 480px) {
+    [role="tab"] { flex: 1 1 calc(50% - var(--space-xs)); }
+    .phase-controls button { flex: 1 1 auto; }
+  }
+</style>
