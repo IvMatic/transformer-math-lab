@@ -154,16 +154,13 @@ const sections = [
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-xs);
-    padding: var(--space-xs);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
+    padding: 0;
   }
 
   button {
     padding: 0.4rem 0.75rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
+    border: 0;
+    border-radius: 0;
     background: var(--color-background);
     color: var(--color-text);
     font-size: 0.9rem;
@@ -174,9 +171,9 @@ const sections = [
   [role="tab"] { flex: 1 1 auto; }
 
   [aria-selected="true"] {
-    background: var(--color-primary);
-    border-color: var(--color-primary);
-    color: white;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
   }
 
   button:disabled { opacity: 0.55; cursor: default; }
@@ -184,8 +181,8 @@ const sections = [
   button:focus-visible,
   .lesson-panel:focus-visible,
   h2:focus {
-    outline: 3px solid var(--color-primary);
-    outline-offset: 3px;
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-offset);
   }
 
   .lesson-panel {

@@ -4,7 +4,7 @@
   margin: 2rem auto;
   padding: 1.5rem;
   background: #ffffff;
-  border: 1px solid #e2e8f0;
+  border: 0;
   border-radius: 14px;
   color: #1e293b;
 }
@@ -93,7 +93,7 @@
 .vector-explorer button {
   margin-top: 1rem;
   padding: 0.65rem 1rem;
-  border: 1px solid #cbd5e1;
+  border: 0;
   border-radius: 8px;
   background: #ffffff;
   cursor: pointer;

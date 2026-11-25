@@ -57,7 +57,7 @@ const {
 <style>
   .site-header {
     width: 100%;
-    background: #ffffff;
+    background: var(--color-background);
     border-bottom: 1px solid var(--color-border);
   }
 
@@ -65,16 +65,16 @@ const {
     width: 100%;
     max-width: var(--site-width);
     margin: 0 auto;
-    padding: 1.25rem 1.5rem;
+    padding: 1.25rem var(--space-lg);
 
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 2rem;
+    gap: var(--space-xl);
   }
 
   .site-logo {
-    color: #0f172a;
+    color: var(--color-heading);
     font-size: 1.2rem;
     font-weight: 700;
     text-decoration: none;
@@ -83,7 +83,7 @@ const {
   .site-nav {
     display: flex;
     align-items: center;
-    gap: 2rem;
+    gap: var(--space-xl);
   }
 
   .site-nav a {
@@ -94,14 +94,14 @@ const {
   }
 
   .site-nav a:hover {
-    color: var(--color-primary);
+    color: var(--color-on-primary);
   }
 
   .site-main {
     width: 100%;
     max-width: var(--site-width);
     margin: 0 auto;
-    padding: 2.5rem 1.5rem;
+    padding: 2.5rem var(--space-lg);
   }
 
   .site-footer {
@@ -112,7 +112,7 @@ const {
   .footer-inner {
     max-width: var(--site-width);
     margin: 0 auto;
-    padding: 2rem 1.5rem;
+    padding: var(--space-xl) var(--space-lg);
   }
 
   .footer-inner p {
@@ -123,8 +123,8 @@ const {
 
   @media (max-width: 768px) {
     .header-inner {
-      padding: 1rem;
-      gap: 1rem;
+      padding: var(--space-md);
+      gap: var(--space-md);
     }
 
     .site-logo {
@@ -132,11 +132,11 @@ const {
     }
 
     .site-nav {
-      gap: 1rem;
+      gap: var(--space-md);
     }
 
     .site-main {
-      padding: 1.5rem 1rem;
+      padding: var(--space-lg) var(--space-md);
     }
   }
 </style>

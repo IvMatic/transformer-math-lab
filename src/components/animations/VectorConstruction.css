@@ -5,7 +5,7 @@
   padding: clamp(1rem, 3vw, 1.75rem);
 
   background: var(--color-background, #fff);
-  border: 1px solid var(--color-border, #e2e8f0);
+  border: 0;
   border-radius: var(--radius-lg, 16px);
 }
 
@@ -106,17 +106,17 @@
 }
 
 .vc-grid {
-  stroke: var(--color-border, #e2e8f0);
+  stroke: var(--math-grid, #e2e8f0);
   stroke-width: 1;
 }
 
 .vc-axis {
-  stroke: var(--color-muted, #64748b);
+  stroke: var(--math-axis, #64748b);
   stroke-width: 1.4;
 }
 
 .vc-axis-label {
-  fill: var(--color-muted, #64748b);
+  fill: var(--math-axis, #64748b);
   font-size: 11px;
 }
 
@@ -167,7 +167,7 @@
 .vc-navigation {
   justify-content: space-between;
   padding-top: 1rem;
-  border-top: 1px solid var(--color-border);
+  border-top: 0;
 }
 
 .vector-construction button {
@@ -175,7 +175,7 @@
   padding: 0.65rem 1rem;
   background: var(--color-background);
   color: var(--color-text);
-  border: 1px solid var(--color-border);
+  border: 0;
   border-radius: var(--radius-md, 10px);
   font: inherit;
   font-size: 0.9rem;
@@ -185,8 +185,8 @@
 
 .vc-playback button:first-child,
 .vc-navigation button:last-child {
-  background: var(--color-primary, #2563eb);
-  color: white;
+  background: var(--color-control);
+  color: var(--color-primary);
   border-color: transparent;
 }
 

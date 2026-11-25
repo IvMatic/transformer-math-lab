@@ -94,7 +94,7 @@ const topics = [
     flex-direction: column;
     height: 100%;
     padding: var(--space-lg);
-    border: 1px solid var(--color-border);
+    border: 0;
     border-radius: var(--radius-md);
     background: var(--color-surface);
     color: var(--color-text);
@@ -107,7 +107,13 @@ const topics = [
   a.topic-card h3,
   a.topic-card .topic-status { color: var(--color-primary); }
   a.topic-card .topic-status { font-weight: 600; }
-  a.topic-card:hover { border-color: var(--color-primary); }
+  a.topic-card:hover {
+    border-color: var(--color-primary);
+    background: var(--color-primary-hover);
+    color: var(--color-on-primary);
+  }
+  a.topic-card:hover h3,
+  a.topic-card:hover .topic-status { color: inherit; }
   a.topic-card:hover h3 { text-decoration: underline; }
   a.topic-card:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; }
 </style>
