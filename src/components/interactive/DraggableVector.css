@@ -105,7 +105,7 @@
 }
 
 .dv-vector-label {
-  fill: currentColor;
+  fill: var(--color-text);
   font-size: 12px;
   font-weight: 600;
   pointer-events: none;
@@ -126,7 +126,7 @@
 
 .dv-controls input {
   width: 100%;
-  min-height: 44px;
+  min-height: var(--touch-target);
   margin: 0;
   accent-color: var(--color-primary);
 }
@@ -167,17 +167,12 @@
 .dv-reset {
   width: 100%;
   min-height: 48px;
-  padding: 0.75rem;
+  padding: calc(0.75rem + 1px);
 
-  background: var(--color-surface);
-  color: var(--color-text);
 
-  border: 0;
-  border-radius: var(--radius-md, 10px);
 
   font: inherit;
   font-weight: 600;
-  cursor: pointer;
 }
 
 @media (max-width: 480px) {

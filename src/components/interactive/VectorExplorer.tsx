@@ -127,7 +127,7 @@ export default function VectorExplorer() {
           cx={ORIGIN}
           cy={ORIGIN}
           r="3"
-          fill="#333"
+          fill="var(--color-text)"
         />
       </svg>
 

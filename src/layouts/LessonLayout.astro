@@ -3,6 +3,7 @@
 import BaseLayout from "./BaseLayout.astro";
 import LessonSidebar from "../components/layout/LessonSidebar.astro";
 import type { Lesson } from "../lib/curriculum";
+import { lessonTopics } from "../lib/curriculum";
 
 interface Props {
   title: string;
@@ -23,6 +24,8 @@ const {
   previousLesson = null,
   nextLesson = null
 } = Astro.props;
+
+const parentTopic = lessonTopics[lessonId];
 ---
 
 <BaseLayout title={title} description={description}>
@@ -46,9 +49,9 @@ const {
             <strong>{previousLesson.data.title}</strong>
           </a>
         ) : (
-          <a href="/learn/">
+          <a class="lesson-return" href={parentTopic?.href ?? "/"}>
             <small>← Back to</small>
-            <strong>Curriculum Overview</strong>
+            <strong>{parentTopic?.title ?? "Home"}</strong>
           </a>
         )}
 

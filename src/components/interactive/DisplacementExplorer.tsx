@@ -69,7 +69,7 @@ export default function DisplacementExplorer() {
             refY="3"
             orient="auto"
           >
-            <path d="M0 0 L6 3 L0 6 Z" fill="#2563eb" />
+            <path d="M0 0 L6 3 L0 6 Z" fill="var(--math-vector)" />
           </marker>
 
           <marker
@@ -80,7 +80,7 @@ export default function DisplacementExplorer() {
             refY="3"
             orient="auto"
           >
-            <path d="M0 0 L6 3 L0 6 Z" fill="#ea580c" />
+            <path d="M0 0 L6 3 L0 6 Z" fill="var(--math-horizontal)" />
           </marker>
         </defs>
 
@@ -95,7 +95,7 @@ export default function DisplacementExplorer() {
                 y1="0"
                 x2={position}
                 y2="400"
-                stroke="#e2e8f0"
+                stroke="var(--math-grid)"
               />
 
               <line
@@ -103,7 +103,7 @@ export default function DisplacementExplorer() {
                 y1={position}
                 x2="400"
                 y2={position}
-                stroke="#e2e8f0"
+                stroke="var(--math-grid)"
               />
             </g>
           );
@@ -115,7 +115,7 @@ export default function DisplacementExplorer() {
           y1={ORIGIN}
           x2="400"
           y2={ORIGIN}
-          stroke="#64748b"
+          stroke="var(--math-axis)"
         />
 
         <line
@@ -123,7 +123,7 @@ export default function DisplacementExplorer() {
           y1="0"
           x2={ORIGIN}
           y2="400"
-          stroke="#64748b"
+          stroke="var(--math-axis)"
         />
 
         {/* Blue reference vector */}
@@ -132,7 +132,7 @@ export default function DisplacementExplorer() {
           y1={origin.y}
           x2={referenceEnd.x}
           y2={referenceEnd.y}
-          stroke="#2563eb"
+          stroke="var(--math-vector)"
           strokeWidth="3"
           markerEnd={`url(#${blueMarker})`}
         />
@@ -143,7 +143,7 @@ export default function DisplacementExplorer() {
           y1={start.y}
           x2={end.x}
           y2={end.y}
-          stroke="#ea580c"
+          stroke="var(--math-horizontal)"
           strokeWidth="3"
           markerEnd={`url(#${orangeMarker})`}
         />
@@ -153,13 +153,13 @@ export default function DisplacementExplorer() {
           cx={start.x}
           cy={start.y}
           r="5"
-          fill="#ea580c"
+          fill="var(--math-horizontal)"
         />
 
         <text
           x={start.x + 8}
           y={start.y + 18}
-          fill="#c2410c"
+          fill="var(--math-component-text)"
           fontSize="13"
         >
           P
@@ -168,7 +168,7 @@ export default function DisplacementExplorer() {
         <text
           x={end.x + 8}
           y={end.y - 8}
-          fill="#c2410c"
+          fill="var(--math-component-text)"
           fontSize="13"
         >
           Q

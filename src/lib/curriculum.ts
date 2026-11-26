@@ -12,6 +12,19 @@ export const curriculumSections = [
 
 export type Lesson = CollectionEntry<"lessons">;
 
+/** Subjects with implemented landing pages; others remain unavailable. */
+export const subjectPaths: Partial<Record<typeof curriculumSections[number], string>> = {
+  "Linear Algebra": "/learn/linear-algebra/",
+};
+
+/** Parent navigation metadata, keyed by published lesson ID. */
+export const lessonTopics: Record<string, { title: string; href: string }> = {
+  "linear-algebra/vectors": {
+    title: "Vectors",
+    href: "/learn/linear-algebra/topics/vectors/",
+  },
+};
+
 export function sortLessons(
   lessons: Lesson[]
 ): Lesson[] {

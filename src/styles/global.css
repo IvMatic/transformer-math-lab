@@ -3,24 +3,33 @@
    Transformer Math Lab — Global Styles
    ========================================= */
 
+@font-face {
+  font-family: "Geist Sans";
+  src: url("/fonts/geist/Geist-Variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 :root {
-  --color-background: #f5f6f7;
+  --color-background: #f8f9fb;
   --color-surface: #ffffff;
-  --color-control: #e9ecef;
-  --color-text: #17191d;
+  --color-control: #eef1f5;
+  --color-text: #171a21;
   --color-heading: var(--color-text);
-  --color-muted: #58616b;
-  --color-border: #d1d5db;
-  --color-primary: #000000;
-  --color-primary-hover: #000000;
-  --color-primary-soft: #ffffff;
+  --color-muted: #626b78;
+  --color-border: #dfe3e8;
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-primary-soft: var(--color-control);
   --color-on-primary: #ffffff;
+  --color-button: var(--color-text);
 
   --color-focus: #2563eb;
   --focus-width: 3px;
   --focus-offset: 3px;
 
-  --font-body: system-ui, -apple-system,
+  --font-body: "Geist Sans", system-ui, -apple-system,
     BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-heading: var(--font-body);
 
@@ -43,14 +52,18 @@
 
   --touch-target: 44px;
 
-/* Mathematical colors */
---math-grid: #e2e8f0;
---math-axis: #64748b;
---math-handle-outline: #ffffff;
---math-vector: #2563eb;
---math-horizontal: #b45309;
---math-vertical: #0f766e;
---math-transform: #9333ea;
+  /* Light auxiliary geometry is decorative; essential axes and labels stay dark. */
+  --math-grid: #94a3b8;
+  --math-axis: var(--color-muted);
+  --math-handle-outline: var(--color-surface);
+  --math-vector: var(--color-primary);
+  --math-horizontal: #ea580c;
+  --math-vertical: var(--math-horizontal);
+  --math-result: #0d9488;
+  --math-transform: #7c3aed;
+  /* Small mathematical text requires more contrast than diagram strokes. */
+  --math-component-text: #c2410c;
+  --math-result-text: #0f766e;
 }
 
 * {
@@ -119,18 +132,61 @@ a:hover {
   text-decoration-thickness: 2px;
 }
 
-/* Cool-gray controls invert on hover; keyboard focus retains its blue outline. */
+/* Secondary controls use the secondary surface; primary actions use dark ink. */
 body button:enabled,
 body button:disabled {
-  border: 0;
+  border: none;
+  border-radius: 0;
   background: var(--color-control);
-  color: var(--color-primary);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  box-shadow: none;
+  background-image: none;
+  text-decoration: none;
 }
 
-body button:not(:disabled):hover {
-  background: var(--color-primary-hover);
-  border-color: var(--color-primary-hover);
+body button:is(.fib-check, .mc-check, [data-continue]):enabled,
+body .numeric-exercise button:enabled,
+body .math-exercise button:enabled,
+body .vc-playback button:first-child:enabled,
+body .vc-navigation button:last-child:enabled {
+  background: var(--color-button);
   color: var(--color-on-primary);
+}
+
+body button:enabled:not([role="tab"]):hover {
+  background: var(--color-primary-hover);
+  color: var(--color-on-primary);
+}
+
+body button:enabled:not([role="tab"]):active {
+  background: var(--color-button);
+  color: var(--color-on-primary);
+}
+
+/* Tabs share flat geometry; selection is independent of keyboard focus. */
+body button[role="tab"]:enabled:hover {
+  background: var(--color-border);
+  color: var(--color-text);
+}
+
+body button[role="tab"]:enabled:active {
+  background: var(--color-control);
+  color: var(--color-text);
+}
+
+body button[role="tab"][aria-selected="true"]:enabled {
+  color: var(--color-on-primary);
+  background: var(--color-button);
+}
+
+body button:disabled {
+  background: var(--color-control);
+  color: var(--color-muted);
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 /* Links presented as controls share the same surface as native buttons. */
@@ -139,6 +195,11 @@ body .site-nav a,
 body .lesson-pagination a,
 body .module a {
   background: var(--color-control);
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background-image: none;
+  text-decoration: none;
 }
 
 body .site-nav a {
@@ -165,7 +226,9 @@ a:any-link:hover {
 
 a:focus-visible,
 button:focus-visible,
-input:focus-visible {
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
   outline: var(--focus-width) solid var(--color-focus);
   outline-offset: var(--focus-offset);
 }
@@ -231,11 +294,63 @@ textarea {
 
 button {
   min-height: var(--touch-target);
+  padding: calc(var(--space-xs) + 1px) calc(var(--space-sm) + 1px);
+  cursor: pointer;
+  outline: none;
 }
 
 input[type="range"] {
   min-height: var(--touch-target);
+  max-width: 100%;
   accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+input[type="range"]:enabled:hover {
+  accent-color: var(--color-primary-hover);
+}
+
+input[type="range"]:enabled:active {
+  accent-color: var(--color-focus);
+}
+
+/* Native range thumbs and radio semantics are retained. */
+body input:disabled,
+body select:disabled,
+body textarea:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Low specificity preserves larger exercise fields and their individual widths. */
+:where(input:is([type="text"], [type="number"], [type="email"], [type="search"]), textarea, select) {
+  min-height: var(--touch-target);
+  padding: var(--space-xs) var(--space-sm);
+  max-width: 100%;
+}
+
+/* Real boundaries replace the inset shadow without changing the palette. */
+body input:is([type="text"], [type="number"], [type="email"], [type="search"]),
+body textarea,
+body select {
+  border: 1px solid var(--color-muted);
+  border-radius: 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  box-shadow: none;
+}
+
+body input:is([type="text"], [type="number"], [type="email"], [type="search"]):enabled:hover,
+body textarea:enabled:hover,
+body select:enabled:hover {
+  border-color: var(--color-primary);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
 }
 
 /* Responsive code examples */

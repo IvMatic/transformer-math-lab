@@ -2,7 +2,7 @@
 .embedding-explorer {
   margin: 2rem 0;
   padding: 1.5rem;
-  background: #ffffff;
+  background: var(--color-surface);
   border: 0;
   border-radius: 14px;
 }
@@ -21,15 +21,15 @@
 .embedding-badge {
   padding: 0.25rem 0.65rem;
   border-radius: 6px;
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: var(--color-control);
+  color: var(--color-primary);
   font-size: 0.8rem;
   font-weight: 700;
 }
 
 .embedding-explorer > p {
   margin-top: 1rem;
-  color: #475569;
+  color: var(--color-muted);
 }
 
 .embedding-controls {
@@ -54,12 +54,12 @@
 
 .embedding-controls input {
   width: 100%;
-  accent-color: #2563eb;
+  accent-color: var(--color-primary);
 }
 
 .embedding-result {
   padding: 1.5rem;
-  background: #f8fafc;
+  background: var(--color-background);
   border-radius: 10px;
   text-align: center;
 }
@@ -75,7 +75,6 @@
   gap: 0.75rem;
   margin-bottom: 1.5rem;
 }
-
 
 .embedding-vector {
   display: flex;
@@ -105,7 +104,7 @@
   top: 0;
   bottom: 0;
   width: 10px;
-  border-color: #334155;
+  border-color: var(--color-text);
   border-style: solid;
 }
 
@@ -124,7 +123,6 @@
   line-height: 1.45;
 }
 
-
 .embedding-magnitude {
   display: flex;
   justify-content: space-between;
@@ -136,9 +134,8 @@
 
 .embedding-magnitude strong {
   font-size: 1.5rem;
-  color: #1d4ed8;
+  color: var(--math-result-text);
 }
-
 
 .embedding-calculation {
   display: flex;
@@ -157,36 +154,21 @@
   max-width: 100%;
   overflow-wrap: anywhere;
   font-size: 0.95rem;
-  color: #475569;
+  color: var(--color-muted);
 }
 
 .embedding-formula-result {
   font-size: 1.2rem;
   font-weight: 700;
-  color: #1d4ed8;
+  color: var(--math-result-text);
 }
-
 
 .embedding-explorer button {
   margin-top: 1.25rem;
-  padding: 0.7rem 1.1rem;
+  padding: calc(0.7rem + 1px) calc(1.1rem + 1px);
 
-  background: #ffffff;
-  color: #334155;
-
-  border: 0;
-  border-radius: 8px;
-
-  font-family: inherit;
   font-size: 0.9rem;
   font-weight: 600;
-
-  cursor: pointer;
-  transition: background 0.15s ease;
-}
-
-.embedding-explorer button:hover {
-  background: #f1f5f9;
 }
 
 @media (max-width: 550px) {

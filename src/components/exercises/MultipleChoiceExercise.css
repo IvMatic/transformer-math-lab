@@ -47,18 +47,21 @@
   gap: 0.85rem;
 
   min-height: 56px;
-  padding: 0.9rem;
+  padding: calc(0.9rem + 1px);
 
-  border: 0;
-  border-radius: var(--radius-md, 10px);
+  border: none;
+  border-radius: 0;
+  background: var(--color-control);
+  box-shadow: none;
+  background-image: none;
 
   cursor: pointer;
   line-height: 1.5;
-  transition: background 0.15s, border-color 0.15s;
+  transition: background 0.15s;
 }
 
 .mc-option:hover {
-  background: var(--color-surface);
+  background: var(--color-border);
 }
 
 .mc-option input {
@@ -68,14 +71,14 @@
   opacity: 0;
 }
 
-.mc-option:focus-within {
-  outline: 3px solid var(--color-primary);
-  outline-offset: 2px;
+.mc-option:has(input:focus-visible) {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
 }
 
 .mc-selected {
-  border-color: var(--color-primary);
-  background: var(--color-control);
+  background: var(--color-button);
+  color: var(--color-on-primary);
 }
 
 .mc-letter {
@@ -88,15 +91,24 @@
   height: 32px;
 
   border: 0;
-  border-radius: 6px;
+  border-radius: 0;
   font-size: 0.9rem;
   font-weight: 600;
 }
 
 .mc-selected .mc-letter {
   background: var(--color-primary);
-  border-color: var(--color-primary);
   color: white;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.mc-option:active {
+  background: var(--color-control);
+}
+
+.mc-option.mc-selected {
+  background: var(--color-button);
 }
 
 .mc-feedback {
@@ -124,33 +136,15 @@
   width: 100%;
   min-height: 48px;
   margin-top: 1rem;
-  padding: 0.75rem;
+  padding: calc(0.75rem + 1px);
 
-  border: none;
-  border-radius: var(--radius-md, 10px);
   font: inherit;
   font-weight: 600;
-  cursor: pointer;
-}
-
-.mc-check {
-  background: var(--color-primary);
-  color: white;
-}
-
-.mc-check:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.mc-reset {
-  background: var(--color-surface);
-  color: var(--color-text);
 }
 
 @media (max-width: 480px) {
   .mc-option {
-    padding: 0.75rem;
+    padding: calc(0.75rem + 1px);
     font-size: 0.95rem;
   }
 }

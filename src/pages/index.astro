@@ -2,7 +2,7 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { curriculumSections } from "../lib/curriculum";
+import { curriculumSections, subjectPaths } from "../lib/curriculum";
 
 const lessons = await getCollection("lessons");
 const descriptions = {
@@ -29,16 +29,15 @@ const descriptions = {
 
     <ul class="subject-grid">
       {curriculumSections.map((subject) => {
-        const available = lessons.some((lesson) => lesson.data.section === subject);
+        const subjectHref = subjectPaths[subject];
+        const available = Boolean(subjectHref) && lessons.some((lesson) => lesson.data.section === subject);
         const Card = available ? "a" : "div";
 
         return (
           <li>
             <Card
               class="subject-card"
-              href={available ? (subject === "Linear Algebra"
-                ? "/learn/linear-algebra/"
-                : `/learn/#${subject.toLowerCase().replace(/\s+/g, "-")}`) : undefined}
+              href={available ? subjectHref : undefined}
             >
               <h3>{subject}</h3>
               <p>{descriptions[subject]}</p>
@@ -73,7 +72,7 @@ const descriptions = {
     height: 100%;
     padding: var(--space-lg);
     border: 0;
-    border-radius: var(--radius-md);
+    border-radius: 0;
     background: var(--color-surface);
     color: var(--color-text);
     text-decoration: none;
@@ -93,11 +92,9 @@ const descriptions = {
   a.subject-card .subject-status { color: var(--color-primary); }
   a.subject-card .subject-status { font-weight: 600; }
   a.subject-card:hover {
-    border-color: var(--color-primary);
     background: var(--color-primary-hover);
     color: var(--color-on-primary);
   }
   a.subject-card:hover h3,
   a.subject-card:hover .subject-status { color: inherit; }
-  a.subject-card:hover h3 { text-decoration: underline; }
 </style>

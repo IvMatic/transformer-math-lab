@@ -51,30 +51,24 @@
   min-height: 48px;
   padding: 0.5rem;
 
-  background: var(--color-control);
-  color: var(--color-text);
-
-  border: 0;
-  border-radius: var(--radius-sm, 6px);
-
   font: inherit;
   font-size: 1.1rem;
   text-align: center;
 }
 
 .fib-input:focus-visible {
-  border-color: var(--color-primary);
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
+  border-color: var(--color-focus);
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
 }
 
-.fib-input.fib-correct {
+body .fib-input.fib-correct {
   border-color: #16a34a;
   background: #f0fdf4;
   color: #166534;
 }
 
-.fib-input.fib-incorrect {
+body .fib-input.fib-incorrect {
   border-color: #dc2626;
   background: #fef2f2;
   color: #991b1b;
@@ -97,29 +91,10 @@
   width: 100%;
   min-height: 48px;
   margin-top: 1rem;
-  padding: 0.75rem;
-
-  border: none;
-  border-radius: var(--radius-md, 10px);
+  padding: calc(0.75rem + 1px);
 
   font: inherit;
   font-weight: 600;
-  cursor: pointer;
-}
-
-.fib-check {
-  background: var(--color-primary);
-  color: #fff;
-}
-
-.fib-check:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.fib-reset {
-  background: var(--color-surface);
-  color: var(--color-text);
 }
 
 @media (max-width: 480px) {

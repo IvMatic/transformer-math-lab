@@ -3,10 +3,10 @@
   max-width: 650px;
   margin: 2rem auto;
   padding: 1.5rem;
-  background: #ffffff;
+  background: var(--color-surface);
   border: 0;
   border-radius: 14px;
-  color: #1e293b;
+  color: var(--color-text);
 }
 
 .vector-explorer h3 {
@@ -18,43 +18,43 @@
   width: 100%;
   max-width: 440px;
   margin: 1rem auto;
-  background: #fafcff;
+  background: var(--color-background);
   border-radius: 8px;
 }
 
 .grid-line {
-  stroke: #e2e8f0;
+  stroke: var(--math-grid);
   stroke-width: 1;
 }
 
 .axis {
-  stroke: #64748b;
+  stroke: var(--math-axis);
   stroke-width: 1.5;
 }
 
 .component-x {
-  stroke: #f59e0b;
+  stroke: var(--math-horizontal);
   stroke-width: 3;
 }
 
 .component-y {
-  stroke: #16a34a;
+  stroke: var(--math-vertical);
   stroke-width: 3;
   stroke-dasharray: 6 5;
 }
 
 .vector-line {
-  stroke: #2563eb;
+  stroke: var(--math-vector);
   stroke-width: 3.5;
   stroke-linecap: round;
 }
 
 .vector-point {
-  fill: #2563eb;
+  fill: var(--math-vector);
 }
 
 .vector-label {
-  fill: #1d4ed8;
+  fill: var(--color-text);
   font-size: 14px;
   font-weight: 600;
 }
@@ -82,7 +82,7 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 0.75rem 1rem;
-  background: #f1f5f9;
+  background: var(--color-control);
   border-radius: 8px;
 }
 
@@ -92,11 +92,7 @@
 
 .vector-explorer button {
   margin-top: 1rem;
-  padding: 0.65rem 1rem;
-  border: 0;
-  border-radius: 8px;
-  background: #ffffff;
-  cursor: pointer;
+  padding: calc(0.65rem + 1px) calc(1rem + 1px);
 }
 
 @media (max-width: 500px) {

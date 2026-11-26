@@ -1,4 +1,90 @@
-## Development
+# Transformer Math Lab — Agent Instructions
+
+## Project mission
+
+Transformer Math Lab is an original, mathematically rigorous, interactive educational and scientific platform connecting mathematics, Transformer architectures and mechanistic interpretability.
+
+Long-term objectives include university-level mathematical education, interactive 2D and 3D visualizations, Transformer simulations, small-model implementation and training, reproducible mechanistic interpretability experiments, and specialized AI agents and mathematical verification tools. These objectives do not authorize premature implementation.
+
+## Project scope
+
+- The active `site/` application is the sole source of truth.
+- Do not inspect, recover, merge or copy historical backup directories unless explicitly requested.
+- Preserve the existing Astro, React, TypeScript, MDX, CSS and KaTeX architecture.
+- Do not introduce dependencies, frameworks or major architectural changes without approval.
+- Preserve the four-tab lesson architecture: Discover, Math Theory, Practice and Transformer.
+
+## Engineering standards
+
+- Separate mathematical computation from rendering, interaction and lesson content.
+- Prefer pure, deterministic and independently testable mathematical functions.
+- Use explicit TypeScript types and clear interfaces.
+- Prefer small, reusable components where actual requirements justify them; avoid premature abstractions and unnecessary complexity.
+- Preserve existing functionality unless a change is explicitly approved.
+- Explain significant architectural decisions and trade-offs.
+
+## Mathematical standards
+
+- State definitions, domains, assumptions and notation precisely, including assumptions such as Euclidean geometry and orthonormal bases.
+- Distinguish mathematical objects from their visual representations, and exact results from numerical approximations.
+- Verify derivations and worked examples; never present numerical examples as mathematical proofs.
+- Consider relevant edge cases: zero vectors, undefined operations, singularities, invalid dimensions and nonfinite inputs.
+- Use explicit numerical tolerance policies where required.
+
+## Scientific standards
+
+- Distinguish hypothetical examples, toy models, trained-model measurements, observations, hypotheses and causal evidence.
+- Never fabricate citations, experimental results or mathematical claims.
+- Verify references before assigning specific page, chapter or equation numbers.
+- Clearly label dimensionality reductions and projections of high-dimensional representations.
+- Future experiments must document model identity, inputs, interventions, metrics, parameters, seeds and relevant limitations.
+- Successful software execution alone does not establish scientific validity.
+
+## Design and accessibility standards
+
+- Preserve the current modern, geometric and minimal visual direction; use existing design tokens where appropriate.
+- Prefer clean rectangular controls, contemporary typography and clear mathematical diagrams.
+- Avoid unnecessary decoration and generic dashboard aesthetics.
+- Use mathematical colors consistently and provide alternatives to color-only meaning.
+- Support desktop, tablet and mobile layouts, with keyboard alternatives to pointer-based interactions.
+- Respect reduced-motion preferences and accessible focus behavior.
+- Target WCAG 2.2 AA accessibility without claiming compliance before verification.
+
+## Learning philosophy
+
+- Combine geometric intuition with rigorous mathematical theory.
+- Create original explanations, illustrations and exercises.
+- Progress from fundamental mathematics toward genuine Transformer applications.
+- Provide meaningful feedback and explanations of misconceptions.
+- Distinguish activity completion from demonstrated mathematical mastery.
+- Support the project owner's learning of mathematics, AI research and software engineering.
+
+## Development workflow
+
+For each task:
+
+1. Inspect only the relevant active files.
+2. Explain the proposed approach and important concepts.
+3. Identify the smallest reasonable implementation.
+4. Obtain approval before expanding the agreed scope.
+5. Implement the approved change.
+6. Run relevant tests and validation.
+7. Report changed files, results, limitations and unverified behavior.
+8. Wait for review before proceeding to another task.
+
+Use existing validation commands where applicable:
+
+```sh
+npm test
+npm run build
+git diff --check
+```
+
+For visual or interaction changes, browser verification is required before claiming the result works correctly across devices. Do not claim tests, builds, type checking or browser verification passed unless actually performed successfully.
+
+Do not commit, push, delete files or introduce unrelated changes without explicit authorization.
+
+## Astro development
 
 When starting the dev server, use background mode:
 
@@ -10,7 +96,9 @@ Manage the background server with `astro dev stop`, `astro dev status`, and `ast
 
 ## Documentation
 
-Full documentation: https://docs.astro.build
+Keep `AGENTS.md` concise and actionable. Develop detailed project standards incrementally in `src/docs/`. Do not invent completed capabilities or describe proposed functionality as implemented.
+
+Full Astro documentation: https://docs.astro.build
 
 Consult these guides before working on related tasks:
 

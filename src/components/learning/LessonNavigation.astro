@@ -158,13 +158,8 @@ const sections = [
   }
 
   button {
-    padding: 0.4rem 0.75rem;
-    border: 0;
-    border-radius: 0;
-    background: var(--color-background);
-    color: var(--color-text);
+    padding: calc(0.4rem + 1px) calc(0.75rem + 1px);
     font-size: 0.9rem;
-    cursor: pointer;
     overflow-wrap: anywhere;
   }
 
@@ -172,11 +167,7 @@ const sections = [
 
   [aria-selected="true"] {
     font-weight: 700;
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
   }
-
-  button:disabled { opacity: 0.55; cursor: default; }
 
   button:focus-visible,
   .lesson-panel:focus-visible,
