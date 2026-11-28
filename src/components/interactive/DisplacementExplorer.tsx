@@ -1,221 +1,97 @@
-
-import { useId, useState } from "react";
+import { useEffect, useId, useReducer, useRef } from "react";
+import { addVectors } from "../../lib/math/vectors";
+import {
+  DISPLACEMENT, INITIAL_DISPLACEMENT_START, DISPLACEMENT_START_MIN,
+  DISPLACEMENT_START_MAX, displacementReducer,
+} from "../../lib/math/displacement";
+import { mathToSvg } from "../../lib/math/coordinates";
+import { useCoordinateDrag } from "../../hooks/useCoordinateDrag";
+import CartesianPlane from "../visualization/CartesianPlane";
+import VectorArrow from "../visualization/VectorArrow";
+import PointMarker from "../visualization/PointMarker";
 import "./DisplacementExplorer.css";
 
-const ORIGIN = 200;
-const SCALE = 30;
-
-// The displacement remains constant.
-const DISPLACEMENT = { x: 3, y: 2 };
-
-function toScreen(x: number, y: number) {
-  return {
-    x: ORIGIN + x * SCALE,
-    y: ORIGIN - y * SCALE,
-  };
-}
+const COORDINATES = { originX: 200, originY: 200, scale: 30 };
 
 export default function DisplacementExplorer() {
-  const [startX, setStartX] = useState(-2);
-  const [startY, setStartY] = useState(0);
+  const id = `displacement-${useId().replace(/:/g, "")}`;
+  const [start, dispatch] = useReducer(displacementReducer, INITIAL_DISPLACEMENT_START);
+  const rootRef = useRef<HTMLElement>(null);
+  const end = addVectors(start, DISPLACEMENT);
+  const startSvg = mathToSvg(start, COORDINATES);
+  const { dragging, handlers, cancel } = useCoordinateDrag({
+    coordinates: COORDINATES,
+    onChange: (point) => dispatch({ type: "set", start: point }),
+  });
 
-  // Unique SVG marker IDs for this component.
-  const id = useId().replace(/:/g, "");
-  const blueMarker = `${id}-blue`;
-  const orangeMarker = `${id}-orange`;
-
-  // Calculate the endpoint from the starting point.
-  const endX = startX + DISPLACEMENT.x;
-  const endY = startY + DISPLACEMENT.y;
-
-  const start = toScreen(startX, startY);
-  const end = toScreen(endX, endY);
-
-  const origin = toScreen(0, 0);
-  const referenceEnd = toScreen(3, 2);
-
-  const grid = Array.from(
-    { length: 11 },
-    (_, i) => i - 5
-  );
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    // LessonNavigation preserves mounted islands with hidden attributes. End only
+    // the active gesture when hidden; preserve P so returning resumes the experiment.
+    const stopIfHidden = () => { if (root.closest("[hidden]")) cancel(); };
+    const observer = new MutationObserver(stopIfHidden);
+    for (let element: HTMLElement | null = root; element; element = element.parentElement) {
+      observer.observe(element, { attributes: true, attributeFilter: ["hidden"] });
+    }
+    stopIfHidden();
+    return () => observer.disconnect();
+  }, [cancel]);
 
   function reset() {
-    setStartX(-2);
-    setStartY(0);
+    cancel();
+    dispatch({ type: "reset" });
   }
 
   return (
-    <section className="displacement-explorer">
-      <h3>Move the Vector</h3>
-
-      <p>
-        Move the orange vector to different positions.
-        Compare it with the blue reference vector.
-      </p>
-
+    <section className="displacement-explorer" ref={rootRef} aria-labelledby={`${id}-heading`}>
+      <h3 id={`${id}-heading`}>Translate the displacement</h3>
+      <p id={`${id}-instructions`}>Drag P or tap a new starting position. The sliders provide a keyboard alternative.</p>
+      <p className="displacement-legend">Dashed: reference from the origin. Solid: translated displacement from P to Q.</p>
       <svg
         viewBox="0 0 400 400"
+        preserveAspectRatio="xMidYMid meet"
+        className={dragging ? "displacement-canvas is-dragging" : "displacement-canvas"}
         role="img"
-        aria-label={`An orange vector from
-          (${startX}, ${startY}) to (${endX}, ${endY}),
-          with displacement (3, 2).`}
+        aria-label={`Starting point P (${start.x}, ${start.y}); ending point Q (${end.x}, ${end.y}); displacement (3, 2). Dashed reference starts at the origin; solid arrow runs from P to Q.`}
+        aria-describedby={`${id}-instructions`}
+        {...handlers}
       >
-        <defs>
-          <marker
-            id={blueMarker}
-            markerWidth="7"
-            markerHeight="7"
-            refX="6"
-            refY="3"
-            orient="auto"
-          >
-            <path d="M0 0 L6 3 L0 6 Z" fill="var(--math-vector)" />
-          </marker>
-
-          <marker
-            id={orangeMarker}
-            markerWidth="7"
-            markerHeight="7"
-            refX="6"
-            refY="3"
-            orient="auto"
-          >
-            <path d="M0 0 L6 3 L0 6 Z" fill="var(--math-horizontal)" />
-          </marker>
-        </defs>
-
-        {/* Grid */}
-        {grid.map((value) => {
-          const position = ORIGIN + value * SCALE;
-
-          return (
-            <g key={value}>
-              <line
-                x1={position}
-                y1="0"
-                x2={position}
-                y2="400"
-                stroke="var(--math-grid)"
-              />
-
-              <line
-                x1="0"
-                y1={position}
-                x2="400"
-                y2={position}
-                stroke="var(--math-grid)"
-              />
-            </g>
-          );
-        })}
-
-        {/* Axes */}
-        <line
-          x1="0"
-          y1={ORIGIN}
-          x2="400"
-          y2={ORIGIN}
-          stroke="var(--math-axis)"
+        <CartesianPlane
+          domain={{ xMin: -5, xMax: 5, yMin: -5, yMax: 5 }}
+          coordinates={COORDINATES} showTicks={false}
         />
-
-        <line
-          x1={ORIGIN}
-          y1="0"
-          x2={ORIGIN}
-          y2="400"
-          stroke="var(--math-axis)"
-        />
-
-        {/* Blue reference vector */}
-        <line
-          x1={origin.x}
-          y1={origin.y}
-          x2={referenceEnd.x}
-          y2={referenceEnd.y}
-          stroke="var(--math-vector)"
-          strokeWidth="3"
-          markerEnd={`url(#${blueMarker})`}
-        />
-
-        {/* Orange translated vector */}
-        <line
-          x1={start.x}
-          y1={start.y}
-          x2={end.x}
-          y2={end.y}
-          stroke="var(--math-horizontal)"
-          strokeWidth="3"
-          markerEnd={`url(#${orangeMarker})`}
-        />
-
-        {/* Starting point */}
-        <circle
-          cx={start.x}
-          cy={start.y}
-          r="5"
-          fill="var(--math-horizontal)"
-        />
-
-        <text
-          x={start.x + 8}
-          y={start.y + 18}
-          fill="var(--math-component-text)"
-          fontSize="13"
-        >
-          P
-        </text>
-
-        <text
-          x={end.x + 8}
-          y={end.y - 8}
-          fill="var(--math-component-text)"
-          fontSize="13"
-        >
-          Q
-        </text>
+        <g className="displacement-reference">
+          <VectorArrow start={{ x: 0, y: 0 }} vector={DISPLACEMENT} coordinates={COORDINATES} />
+        </g>
+        <g className="displacement-translated">
+          <VectorArrow start={start} vector={DISPLACEMENT} coordinates={COORDINATES} />
+        </g>
+        <circle className="displacement-hit-area" cx={startSvg.u} cy={startSvg.v} r="12" />
+        <PointMarker position={start} coordinates={COORDINATES} radius={5} label="P" outlined />
+        <PointMarker position={end} coordinates={COORDINATES} radius={3} label="Q" outlined />
       </svg>
 
       <div className="displacement-controls">
-        <label>
-          Starting X: {startX}
+        {(["x", "y"] as const).map((axis) => <label key={axis}>
+          <span>Starting {axis === "x" ? "horizontal" : "vertical"} coordinate ({axis}): <strong>{start[axis]}</strong></span>
           <input
-            type="range"
-            min="-4"
-            max="2"
-            value={startX}
-            onChange={(event) =>
-              setStartX(Number(event.target.value))
-            }
+            type="range" min={DISPLACEMENT_START_MIN} max={DISPLACEMENT_START_MAX} step="1"
+            value={start[axis]}
+            onChange={(event) => {
+              cancel();
+              dispatch({ type: "component", axis, value: Number(event.target.value) });
+            }}
           />
-        </label>
-
-        <label>
-          Starting Y: {startY}
-          <input
-            type="range"
-            min="-4"
-            max="2"
-            value={startY}
-            onChange={(event) =>
-              setStartY(Number(event.target.value))
-            }
-          />
-        </label>
+        </label>)}
       </div>
-
-      <div className="displacement-result">
-        <p>Start: ({startX}, {startY})</p>
-        <p>End: ({endX}, {endY})</p>
-
-        <strong>
-          Displacement: ({endX - startX},
-          {" "}{endY - startY})
-        </strong>
+      <div className="displacement-result" aria-live="polite" aria-atomic="true">
+        <p>P = ({start.x}, {start.y})</p>
+        <p>Q = ({end.x}, {end.y})</p>
+        <p><strong>Q − P = ({end.x - start.x}, {end.y - start.y})</strong></p>
+        {start.x === 0 && start.y === 0 && <p>The translated arrow coincides with the reference at this position.</p>}
       </div>
-
-      <button type="button" onClick={reset}>
-        Reset
-      </button>
+      <button type="button" onClick={reset}>Reset position</button>
     </section>
   );
 }

@@ -1,9 +1,8 @@
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 
-import type { PointerEvent } from "react";
 import type { Vector2 } from "../../lib/math/vectors";
-import { mathToSvg, svgToMath } from "../../lib/math/coordinates";
+import { mathToSvg } from "../../lib/math/coordinates";
 
 import {
   vectorMagnitude,
@@ -11,6 +10,8 @@ import {
   clampCoordinate,
   hasTargetMagnitude,
 } from "../../lib/math/vectors";
+
+import { useCoordinateDrag } from "../../hooks/useCoordinateDrag";
 
 import CartesianPlane from "../visualization/CartesianPlane";
 import VectorArrow from "../visualization/VectorArrow";
@@ -39,11 +40,6 @@ export default function DraggableVector({
     INITIAL_VECTOR
   );
 
-  const [dragging, setDragging] = useState(false);
-
-  const svgRef = useRef<SVGSVGElement>(null);
-  const pointerRef = useRef<number | null>(null);
-
   const magnitude = vectorMagnitude(vector);
 
   const correct = hasTargetMagnitude(
@@ -69,85 +65,10 @@ export default function DraggableVector({
     });
   }
 
-  function updateFromPointer(
-    event: PointerEvent<SVGSVGElement>
-  ) {
-    const svg = svgRef.current;
-
-    if (!svg) return;
-
-    const matrix = svg.getScreenCTM();
-
-    if (!matrix) return;
-
-    const point = svg.createSVGPoint();
-
-    point.x = event.clientX;
-    point.y = event.clientY;
-
-    const localPoint = point.matrixTransform(
-      matrix.inverse()
-    );
-
-    // The inverse screen matrix above converts browser client pixels to SVG
-    // user coordinates; the shared transform then converts to mathematical units.
-    const { x, y } = svgToMath({ u: localPoint.x, v: localPoint.y }, COORDINATES);
-
-    updateVector(x, y);
-  }
-
-  function handlePointerDown(
-    event: PointerEvent<SVGSVGElement>
-  ) {
-    if (pointerRef.current !== null) return;
-
-    if (
-      event.pointerType === "mouse" &&
-      event.button !== 0
-    ) {
-      return;
-    }
-
-    pointerRef.current = event.pointerId;
-
-    event.currentTarget.setPointerCapture(
-      event.pointerId
-    );
-
-    setDragging(true);
-    updateFromPointer(event);
-  }
-
-  function handlePointerMove(
-    event: PointerEvent<SVGSVGElement>
-  ) {
-    if (pointerRef.current !== event.pointerId) {
-      return;
-    }
-
-    updateFromPointer(event);
-  }
-
-  function stopDragging(
-    event: PointerEvent<SVGSVGElement>
-  ) {
-    if (pointerRef.current !== event.pointerId) {
-      return;
-    }
-
-    pointerRef.current = null;
-    setDragging(false);
-
-    if (
-      event.currentTarget.hasPointerCapture(
-        event.pointerId
-      )
-    ) {
-      event.currentTarget.releasePointerCapture(
-        event.pointerId
-      );
-    }
-  }
+  const { dragging, handlers } = useCoordinateDrag({
+    coordinates: COORDINATES,
+    onChange: ({ x, y }) => updateVector(x, y),
+  });
 
   function reset() {
     setVector(INITIAL_VECTOR);
@@ -169,7 +90,6 @@ export default function DraggableVector({
       </p>
 
       <svg
-        ref={svgRef}
         viewBox={`0 0 ${SIZE} ${SIZE}`}
         className={[
           "dv-canvas",
@@ -181,11 +101,7 @@ export default function DraggableVector({
           `Coordinate grid. Vector components ` +
           `${vector.x}, ${vector.y}.`
         }
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={stopDragging}
-        onPointerCancel={stopDragging}
-        onLostPointerCapture={stopDragging}
+        {...handlers}
       >
         <CartesianPlane
           domain={{ xMin: -6, xMax: 6, yMin: -6, yMax: 6 }}

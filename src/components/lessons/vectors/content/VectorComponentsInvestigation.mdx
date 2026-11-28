@@ -1,0 +1,40 @@
+import VectorLaboratory from "../../../interactive/VectorLaboratory";
+import MathEquation from "../../../math/MathEquation.astro";
+
+Keep the standard orthonormal Cartesian basis fixed. Its unit vectors are
+
+<MathEquation tex={String.raw`\mathbf{e}_1=\begin{bmatrix}1\\0\end{bmatrix},\qquad\mathbf{e}_2=\begin{bmatrix}0\\1\end{bmatrix}`} />
+
+The numbers **x** and **y** are the horizontal and vertical components of **v** in this basis.
+Unlike translating the arrow in Phase 1, changing a component changes the displacement itself.
+
+<h3 id="components-predict">Predict</h3>
+
+Keep x fixed. What changes when y becomes negative?
+Can a vector be nonzero when one component is zero?
+
+<h3 id="components-investigate">Investigate</h3>
+
+Use the sliders or drag the endpoint. Toggle the basis arrows to compare them with the component segments.
+
+1. Set (x, y) = (3, 0). Which component remains?
+2. Try (−3, 2), then (0, −2). Relate each sign to movement along its coordinate axis.
+3. Set both components to zero. What remains of the displacement?
+
+<VectorLaboratory mode="components" showBasis client:load />
+
+<h3 id="components-explain">Observe and explain</h3>
+
+A positive x gives a rightward horizontal component vector; a negative x gives a leftward one.
+A positive y gives an upward vertical component vector; a negative y gives a downward one.
+A zero component contributes no displacement along that axis. When both are zero, the vector is zero.
+
+The component vectors are x e₁ = (x, 0) and y e₂ = (0, y).
+Their sum is (x, y), so
+
+<MathEquation tex={String.raw`\mathbf{v}=x\mathbf{e}_1+y\mathbf{e}_2=\begin{bmatrix}x\\y\end{bmatrix}`} />
+
+The column lists x above y. Components depend on the chosen basis; every value and diagram here uses
+the same fixed standard orthonormal basis. We are not changing bases in this experiment.
+
+**Reflect:** Explain why (0, −2) is nonzero even though its horizontal component is zero.

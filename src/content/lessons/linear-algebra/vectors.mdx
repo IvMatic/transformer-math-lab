@@ -7,6 +7,8 @@ section: "Linear Algebra"
 ---
 
 import LessonNavigation from "../../../components/learning/LessonNavigation.astro";
+import DisplacementInvestigation from "../../../components/lessons/vectors/content/DisplacementInvestigation.mdx";
+import VectorComponentsInvestigation from "../../../components/lessons/vectors/content/VectorComponentsInvestigation.mdx";
 
 <nav aria-label="Breadcrumb">
   <p>
@@ -19,12 +21,21 @@ import LessonNavigation from "../../../components/learning/LessonNavigation.astr
 
 # What Is a Vector?
 
-Choose a section to explore the lesson layout.
+Explore position, displacement and vector components.
 
-<LessonNavigation id="vectors-lesson" rememberIntroduction={false}>
-  <div slot="discover">
-    <h2>Discover</h2>
-    <p>This section is empty while the lesson layout is being designed.</p>
+<LessonNavigation
+  id="vectors-lesson"
+  rememberIntroduction={false}
+  phases={[
+    { id: "position-displacement", title: "Position and displacement" },
+    { id: "vector-components", title: "Vector components" },
+  ]}
+>
+  <div slot="discover-position-displacement">
+    <DisplacementInvestigation />
+  </div>
+  <div slot="discover-vector-components">
+    <VectorComponentsInvestigation />
   </div>
   <div slot="math-theory">
     <h2>Math Theory</h2>

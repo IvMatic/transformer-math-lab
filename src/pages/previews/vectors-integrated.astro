@@ -1,5 +1,5 @@
 ---
-import DraggableVector from "../../components/interactive/DraggableVector";
+import VectorLaboratory from "../../components/interactive/VectorLaboratory";
 import LessonLayout from "../../layouts/LessonLayout.astro";
 import { getEntry, render } from "astro:content";
 
@@ -9,7 +9,7 @@ const { Content } = await render(lesson);
 ---
 
 <LessonLayout {...lesson.data} lessonId={lesson.id}>
-  <p>This review page displays the same content as the <a href="/learn/linear-algebra/vectors/">published lesson</a>.</p>
-<DraggableVector client:load />
+  <p>Explore the vector laboratory below. The <a href="/learn/linear-algebra/vectors/">published lesson</a> remains unchanged.</p>
+  <VectorLaboratory client:load />
   <Content />
 </LessonLayout>
