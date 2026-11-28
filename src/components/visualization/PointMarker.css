@@ -1,0 +1,19 @@
+.point-marker {
+  pointer-events: none;
+}
+
+.point-marker-dot {
+  fill: currentColor;
+  stroke: none;
+}
+
+.point-marker-outlined .point-marker-dot {
+  stroke: var(--math-handle-outline);
+  stroke-width: 2;
+}
+
+.point-marker-label {
+  fill: var(--color-text);
+  font-size: 12px;
+  font-weight: 600;
+}

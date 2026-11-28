@@ -1,0 +1,17 @@
+.vector-arrow-line {
+  stroke: currentColor;
+  stroke-width: 3.5;
+  stroke-linecap: butt;
+}
+
+.vector-arrow-head,
+.vector-arrow-point {
+  fill: currentColor;
+}
+
+.vector-arrow-label {
+  fill: var(--color-text);
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+}

@@ -1,8 +1,9 @@
 
-import { useId, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import type { PointerEvent } from "react";
 import type { Vector2 } from "../../lib/math/vectors";
+import { mathToSvg, svgToMath } from "../../lib/math/coordinates";
 
 import {
   vectorMagnitude,
@@ -11,6 +12,9 @@ import {
   hasTargetMagnitude,
 } from "../../lib/math/vectors";
 
+import CartesianPlane from "../visualization/CartesianPlane";
+import VectorArrow from "../visualization/VectorArrow";
+import PointMarker from "../visualization/PointMarker";
 import "./DraggableVector.css";
 
 interface Props {
@@ -21,16 +25,12 @@ const SIZE = 340;
 const ORIGIN = SIZE / 2;
 const SCALE = 25;
 const LIMIT = 5;
+const COORDINATES = { originX: ORIGIN, originY: ORIGIN, scale: SCALE };
 
 const INITIAL_VECTOR: Vector2 = {
   x: 2,
   y: 1,
 };
-
-const GRID = Array.from(
-  { length: 13 },
-  (_, index) => index - 6
-);
 
 export default function DraggableVector({
   targetMagnitude = 5,
@@ -44,8 +44,6 @@ export default function DraggableVector({
   const svgRef = useRef<SVGSVGElement>(null);
   const pointerRef = useRef<number | null>(null);
 
-  const markerId = useId().replace(/:/g, "");
-
   const magnitude = vectorMagnitude(vector);
 
   const correct = hasTargetMagnitude(
@@ -53,8 +51,8 @@ export default function DraggableVector({
     targetMagnitude
   );
 
-  const endX = ORIGIN + vector.x * SCALE;
-  const endY = ORIGIN - vector.y * SCALE;
+  const { u: endX, v: endY } = mathToSvg(vector, COORDINATES);
+  const zeroVector = vector.x === 0 && vector.y === 0;
 
   function updateVector(x: number, y: number) {
     setVector({
@@ -91,8 +89,9 @@ export default function DraggableVector({
       matrix.inverse()
     );
 
-    const x = (localPoint.x - ORIGIN) / SCALE;
-    const y = (ORIGIN - localPoint.y) / SCALE;
+    // The inverse screen matrix above converts browser client pixels to SVG
+    // user coordinates; the shared transform then converts to mathematical units.
+    const { x, y } = svgToMath({ u: localPoint.x, v: localPoint.y }, COORDINATES);
 
     updateVector(x, y);
   }
@@ -188,103 +187,13 @@ export default function DraggableVector({
         onPointerCancel={stopDragging}
         onLostPointerCapture={stopDragging}
       >
-        <defs>
-          <marker
-            id={markerId}
-            markerWidth="5"
-            markerHeight="5"
-            refX="4"
-            refY="2.5"
-            orient="auto"
-          >
-            <path
-              d="M0 0 L5 2.5 L0 5 Z"
-              className="dv-arrowhead"
-            />
-          </marker>
-        </defs>
-
-        {/* Coordinate grid */}
-
-        {GRID.map((n) => (
-          <g key={n}>
-            <line
-              x1={ORIGIN + n * SCALE}
-              y1="20"
-              x2={ORIGIN + n * SCALE}
-              y2="320"
-              className="dv-grid"
-            />
-
-            <line
-              x1="20"
-              y1={ORIGIN + n * SCALE}
-              x2="320"
-              y2={ORIGIN + n * SCALE}
-              className="dv-grid"
-            />
-          </g>
-        ))}
-
-        {/* Coordinate axes */}
-
-        <line
-          x1="15"
-          y1={ORIGIN}
-          x2="325"
-          y2={ORIGIN}
-          className="dv-axis"
+        <CartesianPlane
+          domain={{ xMin: -6, xMax: 6, yMin: -6, yMax: 6 }}
+          coordinates={COORDINATES}
+          showTicks={false}
+          axisExtension={5}
+          labelInset={1}
         />
-
-        <line
-          x1={ORIGIN}
-          y1="15"
-          x2={ORIGIN}
-          y2="325"
-          className="dv-axis"
-        />
-
-        {/* Axis numbers */}
-
-        {GRID.filter(
-          (n) => n !== 0 && Math.abs(n) <= LIMIT
-        ).map((n) => (
-          <g key={`label-${n}`}>
-            <text
-              x={ORIGIN + n * SCALE}
-              y={ORIGIN + 15}
-              textAnchor="middle"
-              className="dv-axis-label"
-            >
-              {n}
-            </text>
-
-            <text
-              x={ORIGIN - 10}
-              y={ORIGIN - n * SCALE + 4}
-              textAnchor="end"
-              className="dv-axis-label"
-            >
-              {n}
-            </text>
-          </g>
-        ))}
-
-        <text
-          x="327"
-          y="161"
-          className="dv-axis-label"
-        >
-          x
-        </text>
-
-        <text
-          x="180"
-          y="15"
-          className="dv-axis-label"
-        >
-          y
-        </text>
 
         {/* Target magnitude circle */}
 
@@ -317,16 +226,13 @@ export default function DraggableVector({
 
         {/* Resulting vector */}
 
-        {(vector.x !== 0 || vector.y !== 0) && (
-          <line
-            x1={ORIGIN}
-            y1={ORIGIN}
-            x2={endX}
-            y2={endY}
-            className="dv-vector"
-            markerEnd={`url(#${markerId})`}
-          />
-        )}
+        {!zeroVector && <VectorArrow
+          start={{ x: 0, y: 0 }}
+          vector={vector}
+          coordinates={COORDINATES}
+          color="inherit"
+          label={`(${vector.x}, ${vector.y})`}
+        />}
 
         {/* Draggable endpoint */}
 
@@ -337,21 +243,15 @@ export default function DraggableVector({
           className="dv-handle-ring"
         />
 
-        <circle
-          cx={endX}
-          cy={endY}
-          r="6"
-          className="dv-handle"
+        <PointMarker
+          position={vector}
+          coordinates={COORDINATES}
+          color="inherit"
+          radius={6}
+          outlined
+          label={zeroVector ? `(${vector.x}, ${vector.y})` : undefined}
         />
 
-        <text
-          x={endX}
-          y={endY - 18}
-          textAnchor="middle"
-          className="dv-vector-label"
-        >
-          ({vector.x}, {vector.y})
-        </text>
       </svg>
 
       <div className="dv-controls">
