@@ -12,7 +12,7 @@ Long-term objectives include university-level mathematical education, interactiv
 - Do not inspect, recover, merge or copy historical backup directories unless explicitly requested.
 - Preserve the existing Astro, React, TypeScript, MDX, CSS and KaTeX architecture.
 - Do not introduce dependencies, frameworks or major architectural changes without approval.
-- Preserve the four-tab lesson architecture: Discover, Math Theory, Practice and Transformer.
+- Approved target: Interactive Experience, Visual Mathematical Reference and Visual Transformer Reference. Implementation is pending; preserve the current four tabs (Discover, Math Theory, Practice, Transformer) until a separately scoped migration is authorized. See [Learning architecture](src/docs/learning-architecture.md) and [ADR 001](src/docs/adr/001-three-tab-learning-architecture.md).
 
 ## Engineering standards
 
@@ -52,15 +52,15 @@ Long-term objectives include university-level mathematical education, interactiv
 
 ## Visual-first mathematics
 
-Visual-first mathematics is a permanent principle across Discover, Math Theory, Practice and Transformer. Prioritize original, mathematically accurate visual communication wherever it meaningfully improves understanding. Visual simplicity must never compromise mathematical correctness.
+Visual-first mathematics is permanent across all learning environments. Prioritize original, mathematically accurate visual communication wherever meaningful. Visual simplicity must never compromise mathematical correctness.
 
-- Discover uses minimal text, original illustrations, animations and intuitive direct manipulation.
-- Math Theory provides comprehensive university-level content, formal definitions, derivations and proofs, supported extensively by original mathematical illustrations and interactive demonstrations.
-- Practice emphasizes interactive mathematical challenges, predictions, construction tasks, progressive hints and independent problem-solving.
-- Transformer emphasizes interactive computational visualizations, mathematical applications and reproducible scientific experiments.
-- Reuse the shared pure mathematical engine, coordinate transformations, visualization primitives and validated interaction architecture across all four environments. Keep calculations deterministic and independently testable.
-- Preserve assumptions, geometric relationships, notation and projection limitations. Provide accessible descriptions, keyboard alternatives and reduced-motion support where relevant.
-- Future AI-generated educational experiences must obey the same visual language, mathematical standards, stable identifiers and validated actions; this principle does not authorize AI infrastructure or unfinished environment implementation.
+- Interactive Experience combines guided discovery and independent practice through varied activities; progress toward independence where appropriate without imposing one sequence on every concept.
+- Visual Mathematical Reference provides comprehensive university-level definitions, assumptions, illustrated constructions, derivations, proofs, variations, special cases, limitations and generalizations.
+- Visual Transformer Reference connects mathematics to Transformer computations, representations and interpretability through accurate visuals and eventually reproducible experiments. Distinguish teaching examples from model measurements.
+- Animation is a fundamental educational mechanism. Provide learner-controlled playback/repetition where appropriate and support reduced motion and accessible alternatives.
+- Reuse the shared pure mathematical engine, coordinate transformations, visualization primitives and validated interactions. Keep computations separate from rendering and interaction, deterministic, numerically robust and independently testable.
+- Preserve existing reusable components and deferred educational sources. Introduce interaction mechanisms incrementally; the target architecture does not authorize their implementation now.
+- Future AI-assisted composition must use the same scientific visual language, mathematical standards, stable identifiers and validated components/actions; no AI infrastructure is authorized by this principle.
 
 Detailed standards: [Learning Experience Design System](src/docs/learning-experience-design-system.md).
 

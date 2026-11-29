@@ -1,12 +1,20 @@
+# Learning architecture status
+
+The approved target has three lesson tabs: **Interactive Experience**, **Visual
+Mathematical Reference** and **Visual Transformer Reference**. Implementation is
+pending. The application at checkpoint `c7a567e` still uses Discover, Math Theory,
+Practice and Transformer. See the [architecture](src/docs/learning-architecture.md)
+and [decision record](src/docs/adr/001-three-tab-learning-architecture.md).
+
 # Lesson navigation preview
 
 From `site/`, run `npm run dev -- --background`, then open
 <http://localhost:4321/previews/lesson-navigation/> (use the port printed by Astro
 if 4321 is occupied). Stop the server with `npm run astro -- dev stop`.
 
-The preview uses placeholder text and note inputs; the existing vectors lesson
-is unchanged. Full integration requires a later migration of its content into
-the section and phase slots, without copying the lesson into the preview.
+The navigation preview uses placeholder text and note inputs. The published vectors
+lesson already integrates five Discover phases using the current four-tab shell.
+The preview API below describes that existing shell, not the approved three-tab target.
 
 `src/components/learning/LessonNavigation.astro` accepts:
 

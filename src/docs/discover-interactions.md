@@ -1,5 +1,9 @@
 # Discover interaction boundaries
 
+Architecture status: four-tab navigation and Discover references in this document
+describe the current implementation. The approved [three-tab target](learning-architecture.md)
+is recorded in [ADR 001](adr/001-three-tab-learning-architecture.md); migration is pending.
+
 ## Current Phase 1: visual discovery
 
 The published position-and-displacement phase is a concise visual story followed by

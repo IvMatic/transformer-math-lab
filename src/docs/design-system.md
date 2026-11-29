@@ -1,5 +1,9 @@
 # Design system
 
+Architecture status: four-tab navigation and Discover references in this document
+describe the current implementation. The approved [three-tab target](learning-architecture.md)
+is recorded in [ADR 001](adr/001-three-tab-learning-architecture.md); migration is pending.
+
 ## Flat design philosophy
 
 Transformer Math Lab uses modern, geometric, flat design. Preserve rectangular tiles, navigation elements and buttons. Establish hierarchy through the approved background colors, typography and spacing rather than decorative outlines, elevation or ornament.
