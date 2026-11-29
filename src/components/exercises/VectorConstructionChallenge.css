@@ -1,0 +1,16 @@
+.vector-construction-challenge { min-width: 0; margin: var(--space-lg) 0; }
+.vector-construction-challenge h3 { margin-top: 0; }
+.construction-challenge-plane { display: block; width: 100%; max-width: 460px; height: auto; margin: var(--space-md) auto; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.construction-challenge-plane.is-dragging { cursor: grabbing; }
+.construction-challenge-hit { fill: var(--math-vector); fill-opacity: 0.15; }
+.construction-challenge-reading { font-variant-numeric: tabular-nums; }
+.construction-challenge-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); }
+.construction-challenge-inputs > div { min-width: 0; }
+.construction-challenge-inputs label, .construction-challenge-inputs input { display: block; width: 100%; }
+.construction-challenge-inputs input { margin-top: var(--space-xs); }
+.construction-challenge-actions { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-md); }
+.construction-challenge-error { font-size: 0.9rem; color: var(--color-text); margin-top: var(--space-xs); }
+.construction-challenge-feedback p { margin-top: var(--space-sm); }
+@media (max-width: 500px) {
+  .construction-challenge-inputs { grid-template-columns: minmax(0, 1fr); }
+}

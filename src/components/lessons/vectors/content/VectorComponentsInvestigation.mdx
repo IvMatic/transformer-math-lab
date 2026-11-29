@@ -1,4 +1,6 @@
 import VectorLaboratory from "../../../interactive/VectorLaboratory";
+import VectorConstruction from "../../../animations/VectorConstruction";
+import VectorConstructionChallenge from "../../../exercises/VectorConstructionChallenge";
 import MathEquation from "../../../math/MathEquation.astro";
 
 Keep the standard orthonormal Cartesian basis fixed. Its unit vectors are
@@ -8,12 +10,18 @@ Keep the standard orthonormal Cartesian basis fixed. Its unit vectors are
 The numbers **x** and **y** are the horizontal and vertical components of **v** in this basis.
 Unlike translating the arrow in Phase 1, changing a component changes the displacement itself.
 
+Watch three units right followed by two units up. The blue arrow shows their combined displacement, (3, 2).
+
+<VectorConstruction client:load />
+
 <h3 id="components-predict">Predict</h3>
 
 Keep x fixed. What changes when y becomes negative?
 Can a vector be nonzero when one component is zero?
 
 <h3 id="components-investigate">Investigate</h3>
+
+The laboratory starts with the same vector, (3, 2). Now change its components.
 
 Use the sliders or drag the endpoint. Toggle the basis arrows to compare them with the component segments.
 
@@ -22,6 +30,8 @@ Use the sliders or drag the endpoint. Toggle the basis arrows to compare them wi
 3. Set both components to zero. What remains of the displacement?
 
 <VectorLaboratory mode="components" showBasis client:load />
+
+<VectorConstructionChallenge client:load />
 
 <h3 id="components-explain">Observe and explain</h3>
 

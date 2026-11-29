@@ -43,4 +43,43 @@ describe("Published three-tab content composition", () => {
     expect(readFileSync("src/layouts/LessonLayout.astro", "utf8")).toContain('href={parentTopic?.href ?? "/"}');
     expect(readFileSync("src/lib/curriculum.ts", "utf8")).toContain('/learn/linear-algebra/topics/vectors/');
   });
+
+  it("composes the existing construction before prediction and component experimentation in Phase 2", () => {
+    const phase = readFileSync("src/components/lessons/vectors/content/VectorComponentsInvestigation.mdx", "utf8");
+    expect(lesson).toContain('<VectorComponentsInvestigation />');
+    expect(phase).toContain('import VectorConstruction from "../../../animations/VectorConstruction";');
+    expect(phase.match(/<VectorConstruction client:load \/>/g)).toHaveLength(1);
+    const explanation = phase.indexOf("Watch three units right followed by two units up.");
+    const animation = phase.indexOf("<VectorConstruction client:load />");
+    const prediction = phase.indexOf('id="components-predict"');
+    const laboratory = phase.indexOf('<VectorLaboratory mode="components" showBasis client:load />');
+    expect(explanation).toBeGreaterThan(0);
+    expect(animation).toBeGreaterThan(explanation);
+    expect(prediction).toBeGreaterThan(animation);
+    expect(laboratory).toBeGreaterThan(prediction);
+    expect(phase).toContain("The laboratory starts with the same vector, (3, 2).");
+  });
+
+  it("retains Phase 2 basis mathematics, signed/zero investigations and reflection", () => {
+    const phase = readFileSync("src/components/lessons/vectors/content/VectorComponentsInvestigation.mdx", "utf8");
+    expect(phase).toContain("Keep the standard orthonormal Cartesian basis fixed.");
+    expect(phase).toContain("Set (x, y) = (3, 0).");
+    expect(phase).toContain("Try (−3, 2), then (0, −2).");
+    expect(phase).toContain("Set both components to zero.");
+    expect(phase).toContain(String.raw`\mathbf{v}=x\mathbf{e}_1+y\mathbf{e}_2=\begin{bmatrix}x\\y\end{bmatrix}`);
+    expect(phase).toContain("Components depend on the chosen basis");
+    expect(phase).toContain("**Reflect:** Explain why (0, −2) is nonzero");
+  });
+
+  it("places one optional construction challenge after animation and exploration, before the retained explanation", () => {
+    const phase = readFileSync("src/components/lessons/vectors/content/VectorComponentsInvestigation.mdx", "utf8");
+    const animation = phase.indexOf("<VectorConstruction client:load />");
+    const laboratory = phase.indexOf('<VectorLaboratory mode="components" showBasis client:load />');
+    const challenge = phase.indexOf("<VectorConstructionChallenge client:load />");
+    expect(animation).toBeGreaterThan(0);
+    expect(laboratory).toBeGreaterThan(animation);
+    expect(challenge).toBeGreaterThan(laboratory);
+    expect(phase.indexOf('id="components-explain"')).toBeGreaterThan(challenge);
+    expect(phase.match(/<VectorConstructionChallenge client:load \/>/g)).toHaveLength(1);
+  });
 });
