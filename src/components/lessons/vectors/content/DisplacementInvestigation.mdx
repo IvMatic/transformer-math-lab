@@ -1,40 +1,30 @@
+import DisplacementIllustration from "../DisplacementIllustration";
 import DisplacementExplorer from "../../../interactive/DisplacementExplorer";
-import MathEquation from "../../../math/MathEquation.astro";
+import { DISPLACEMENT_EXPLORE_QUESTION_SETS } from "./displacementExploreQuestions";
 
-Work in the two-dimensional Euclidean plane with a fixed orthonormal Cartesian basis.
-A point specifies a position. Let **P** be the starting point and **Q** the ending point.
-The displacement describes the change in position:
+<div class="displacement-story">
 
-<MathEquation tex={String.raw`\mathbf{v}=Q-P=(3,2), \qquad Q=P+\mathbf{v}`} />
+<p class="displacement-story-intro">Points mark positions. An arrow between two points shows displacement—how the position changes.</p>
 
-For this experiment, the displacement stays fixed: three units right and two units up.
-The arrows represent the same **free displacement vector**, placed at different starting points.
-This geometric model does not imply that all abstract vectors are geometric arrows.
+We work in a 2D Euclidean plane with perpendicular axes and equal unit scales: a fixed orthonormal Cartesian basis.
 
-### Predict
+<div class="displacement-story-figures">
+  <DisplacementIllustration kind="position" />
+  <DisplacementIllustration kind="displacement" />
+  <DisplacementIllustration kind="components" />
+</div>
 
-If both endpoints move by the same amount, will their coordinates change?
-Will the displacement Q − P change? Make a prediction before using the controls.
+<DisplacementExplorer
+  visual
+  showActions
+  questionSets={DISPLACEMENT_EXPLORE_QUESTION_SETS}
+  resetLabel="Reset experiment"
+  investigationIntro="Drag P to move the arrow, or use the sliders."
+  client:load
+>
+  <DisplacementIllustration kind="translated" />
+</DisplacementExplorer>
 
-### Investigate
+This picture models free displacement vectors in this plane; abstract vectors need not be geometric arrows.
 
-Try at least three starting positions, including the origin.
-At each position, read P and Q and subtract the starting coordinates from the ending coordinates.
-
-<DisplacementExplorer client:load />
-
-### Explain and reflect
-
-P and Q change as the arrow moves, but Q − P remains (3, 2).
-Trying several positions illustrates translation invariance; these observations alone are not a proof.
-
-To prove the statement, let **t** be any translation vector. Translating both endpoints gives
-P′ = P + t and Q′ = Q + t. Componentwise subtraction cancels the translation:
-
-<MathEquation tex={String.raw`(Q+\mathbf{t})-(P+\mathbf{t})=Q-P=\mathbf{v}`} />
-
-Thus the free displacement vector keeps its components and, in this fixed orthonormal basis,
-its Euclidean magnitude and direction.
-
-**Reflect:** Why can the point Q change while the displacement Q − P stays the same?
-Would moving only Q still be a translation of the whole arrow?
+</div>

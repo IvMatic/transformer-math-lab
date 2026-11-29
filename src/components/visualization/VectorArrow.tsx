@@ -21,8 +21,11 @@ export interface VectorArrowProps {
  * A translated free vector Q = P + v in the caller's SVG user coordinate space.
  * Uniform scale and y-axis orientation come from the shared coordinate module.
  * Zero vectors are points, with no arrowhead or direction. No interaction state.
- * Invalid/nonfinite geometry throws RangeError, including unresolved nonzero
- * components lost to floating-point precision. The enclosing SVG owns its viewBox,
+ * Invalid/nonfinite geometry throws RangeError. Finite nonzero components can
+ * disappear in floating-point addition/scaling: retain any resolved segment and
+ * describe the limitation. Coincident screen endpoints get a nonzero notice,
+ * not a zero-vector point or an invented arrow direction. Mathematical inputs
+ * are never changed. The enclosing SVG owns its viewBox,
  * accessible description, clipping and label margins. Label offset: (0, -18) SVG units.
  */
 export default function VectorArrow({
@@ -35,17 +38,20 @@ export default function VectorArrow({
   const from = mathToSvg(start, coordinates);
   const to = mathToSvg(addVectors(start, vector), coordinates);
   const zero = vector.x === 0 && vector.y === 0;
-  if ((vector.x !== 0 && from.u === to.u) || (vector.y !== 0 && from.v === to.v)) {
-    throw new RangeError("Nonzero vector components cannot be resolved at this origin and scale.");
-  }
+  const limited = !zero && ((vector.x !== 0 && from.u === to.u) || (vector.y !== 0 && from.v === to.v));
+  const unresolved = !zero && from.u === to.u && from.v === to.v;
+  const displayedLabel = unresolved ? `${label ?? "Vector"} (nonzero; unresolved)` : label;
   const labelY = to.v - 18;
-  if (label !== undefined && !Number.isFinite(labelY)) {
+  if (displayedLabel !== undefined && !Number.isFinite(labelY)) {
     throw new RangeError("Vector label coordinates must remain finite.");
   }
 
   return (
-    <g className="vector-arrow" style={{ color: color === "inherit" ? "inherit" : `var(--math-${color})` }}>
-      {zero ? <circle className="vector-arrow-point" cx={to.u} cy={to.v} r="3" /> : <>
+    <g className="vector-arrow" data-resolution={zero ? "zero" : unresolved ? "unresolved" : limited ? "partial" : "resolved"} style={{ color: color === "inherit" ? "inherit" : `var(--math-${color})` }}>
+      {limited && <title>{unresolved
+        ? "Nonzero vector: its endpoints coincide at the current SVG coordinate precision. No arrow direction is drawn."
+        : "Nonzero vector: one component is below the current SVG coordinate precision. The displayed segment is an approximation."}</title>}
+      {zero ? <circle className="vector-arrow-point" cx={to.u} cy={to.v} r="3" /> : !unresolved && <>
         <defs>
           <marker
             id={markerId}
@@ -66,10 +72,10 @@ export default function VectorArrow({
           markerEnd={`url(#${markerId})`}
         />
       </>}
-      {label !== undefined && <text
+      {displayedLabel !== undefined && <text
         className="vector-arrow-label"
         x={to.u} y={labelY} textAnchor="middle"
-      >{label}</text>}
+      >{displayedLabel}</text>}
     </g>
   );
 }

@@ -1,0 +1,16 @@
+.discover-section { min-width: 0; margin: var(--space-xl) 0; }
+.discover-section:not([data-discover-kind="introduction"]) { padding-top: var(--space-lg); border-top: 1px solid var(--color-border); }
+.discover-section > h3 { display: flex; align-items: baseline; gap: var(--space-sm); margin: 0 0 var(--space-md); }
+.discover-section-number { color: var(--color-muted); font-size: 0.8rem; font-weight: 400; letter-spacing: 0; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.discover-section-content { min-width: 0; overflow-wrap: break-word; }
+.discover-section-content > :last-child { margin-bottom: 0; }
+@media (max-width: 500px) {
+  .discover-section { margin-block: var(--space-lg); }
+}
+
+/* Non-introduction steps start concealed, without React owning the hidden attribute.
+   The lesson controller adds data-step-active and toggles hidden after hydration. */
+.discover-section[data-discover-step]:not([data-discover-kind="introduction"]):not([data-step-active]) { display: none; }
+.discover-section[data-discover-step] { border: 0; padding-top: 0; margin-block: var(--space-md); }
+.discover-section[data-discover-step] .discover-section-number { display: none; }
+.discover-section[data-discover-step] > h3:focus { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }

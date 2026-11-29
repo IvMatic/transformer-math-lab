@@ -9,6 +9,9 @@ section: "Linear Algebra"
 import LessonNavigation from "../../../components/learning/LessonNavigation.astro";
 import DisplacementInvestigation from "../../../components/lessons/vectors/content/DisplacementInvestigation.mdx";
 import VectorComponentsInvestigation from "../../../components/lessons/vectors/content/VectorComponentsInvestigation.mdx";
+import VectorMagnitudeInvestigation from "../../../components/lessons/vectors/content/VectorMagnitudeInvestigation.mdx";
+import VectorDirectionInvestigation from "../../../components/lessons/vectors/content/VectorDirectionInvestigation.mdx";
+import HigherDimensionsInvestigation from "../../../components/lessons/vectors/content/HigherDimensionsInvestigation.mdx";
 
 <nav aria-label="Breadcrumb">
   <p>
@@ -21,7 +24,7 @@ import VectorComponentsInvestigation from "../../../components/lessons/vectors/c
 
 # What Is a Vector?
 
-Explore position, displacement and vector components.
+Explore position, displacement, components, magnitude, direction and higher-dimensional vectors.
 
 <LessonNavigation
   id="vectors-lesson"
@@ -29,6 +32,9 @@ Explore position, displacement and vector components.
   phases={[
     { id: "position-displacement", title: "Position and displacement" },
     { id: "vector-components", title: "Vector components" },
+    { id: "vector-magnitude", title: "Vector magnitude" },
+    { id: "vector-direction", title: "Vector direction" },
+    { id: "higher-dimensions", title: "Higher dimensions" },
   ]}
 >
   <div slot="discover-position-displacement">
@@ -36,6 +42,15 @@ Explore position, displacement and vector components.
   </div>
   <div slot="discover-vector-components">
     <VectorComponentsInvestigation />
+  </div>
+  <div slot="discover-vector-magnitude">
+    <VectorMagnitudeInvestigation />
+  </div>
+  <div slot="discover-vector-direction">
+    <VectorDirectionInvestigation />
+  </div>
+  <div slot="discover-higher-dimensions">
+    <HigherDimensionsInvestigation />
   </div>
   <div slot="math-theory">
     <h2>Math Theory</h2>

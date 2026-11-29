@@ -2,45 +2,77 @@
   width: 100%;
   min-width: 0;
   margin: var(--space-lg) 0;
-  padding: clamp(1rem, 3vw, 1.5rem);
+  padding: clamp(0.75rem, 2vw, 1.25rem);
   border: 0;
   border-radius: 0;
   background: var(--color-surface);
 }
-.displacement-explorer h3 { margin-top: 0; }
+.displacement-explorer :is(h3, h4) { margin: 0 0 var(--space-xs); }
+.displacement-explorer > p { margin-bottom: var(--space-xs); }
 .displacement-legend { color: var(--color-muted); font-size: 0.9rem; }
 .displacement-canvas {
   display: block;
   width: 100%;
-  max-width: 440px;
+  max-width: 600px;
   height: auto;
-  margin: var(--space-md) auto;
+  margin: var(--space-xs) auto;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   cursor: grab;
 }
+/* Local contrast hierarchy leaves other CartesianPlane consumers unchanged. */
+.displacement-canvas .cartesian-plane-grid { stroke-opacity: 0.5; stroke-width: 0.75; }
+.displacement-canvas .cartesian-plane-axis { stroke-width: 1.8; }
+.displacement-canvas .cartesian-plane-label { font-size: 11px; }
 .displacement-canvas.is-dragging { cursor: grabbing; }
 .displacement-reference .vector-arrow-line { stroke-dasharray: 6 4; stroke-width: 2.5; }
 .displacement-hit-area { fill: var(--math-vector); fill-opacity: 0.15; }
 .displacement-controls {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-lg);
-  margin: var(--space-lg) 0;
+  gap: var(--space-md);
+  margin: var(--space-sm) 0;
 }
 .displacement-controls label { display: block; min-width: 0; }
 .displacement-controls input { display: block; width: 100%; }
 .displacement-result {
-  padding: var(--space-md);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-xs) var(--space-md);
+  padding: var(--space-sm) var(--space-md);
   background: var(--color-control);
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }
-.displacement-result p { margin: 0 0 var(--space-xs); }
-.displacement-result p:last-child { margin-bottom: 0; }
-.displacement-result strong { color: var(--math-result-text); }
-.displacement-explorer button { margin-top: var(--space-md); }
+.displacement-result p { margin: 0; }
+.displacement-result p:nth-child(n + 3) { grid-column: 1 / -1; }
+.displacement-result strong { color: var(--math-result-text); font-size: 1.2rem; }
+.displacement-explorer button { margin-top: var(--space-sm); }
 @media (max-width: 500px) {
+  .displacement-canvas .cartesian-plane-label { font-size: 14px; }
+  .displacement-canvas .point-marker-label { font-size: 16px; }
   .displacement-controls { grid-template-columns: minmax(0, 1fr); }
 }
+
+.displacement-actions { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin: var(--space-sm) 0; }
+.displacement-actions button { margin: 0; flex: 1 1 15rem; text-align: start; }
+.displacement-observation { margin: var(--space-sm) 0 0; font-size: 0.95rem; }
+.displacement-explanation summary { cursor: pointer; min-height: var(--touch-target); padding: var(--space-xs); }
+.displacement-explanation summary:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+.displacement-explorer .displacement-actions button:enabled:hover { background: var(--color-border); color: var(--color-text); }
+.displacement-explorer .displacement-actions button:enabled:active { background: var(--color-control); color: var(--color-text); }
+
+.displacement-explanation .disclosure-hide { display: none; }
+.displacement-explanation[open] .disclosure-show { display: none; }
+.displacement-explanation[open] .disclosure-hide { display: inline; }
+
+.displacement-tools, .displacement-explore-extension { margin-top: var(--space-md); }
+.displacement-tools > summary, .displacement-explore-extension > summary { min-height: var(--touch-target); padding: var(--space-xs); cursor: pointer; }
+.displacement-tools > summary:focus-visible, .displacement-explore-extension > summary:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+
+.displacement-visual { scroll-margin-top: var(--space-md); }
+.displacement-visual:focus { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+.displacement-visual .displacement-result { display: block; }
+.displacement-coordinate-readings { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-lg); margin-top: var(--space-xs); font-variant-numeric: tabular-nums; }
+.displacement-coordinate-readings p { margin: 0; }

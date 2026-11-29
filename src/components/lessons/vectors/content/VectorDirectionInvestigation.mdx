@@ -1,0 +1,63 @@
+import VectorLaboratory from "../../../interactive/VectorLaboratory";
+import MathEquation from "../../../math/MathEquation.astro";
+
+Keep the standard orthonormal Cartesian basis fixed. A nonzero vector has a direction:
+we measure its angle **counterclockwise from the positive x-axis**. A full turn is
+360 degrees or 2π radians; a quarter turn is 90° or π/2 radians.
+
+<h3 id="direction-predict">Predict</h3>
+
+Start with (3, 0). What components will it have after a counterclockwise quarter turn?
+Will rotating it change its length? What happens to its direction when both components are negated?
+
+<h3 id="direction-investigate">Investigate</h3>
+
+Use rotation to turn the vector without changing its magnitude. Use magnitude to change its
+length without changing its direction. Dragging and the Cartesian sliders change the components directly.
+This mode does not snap components to a decimal grid.
+
+1. Set the cardinal directions 0°, 90°, 180° and 270°. Compare their components and radian readings.
+2. Turn on the equal-magnitude circle and rotate through all four quadrants. Observe the counterclockwise purple arc.
+3. At a non-cardinal direction, change the magnitude. Which ratios between components and magnitude stay the same?
+4. Reverse the vector. Compare the magnitude and the angle before and after reversal.
+5. Set magnitude to zero. Why do the direction, arc and unit direction disappear? Increase magnitude again and note the documented +x starting convention.
+
+<VectorLaboratory mode="direction" initialVector={{ x: 3, y: 0 }} client:load />
+
+<h3 id="direction-explain">Explain mathematically</h3>
+
+For a nonzero vector (x, y), **atan2(y, x)** uses both component signs to choose the correct quadrant.
+Unlike using only y/x, it also handles x = 0. Let α = atan2(y, x). Add 2π if α is negative,
+then represent a full turn by zero. This gives a representative θ in [0, 2π).
+Angles differing by a whole number of full turns represent the same direction.
+
+<MathEquation tex={String.raw`\theta_{\mathrm{deg}}=\frac{180}{\pi}\theta,\qquad\theta=\frac{\pi}{180}\theta_{\mathrm{deg}}`} />
+
+The vector, its length r and its direction are related by
+
+<MathEquation tex={String.raw`r=\sqrt{x^2+y^2},\qquad x=r\cos\theta,\qquad y=r\sin\theta`} />
+
+Holding r fixed while changing θ rotates the vector along a circle. Holding θ fixed while changing
+a positive r moves along a ray. These are exact mathematical identities; the experiment uses
+floating-point trigonometry and rounded readings, so reconstructed values are numerical approximations.
+Its radius-5 disk allows every rotation without clipping a component or changing the intended length.
+
+For a nonzero vector, dividing by its length gives a **unit direction vector**:
+
+<MathEquation tex={String.raw`\widehat{\mathbf{v}}=\frac{\mathbf{v}}{\|\mathbf{v}\|_2}=\begin{bmatrix}\cos\theta\\\sin\theta\end{bmatrix},\qquad\|\widehat{\mathbf{v}}\|_2=1`} />
+
+This normalization changes length to one and preserves direction. It requires r > 0.
+The zero vector has no direction and cannot be normalized by division by its length;
+even if a software library returns atan2(0, 0) = 0, that value is not a mathematical direction.
+The experiment disables rotation at zero rather than storing a direction for it.
+
+For a nonzero vector and a positive scalar k, k**v** has the same direction and length kr.
+For negative k, its length is |k|r and its direction is θ + π, reduced modulo 2π.
+For k = 0 the result is zero, with no direction. Reversal is the case k = −1.
+These facts follow from the component formulas, rather than from the numerical observations alone.
+
+<h3 id="direction-reflect">Reflect</h3>
+
+Explain why (0, −3) has direction 3π/2 rather than π/2 in our convention.
+How do multiplying a nonzero vector by 2, by −2 and by 0 differ?
+Why is the chosen +x convention when leaving zero an interaction choice rather than a direction of the zero vector?

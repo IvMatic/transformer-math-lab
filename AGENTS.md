@@ -50,6 +50,20 @@ Long-term objectives include university-level mathematical education, interactiv
 - Respect reduced-motion preferences and accessible focus behavior.
 - Target WCAG 2.2 AA accessibility without claiming compliance before verification.
 
+## Visual-first mathematics
+
+Visual-first mathematics is a permanent principle across Discover, Math Theory, Practice and Transformer. Prioritize original, mathematically accurate visual communication wherever it meaningfully improves understanding. Visual simplicity must never compromise mathematical correctness.
+
+- Discover uses minimal text, original illustrations, animations and intuitive direct manipulation.
+- Math Theory provides comprehensive university-level content, formal definitions, derivations and proofs, supported extensively by original mathematical illustrations and interactive demonstrations.
+- Practice emphasizes interactive mathematical challenges, predictions, construction tasks, progressive hints and independent problem-solving.
+- Transformer emphasizes interactive computational visualizations, mathematical applications and reproducible scientific experiments.
+- Reuse the shared pure mathematical engine, coordinate transformations, visualization primitives and validated interaction architecture across all four environments. Keep calculations deterministic and independently testable.
+- Preserve assumptions, geometric relationships, notation and projection limitations. Provide accessible descriptions, keyboard alternatives and reduced-motion support where relevant.
+- Future AI-generated educational experiences must obey the same visual language, mathematical standards, stable identifiers and validated actions; this principle does not authorize AI infrastructure or unfinished environment implementation.
+
+Detailed standards: [Learning Experience Design System](src/docs/learning-experience-design-system.md).
+
 ## Learning philosophy
 
 - Combine geometric intuition with rigorous mathematical theory.

@@ -129,12 +129,63 @@ describe("VectorArrow", () => {
     expect(() => render({ vector: { x: Number.MAX_VALUE, y: 0 } })).toThrow(RangeError);
   });
 
-  it("rejects nonzero components lost to floating-point addition or SVG scaling", () => {
-    expect(() => render({
+  it("describes nonzero displacements lost to endpoint addition without inventing an arrow", () => {
+    const html = render({
       start: { x: 1e16, y: 0 }, vector: { x: 1, y: 0 },
       coordinates: { originX: 0, originY: 0, scale: 1 },
-    })).toThrow(/cannot be resolved/);
-    expect(() => render({ vector: { x: Number.MIN_VALUE, y: 0 } })).toThrow(/cannot be resolved/);
+    });
+    expect(html).toContain('data-resolution="unresolved"');
+    expect(html).toContain('Vector (nonzero; unresolved)');
+    expect(html).not.toContain('<marker');
+    expect(html).not.toContain('vector-arrow-point');
+  });
+
+  it.each([{ x: 3, y: 1e-16 }, { x: -3, y: -1e-16 }, { x: 1e-16, y: 3 }])(
+    "keeps the resolvable segment of %o and explains its lost component", (vector) => {
+      const html = render({ vector });
+      expect(html).toContain('data-resolution="partial"');
+      expect(html).toContain('one component is below');
+      expect(html).toContain('<marker');
+      expect(lineGeometry(html)).toEqual([170, 170, 170 + 25 * vector.x, 170 - 25 * vector.y]);
+    }
+  );
+
+  it.each([{ x: 1e-100, y: -2e-100 }, { x: Number.MIN_VALUE, y: 0 }])(
+    "distinguishes unresolved nonzero %o from a mathematical zero", (vector) => {
+      const source = Object.freeze({ ...vector });
+      const html = render({ vector: source, label: 'v' });
+      expect(html).toContain('data-resolution="unresolved"');
+      expect(html).toContain('v (nonzero; unresolved)');
+      expect(html).not.toContain('<line');
+      expect(html).not.toContain('<marker');
+      expect(html).not.toContain('vector-arrow-point');
+      expect(source).toEqual(vector);
+      expect(render({ vector: { x: 0, y: 0 } })).toContain('data-resolution="zero"');
+    }
+  );
+
+  it("handles scale underflow without treating a nonzero vector as zero", () => {
+    const html = render({ vector: { x: 0.1, y: 0 }, coordinates: { originX: 0, originY: 0, scale: Number.MIN_VALUE } });
+    expect(html).toContain('data-resolution="unresolved"');
+    expect(html).not.toContain('<marker');
+  });
+
+  it("resolves small components when the chosen coordinate space can represent them", () => {
+    const html = render({ vector: { x: 1e-100, y: -2e-100 }, coordinates: { originX: 0, originY: 0, scale: 1 } });
+    expect(html).toContain('data-resolution="resolved"');
+    expect(lineGeometry(html)).toEqual([0, 0, 1e-100, 2e-100]);
+    expect(html).toContain('<marker');
+  });
+
+  it.each([-1, 1])("classifies components around SVG floating-point spacing (sign %s)", (sign) => {
+    // Adjacent doubles near SVG coordinate 170 are 2^-45 apart. This is
+    // coordinate precision, not a CSS-pixel threshold or mathematical epsilon.
+    const spacing = 2 ** -45;
+    const small = render({ vector: { x: 1, y: sign * spacing / (4 * 25) } });
+    const resolved = render({ vector: { x: 1, y: sign * spacing / 25 } });
+    expect(small).toContain('data-resolution="partial"');
+    expect(resolved).toContain('data-resolution="resolved"');
+    expect(lineGeometry(resolved)[3]).not.toBe(170);
   });
 
   it("preserves the parent's endpoint hit area, projections, circle and sliders", () => {

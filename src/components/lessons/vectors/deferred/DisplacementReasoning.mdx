@@ -1,0 +1,36 @@
+import MathEquation from "../../../math/MathEquation.astro";
+import KeyIdea from "../../../learning/KeyIdea.astro";
+
+{/* Preserved authored reasoning for future Math Theory; not routed or rendered. */}
+
+Compare this conclusion with your prediction: P and Q change as the arrow moves, but Q − P remains (3, 2).
+
+The experiment keeps the displacement fixed: three units right and two units up, with Q constructed from P by
+
+<MathEquation tex={String.raw`\mathbf{v}=Q-P=(3,2), \qquad Q=P+\mathbf{v}`} />
+
+The arrows represent the same **free displacement vector**, placed at different starting points.
+This geometric model does not imply that all abstract vectors are geometric arrows.
+Trying several positions illustrates translation invariance; these observations alone are not a proof.
+
+<details class="displacement-explanation">
+<summary><span class="disclosure-show">Show derivation</span><span class="disclosure-hide">Hide derivation</span></summary>
+
+To prove the statement, let **t** be any translation vector. Translating both endpoints gives
+P′ = P + t and Q′ = Q + t. Componentwise subtraction cancels the translation:
+
+<MathEquation tex={String.raw`(Q+\mathbf{t})-(P+\mathbf{t})=Q-P=\mathbf{v}`} />
+
+Thus the free displacement vector keeps its components and, in this fixed orthonormal basis,
+its Euclidean magnitude and direction.
+
+</details>
+
+**Reflect:** Why can the point Q change while the displacement Q − P stays the same?
+Would moving only Q still be a translation of the whole arrow?
+
+<KeyIdea>
+
+Translating both endpoints equally changes their positions, not their difference: the free displacement vector remains Q − P = (3, 2).
+
+</KeyIdea>

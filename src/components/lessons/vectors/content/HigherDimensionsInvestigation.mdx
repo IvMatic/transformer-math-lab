@@ -1,0 +1,67 @@
+import HigherDimensionalVectorLaboratory from "../../../interactive/HigherDimensionalVectorLaboratory";
+import MathEquation from "../../../math/MathEquation.astro";
+
+The familiar vector (3, 4) has two real components. We can also work with ordered tuples
+of n real numbers, where n is a positive integer:
+
+<MathEquation tex={String.raw`\mathbf{v}=(v_1,v_2,\ldots,v_n)\in\mathbb{R}^n`} />
+
+The space ℝⁿ has dimension n. The subscript k identifies the kth component vₖ, for k = 1, …, n.
+Order matters: coordinates describe different directions in the fixed standard basis.
+Here we study real coordinate spaces; vector spaces more generally need not consist of real-valued coordinate tuples.
+
+<h3 id="dimensions-predict">Predict</h3>
+
+If we extend (3, 4) to (3, 4, 0), will its Euclidean norm change?
+What if the third component becomes 2 while a diagram still shows only the first two coordinates?
+
+<h3 id="dimensions-investigate">Investigate</h3>
+
+Use the dimension selector and component sliders. The bar chart includes every active coordinate.
+The plane shows only the two selected coordinates, with equal horizontal and vertical scaling.
+
+1. Start with (3, 4), then choose dimension 3. Compare (3, 4, 0) with (3, 4, 2). Watch the original norm and the projection onto coordinates 1 and 2.
+2. Choose dimension 4 or 8. Change a coordinate that is not selected for the plane. Can the plane remain unchanged while the original norm changes?
+3. In dimension 3, construct (0, 0, 2) and select coordinates 1 and 2. Explain how a nonzero vector can have a zero projection.
+4. Select coordinates 2 and 3. Which information is now visible? Set every omitted component to zero and compare magnitudes.
+5. Try negative and fractional components, then the zero vector. Reduce the dimension and increase it again to check the stated discard-and-zero-fill policy.
+
+<HigherDimensionalVectorLaboratory client:load />
+
+<h3 id="dimensions-generalize">Generalize mathematically</h3>
+
+The kth standard basis vector eₖ has a 1 in position k and zeros elsewhere.
+Every vector in ℝⁿ has the unique standard-basis decomposition
+
+<MathEquation tex={String.raw`\mathbf{v}=\sum_{k=1}^{n}v_k\mathbf{e}_k`} />
+
+With the standard Euclidean norm, the two-dimensional length formula becomes
+
+<MathEquation tex={String.raw`\|\mathbf{v}\|_2=\sqrt{\sum_{k=1}^{n}v_k^2}`} />
+
+For n ≥ 2, select two distinct indices i and j. The coordinate projection is the map
+πᵢⱼ: ℝⁿ → ℝ² defined by πᵢⱼ(**v**) = (vᵢ, vⱼ). For n = 2 this displays both components,
+possibly in reversed order; for n > 2 it omits components. For n > 2, the projected pair lies in ℝ² rather than the original ℝⁿ; it is not the full vector. To compare lengths, separate the selected and omitted squared contributions:
+
+<MathEquation tex={String.raw`\|\mathbf{v}\|_2^2=\|\pi_{ij}(\mathbf{v})\|_2^2+\sum_{k\notin\{i,j\}}v_k^2`} />
+
+Every omitted square is nonnegative, so
+
+<MathEquation tex={String.raw`\|\pi_{ij}(\mathbf{v})\|_2\leq\|\mathbf{v}\|_2`} />
+
+Equality holds **if and only if every omitted component is zero**, because a finite sum of nonnegative
+squares is zero exactly when each term is zero. When no components are omitted, the empty sum is zero
+and equality always holds. This reasoning proves the claim; the numerical experiments illustrate it.
+The identities and inequality are exact. Norm readings marked ≈ are rounded floating-point approximations,
+and equal-looking readings do not prove exact equality.
+
+This statement concerns coordinate projections and Euclidean norms in the standard orthonormal basis.
+It does not say that every projection preserves geometry, or that a 2D diagram reveals all properties
+of a higher-dimensional vector. Transformer representations use many numerical coordinates;
+the tuples in this experiment are teaching examples, not measured activations from a trained model.
+
+<h3 id="dimensions-reflect">Reflect</h3>
+
+Why does changing an omitted coordinate leave the selected projection unchanged?
+Give two different nonzero vectors with the same selected projection. What extra condition is needed
+for the projection's magnitude to equal the original magnitude?

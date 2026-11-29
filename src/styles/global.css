@@ -299,22 +299,72 @@ button {
   outline: none;
 }
 
+/* Native range semantics; shared rectangular presentation only. */
 input[type="range"] {
+  --range-color: var(--math-vector);
+  --range-thumb-color: var(--range-color);
+  appearance: none;
+  -webkit-appearance: none;
   min-height: var(--touch-target);
+  height: var(--touch-target);
   max-width: 100%;
-  accent-color: var(--color-primary);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
   cursor: pointer;
 }
-
-input[type="range"]:enabled:hover {
-  accent-color: var(--color-primary-hover);
+input[type="range"]:enabled:hover { --range-thumb-color: var(--color-primary-hover); }
+input[type="range"]:enabled:active { --range-thumb-color: var(--color-text); }
+input[type="range"]:disabled { --range-thumb-color: var(--color-muted); }
+input[type="range"]::-webkit-slider-runnable-track {
+  box-sizing: border-box;
+  height: 8px;
+  border: 1px solid var(--color-muted);
+  border-radius: 0;
+  background: var(--color-control);
+  box-shadow: none;
 }
-
-input[type="range"]:enabled:active {
-  accent-color: var(--color-focus);
+input[type="range"]::-moz-range-track {
+  box-sizing: border-box;
+  height: 8px;
+  border: 1px solid var(--color-muted);
+  border-radius: 0;
+  background: var(--color-control);
+  box-shadow: none;
 }
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 20px;
+  height: 28px;
+  margin-top: -11px;
+  border: 0;
+  border-radius: 0;
+  background: var(--range-thumb-color);
+  box-shadow: none;
+}
+input[type="range"]::-moz-range-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 20px;
+  height: 28px;
+  border: 0;
+  border-radius: 0;
+  background: var(--range-thumb-color);
+  box-shadow: none;
+}
+/* Match the neutral track in every engine without copied slider values. */
+input[type="range"]::-moz-range-progress {
+  height: 8px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+input[type="checkbox"] { accent-color: var(--color-primary); width: 20px; height: 20px; border-radius: 0; }
 
-/* Native range thumbs and radio semantics are retained. */
+/* Native control semantics and disabled behavior are retained. */
 body input:disabled,
 body select:disabled,
 body textarea:disabled {
@@ -390,3 +440,28 @@ pre {
     font-size: 1.4rem;
   }
 }
+
+/* Breadcrumb presentation is shared by list-based and MDX paragraph markup. */
+body nav[aria-label="Breadcrumb"] { min-width: 0; max-width: 100%; margin-bottom: var(--space-lg); font-size: 0.9rem; color: var(--color-muted); }
+body nav[aria-label="Breadcrumb"] :is(ol, p) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); padding: 0; margin: 0; list-style: none; }
+body nav[aria-label="Breadcrumb"] li { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); margin: 0; min-width: 0; max-width: 100%; }
+body nav[aria-label="Breadcrumb"] a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  max-width: 100%;
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--color-control);
+  color: var(--color-text);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+body nav[aria-label="Breadcrumb"] a:hover { background: var(--color-border); color: var(--color-text); text-decoration: none; }
+body nav[aria-label="Breadcrumb"] [aria-current="page"] { color: var(--color-muted); overflow-wrap: anywhere; min-width: 0; }
+
+/* Numbered phase controls are secondary navigation, with a dark current step. */
+body button[data-select-phase]:enabled:hover { background: var(--color-border); color: var(--color-text); }
+body button[data-select-phase][aria-current="step"]:enabled { background: var(--color-button); color: var(--color-on-primary); }

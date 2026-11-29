@@ -3,7 +3,7 @@ interface Props {
   /** Unique on the page and stable across visits; also scopes introduction completion. */
   id: string;
   /** Optional guided phases; omit to use the plain `discover` slot. */
-  phases?: { id: string; title: string }[];
+  phases?: { id: string; title: string; sequential?: boolean }[];
   /** Set false to start in Discover on every page load. */
   rememberIntroduction?: boolean;
 }
@@ -44,12 +44,27 @@ const sections = [
     >
       {section.id === "discover" && phases.length > 0 ? (
         <>
-          {phases.map((phase, index) => (
-            <section data-phase aria-labelledby={`${id}-phase-${phase.id}`}>
+          <nav class="phase-tracker" aria-label="Discover phases" data-phase-tracker hidden>
+            <p data-phase-status aria-live="polite" aria-atomic="true">Phase 1 of {phases.length}</p>
+            <ol>
+              {phases.map((phase, index) => <li>
+                <button type="button" data-select-phase={index}
+                  aria-label={`Phase ${index + 1} of ${phases.length}: ${phase.title}`}
+                  aria-controls={`${id}-phase-panel-${phase.id}`}
+                  aria-current={index === 0 ? "step" : undefined}
+                >{index + 1}</button>
+              </li>)}
+            </ol>
+          </nav>
+          {phases.map((phase) => (
+            <section id={`${id}-phase-panel-${phase.id}`} data-phase aria-labelledby={`${id}-phase-${phase.id}`}>
               <h2 id={`${id}-phase-${phase.id}`} tabindex="-1">
-                <small>Phase {index + 1} of {phases.length}</small>
                 {phase.title}
               </h2>
+              {phase.sequential && <nav class="discover-step-tracker" aria-label="Learning steps" data-step-tracker hidden>
+                <p data-step-status aria-live="polite" aria-atomic="true"></p>
+                <div class="discover-step-options" data-step-options></div>
+              </nav>}
               <slot name={`discover-${phase.id}`} />
             </section>
           ))}
@@ -64,76 +79,14 @@ const sections = [
 </lesson-navigation>
 
 <script>
+  import { initializeLessonNavigation } from "./lessonNavigation";
   class LessonNavigation extends HTMLElement {
+    private controller?: ReturnType<typeof initializeLessonNavigation>;
     connectedCallback() {
-      // Hide rather than remove content: mounted islands and inputs retain their state.
-      const tabs = Array.from(this.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
-      const panels = Array.from(this.querySelectorAll<HTMLElement>('[role="tabpanel"]'));
-      const phases = Array.from(this.querySelectorAll<HTMLElement>("[data-phase]"));
-      const previous = this.querySelector<HTMLButtonElement>("[data-previous]");
-      const next = this.querySelector<HTMLButtonElement>("[data-continue]");
-      const completionKey = `transformer-math-lab:introduction:${this.id}:v1`;
-      const rememberIntroduction = this.dataset.rememberIntroduction !== "false";
-      let activePhase = 0;
-
-      const selectTab = (index: number, focus = false) => {
-        tabs.forEach((tab, tabIndex) => {
-          tab.setAttribute("aria-selected", String(tabIndex === index));
-          tab.tabIndex = tabIndex === index ? 0 : -1;
-          panels[tabIndex].hidden = tabIndex !== index;
-        });
-        if (focus) tabs[index].focus();
-      };
-
-      const showPhase = (focus = false) => {
-        if (!phases.length || !previous || !next) return;
-        phases.forEach((phase, index) => { phase.hidden = index !== activePhase; });
-        previous.disabled = activePhase === 0;
-        next.textContent = activePhase === phases.length - 1 ? "Continue to Math Theory" : "Continue";
-        if (focus) phases[activePhase].querySelector<HTMLElement>("h2")!.focus();
-      };
-
-      tabs.forEach((tab, index) => {
-        tab.addEventListener("click", () => selectTab(index));
-        tab.addEventListener("keydown", (event) => {
-          let target: number;
-          switch (event.key) {
-            case "ArrowRight": target = (index + 1) % tabs.length; break;
-            case "ArrowLeft": target = (index - 1 + tabs.length) % tabs.length; break;
-            case "Home": target = 0; break;
-            case "End": target = tabs.length - 1; break;
-            default: return;
-          }
-          event.preventDefault();
-          selectTab(target, true);
-        });
-      });
-
-      previous?.addEventListener("click", () => {
-        activePhase = Math.max(0, activePhase - 1);
-        showPhase(true);
-      });
-      next?.addEventListener("click", () => {
-        if (activePhase < phases.length - 1) {
-          activePhase += 1;
-          showPhase(true);
-        } else {
-          if (rememberIntroduction) {
-            try { localStorage.setItem(completionKey, "complete"); } catch { /* Storage is optional. */ }
-          }
-          selectTab(1, true);
-        }
-      });
-
-      let introductionComplete = false;
-      if (rememberIntroduction) {
-        try { introductionComplete = localStorage.getItem(completionKey) === "complete"; } catch { /* Use Discover. */ }
-      }
-      showPhase();
-      selectTab(introductionComplete ? 1 : 0);
-      this.querySelector<HTMLElement>(".lesson-tabs")!.hidden = false;
-      const phaseControls = this.querySelector<HTMLElement>(".phase-controls");
-      if (phaseControls) phaseControls.hidden = false;
+      this.controller = initializeLessonNavigation(this);
+    }
+    showDiscoverStep(stepId: string) {
+      return this.controller?.showStep(stepId) ?? false;
     }
   }
 
@@ -186,14 +139,19 @@ const sections = [
   .lesson-panel :global(.katex) { overflow-wrap: normal; }
 
   h2 { margin-top: 0; }
-  h2 small {
-    display: block;
-    margin-bottom: var(--space-xs);
-    color: var(--color-muted);
-    font-size: 0.85rem;
-    font-weight: 400;
-    letter-spacing: normal;
-  }
+  .phase-tracker { margin-bottom: var(--space-lg); }
+  .phase-tracker p { margin: 0 0 var(--space-xs); color: var(--color-muted); font-size: 0.9rem; }
+  .phase-tracker ol { display: flex; flex-wrap: wrap; gap: var(--space-xs); list-style: none; padding: 0; margin: 0; }
+  .phase-tracker li { margin: 0; }
+  .phase-tracker button { min-width: var(--touch-target); min-height: var(--touch-target); }
+
+
+  .discover-step-tracker { margin-bottom: var(--space-md); }
+  .discover-step-tracker p { color: var(--color-muted); font-size: 0.85rem; margin: 0 0 var(--space-xs); }
+  .discover-step-options { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+  .discover-step-options :global(button) { flex: 1 1 7rem; min-height: var(--touch-target); padding: var(--space-xs); }
+  :global(body .discover-step-options button[aria-current="step"]:enabled),
+  :global(body .discover-step-options button[aria-current="step"]:enabled:is(:hover, :active)) { background: var(--color-button); color: var(--color-on-primary); }
 
   .phase-controls {
     display: flex;

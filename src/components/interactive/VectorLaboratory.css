@@ -63,3 +63,20 @@
 @media (max-width: 600px) {
   .vector-laboratory-workspace { grid-template-columns: minmax(0, 1fr); }
 }
+
+.vector-laboratory-squares polygon {
+  fill: var(--math-horizontal);
+  fill-opacity: 0.06;
+  stroke: var(--math-horizontal);
+  stroke-width: 1.5;
+}
+.vector-laboratory-squares .vertical-square { stroke-dasharray: 5 4; }
+.vector-laboratory-triangle polygon { fill: var(--math-vector); fill-opacity: 0.04; }
+.vector-laboratory-triangle polyline { fill: none; stroke: var(--math-axis); stroke-width: 1.2; }
+.vector-laboratory-side-labels text { fill: var(--math-component-text); font-size: 11px; }
+.vector-laboratory-equal-magnitude { fill: none; stroke: var(--math-result); stroke-width: 1.5; stroke-dasharray: 6 4; }
+
+.vector-laboratory-magnitude-result { color: var(--math-result-text); }
+
+.vector-laboratory-cardinals { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-bottom: var(--space-md); }
+.vector-laboratory-direction-result strong { color: var(--math-transform); }

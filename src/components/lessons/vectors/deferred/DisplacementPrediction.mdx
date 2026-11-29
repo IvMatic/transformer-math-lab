@@ -1,0 +1,18 @@
+import DiscoverPrediction from "../../../learning/DiscoverPrediction";
+
+{/* Preserved authored prediction for future Practice; not routed or rendered. */}
+
+<DiscoverPrediction
+  predictionId="position-displacement-translation"
+  feedbackMode="investigate"
+  question="Both endpoints P and Q are translated by the same vector t. What happens to the displacement Q − P?"
+  options={[
+    { id: "unchanged", text: "It stays the same.", feedback: "Yes. Both endpoints receive the same translation, so their difference is unchanged. Test this by moving P and comparing the Q − P reading." },
+    { id: "translated", text: "It changes by t, just like the endpoints.", feedback: "Each endpoint changes by t, but displacement compares the ending point with the starting point. Move the arrow and check whether their difference also changes." },
+    { id: "length-only", text: "Its length stays the same, but its direction can change.", feedback: "Translation changes the arrow’s position without turning it. Try several starting points and compare both the horizontal and vertical displacement components." },
+    { id: "zero", text: "It becomes zero because both endpoints move equally.", feedback: "Equal changes in position do not mean equal endpoint positions. Check whether Q and P coincide, or whether the original separation remains." },
+    { id: "unsure", text: "I am not sure yet.", feedback: "Use the experiment to compare the endpoint positions and their difference." },
+  ]}
+  hints={["Watch both P and Q when you move the starting point. Which coordinates change?", "Compare Qₓ − Pₓ and Qᵧ − Pᵧ at two different starting positions."]}
+  client:load
+/>

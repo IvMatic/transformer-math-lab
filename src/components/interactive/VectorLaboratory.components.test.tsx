@@ -20,6 +20,20 @@ afterEach(() => {
 });
 
 describe("VectorLaboratory components configuration", () => {
+  it.each(["explore", "components", "magnitude", "direction"] as const)(
+    "mutes continuous %s dragging and restores polite results after interaction", (mode) => {
+      for (const dragging of [true, false]) {
+        vi.mocked(useCoordinateDrag).mockReturnValueOnce({
+          dragging, cancel: vi.fn(),
+          handlers: { onPointerDown: vi.fn(), onPointerMove: vi.fn(), onPointerUp: vi.fn(), onPointerCancel: vi.fn(), onLostPointerCapture: vi.fn() },
+        });
+        const html = renderToStaticMarkup(<VectorLaboratory mode={mode} />);
+        expect(html).toContain(`class="vector-laboratory-results" aria-live="${dragging ? "off" : "polite"}" aria-atomic="true"`);
+        expect((html.match(/type="range"/g) ?? [])).toHaveLength(mode === "direction" ? 4 : 2);
+        expect(html).toContain('>Reset vector</button>');
+      }
+    }
+  );
   it("hides all magnitude and angle content, including the SVG description", () => {
     const html = renderToStaticMarkup(<VectorLaboratory mode="components" showDirection />);
     expect(html).toContain('Explore vector components');
@@ -84,7 +98,7 @@ describe("VectorLaboratory components configuration", () => {
     expect(html).not.toContain('Show standard basis vectors');
     expect(html).not.toContain('class="vector-laboratory-decomposition"');
   });
-  it("cancels a hidden phase's drag without changing mathematical or display state", () => {
+  it.each(["components", "magnitude", "direction"] as const)("cancels a hidden %s phase's drag without changing mathematical or display state", (mode) => {
     // Executes the real local visibility effect with DOM boundary stubs;
     // native observer scheduling and browser capture are not simulated.
     const cancel = vi.fn();
@@ -105,7 +119,7 @@ describe("VectorLaboratory components configuration", () => {
       observe = observe;
       disconnect = disconnect;
     });
-    renderToStaticMarkup(<VectorLaboratory mode="components" />);
+    renderToStaticMarkup(<VectorLaboratory mode={mode} />);
     const cleanup = effects[0]();
     expect(observe).toHaveBeenCalledWith(panel, { attributes: true, attributeFilter: ["hidden"] });
     expect(cancel).not.toHaveBeenCalled();
