@@ -1,26 +1,23 @@
 ---
+import { LESSON_SECTIONS } from "./lessonNavigation";
+
 interface Props {
-  /** Unique on the page and stable across visits; also scopes introduction completion. */
+  /** Unique on the page and stable across visits; scopes section, phase and compatibility fragment IDs. */
   id: string;
-  /** Optional guided phases; omit to use the plain `discover` slot. */
+  /** Optional guided phases; omit to use the plain `interactive-experience` slot. */
   phases?: { id: string; title: string; sequential?: boolean }[];
-  /** Set false to start in Discover on every page load. */
+  /** Deprecated compatibility prop; all visits now start in Interactive Experience. */
   rememberIntroduction?: boolean;
 }
 
-const { id, phases = [], rememberIntroduction = true } = Astro.props;
+const { id, phases = [] } = Astro.props;
 if (new Set(phases.map((phase) => phase.id)).size !== phases.length) {
   throw new Error("LessonNavigation requires unique phase IDs.");
 }
-const sections = [
-  { id: "discover", title: "Discover" },
-  { id: "math-theory", title: "Math Theory" },
-  { id: "practice", title: "Practice" },
-  { id: "transformer", title: "Transformer" },
-];
+const sections = LESSON_SECTIONS;
 ---
 
-<lesson-navigation id={id} data-remember-introduction={String(rememberIntroduction)}>
+<lesson-navigation id={id}>
   <div class="lesson-tabs" role="tablist" aria-label="Lesson sections" hidden>
     {sections.map((section, index) => (
       <button
@@ -42,9 +39,10 @@ const sections = [
       aria-labelledby={`${id}-tab-${section.id}`}
       tabindex="0"
     >
-      {section.id === "discover" && phases.length > 0 ? (
+      {section.legacy.map((legacy) => <><span id={`${id}-tab-${legacy}`} aria-hidden="true"></span><span id={`${id}-panel-${legacy}`} aria-hidden="true"></span></>)}
+      {section.id === "interactive-experience" && phases.length > 0 ? (
         <>
-          <nav class="phase-tracker" aria-label="Discover phases" data-phase-tracker hidden>
+          <nav class="phase-tracker" aria-label="Interactive investigations" data-phase-tracker hidden>
             <p data-phase-status aria-live="polite" aria-atomic="true">Phase 1 of {phases.length}</p>
             <ol>
               {phases.map((phase, index) => <li>
@@ -65,7 +63,7 @@ const sections = [
                 <p data-step-status aria-live="polite" aria-atomic="true"></p>
                 <div class="discover-step-options" data-step-options></div>
               </nav>}
-              <slot name={`discover-${phase.id}`} />
+              <slot name={`interactive-${phase.id}`}><slot name={`discover-${phase.id}`} /></slot>
             </section>
           ))}
           <div class="phase-controls" hidden>
@@ -73,7 +71,8 @@ const sections = [
             <button type="button" data-continue>Continue</button>
           </div>
         </>
-      ) : <slot name={section.id} />}
+      ) : <slot name={section.id}><slot name={section.legacy[0]} /></slot>}
+      {section.id === "interactive-experience" && <slot name="interactive-activities"><slot name="practice" /></slot>}
     </section>
   ))}
 </lesson-navigation>
@@ -83,8 +82,10 @@ const sections = [
   class LessonNavigation extends HTMLElement {
     private controller?: ReturnType<typeof initializeLessonNavigation>;
     connectedCallback() {
+      this.controller?.dispose();
       this.controller = initializeLessonNavigation(this);
     }
+    disconnectedCallback() { this.controller?.dispose(); }
     showDiscoverStep(stepId: string) {
       return this.controller?.showStep(stepId) ?? false;
     }
@@ -104,8 +105,8 @@ const sections = [
   [hidden] { display: none !important; }
 
   .lesson-tabs {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-xs);
     padding: 0;
   }
@@ -116,7 +117,7 @@ const sections = [
     overflow-wrap: anywhere;
   }
 
-  [role="tab"] { flex: 1 1 auto; }
+  [role="tab"] { min-width: 0; white-space: normal; }
 
   [aria-selected="true"] {
     font-weight: 700;
@@ -161,8 +162,8 @@ const sections = [
     margin-top: var(--space-lg);
   }
 
-  @media (max-width: 480px) {
-    [role="tab"] { flex: 1 1 calc(50% - var(--space-xs)); }
+  @media (max-width: 600px) {
+    .lesson-tabs { grid-template-columns: minmax(0, 1fr); }
     .phase-controls button { flex: 1 1 auto; }
   }
 </style>

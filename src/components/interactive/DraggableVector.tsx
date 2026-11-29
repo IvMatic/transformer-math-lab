@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type { Vector2 } from "../../lib/math/vectors";
 import { mathToSvg } from "../../lib/math/coordinates";
@@ -36,6 +36,7 @@ const INITIAL_VECTOR: Vector2 = {
 export default function DraggableVector({
   targetMagnitude = 5,
 }: Props) {
+  const rootRef = useRef<HTMLElement>(null);
   const [vector, setVector] = useState<Vector2>(
     INITIAL_VECTOR
   );
@@ -65,17 +66,30 @@ export default function DraggableVector({
     });
   }
 
-  const { dragging, handlers } = useCoordinateDrag({
+  const { dragging, handlers, cancel } = useCoordinateDrag({
     coordinates: COORDINATES,
     onChange: ({ x, y }) => updateVector(x, y),
   });
 
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const stopIfHidden = () => { if (root.closest("[hidden]")) cancel(); };
+    const observer = new MutationObserver(stopIfHidden);
+    for (let node: HTMLElement | null = root; node; node = node.parentElement) {
+      observer.observe(node, { attributes: true, attributeFilter: ["hidden"] });
+    }
+    stopIfHidden();
+    return () => observer.disconnect();
+  }, [cancel]);
+
   function reset() {
+    cancel();
     setVector(INITIAL_VECTOR);
   }
 
   return (
-    <section className="draggable-vector">
+    <section className="draggable-vector" ref={rootRef}>
       <p className="dv-label">
         Geometric Challenge
       </p>

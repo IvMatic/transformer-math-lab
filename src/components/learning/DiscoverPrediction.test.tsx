@@ -52,7 +52,7 @@ function navigation() {
       click() { if (!this.disabled) listeners.click(); },
     };
   }
-  const tabs = Array.from({ length: 4 }, node), panels = Array.from({ length: 4 }, node);
+  const tabs = Array.from({ length: 3 }, node), panels = Array.from({ length: 3 }, node);
   const phases = Array.from({ length: 5 }, () => ({ ...node(), querySelectorAll: () => [], querySelector: (selector: string) => selector === "h2" ? { focus: vi.fn() } : null }));
   const buttons = Array.from({ length: 5 }, node), previous = node(), next = node();
   const selectors = {

@@ -1,6 +1,7 @@
 # Learning architecture
 
-Status: approved target; application implementation and content migration pending.
+Status: three-tab shell and initial existing-content mapping implemented in Task 007.6;
+further educational composition and reference enrichment remain future work.
 Decision: [ADR 001](adr/001-three-tab-learning-architecture.md).
 
 Transformer Math Lab combines active mathematical learning, scientific visualization,
@@ -60,19 +61,32 @@ must identify their model, inputs, parameters, methods and limitations.
 
 ## Current implementation and migration boundary
 
-At checkpoint `c7a567e`, the site still has **Discover / Math Theory / Practice /
-Transformer**. The published vector lesson has five Discover phases; its other tabs
-remain placeholders. Existing exercises, reusable learning controls, preview routes
-and deferred prediction/reasoning sources remain preserved.
+Task 007.6 implements the three-tab shell. Interactive Experience retains all five
+vector investigations and reuses TranslationChallenge, DerivationAndGeometryChallenges,
+ScalingCheck and LessonCheckpoint as independent activities after the guided phases.
+Visual Mathematical Reference renders the four existing shared theory fragments in
+original order. Visual Transformer Reference renders TransformerConnection, including
+its existing embedding explorer and equations. These are reused sources, not copies
+or a claim of completed university-level reference development.
 
-Future migration combines Discover and Practice roles into Interactive Experience,
-evolves Math Theory into Visual Mathematical Reference, and evolves Transformer into
-Visual Transformer Reference. This is a mapping of educational responsibilities, not
-an instruction to concatenate content or discard existing work. The current Phase 1
-visual story is a useful reference, not a mandatory template for every concept.
+The earlier four-tab shell at `c7a567e` is historical context. Existing reusable exercises,
+animations and other authored sources remain preserved. The deferred prediction and
+reasoning MDX stay non-routed and await editorial integration; they are not automatically
+published by this migration. The current visual story is not a mandatory activity template.
 
-Navigation, activity composition, content placement and state/accessibility migration
-require separately scoped implementation and validation. No application behavior,
-routes, tab labels or content are changed by this documentation task. See the
-[Learning Experience Design System](learning-experience-design-system.md) for shared
-standards and retained historical context.
+The content schema, curriculum routes, breadcrumbs, sidebar and Back to Vectors do not
+change. Panels and phases stay mounted; hidden attributes preserve state and trigger
+existing cancellation policies. The legacy draggable challenge now observes hidden
+ancestors consistently with the newer experiments. Animation foundation code is unchanged.
+
+Canonical slots and section IDs use the three new names. Legacy slot fallbacks and
+shell-scoped tab/panel fragment aliases remain supported; old Practice fragments select
+Interactive Experience. Phase IDs and the internal showDiscoverStep API remain stable.
+Ordinary visits default to Interactive Experience. Old introduction-completion storage
+and the deprecated rememberIntroduction prop no longer change selection; storage is
+left untouched. Explicit fragments can select their destination on load/hash changes.
+See [README](../../README.md) for the slot API and local review URLs.
+
+Further activity sequencing, deferred-source placement, mathematical illustrations and
+scientific reference development require separately scoped work. The historical
+policies remain in the [Learning Experience Design System](learning-experience-design-system.md).

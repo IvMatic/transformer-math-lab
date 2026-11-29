@@ -1,0 +1,46 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync, existsSync } from "node:fs";
+import { resolve, dirname } from "node:path";
+
+const lessonPath = resolve("src/content/lessons/linear-algebra/vectors.mdx");
+const lesson = readFileSync(lessonPath, "utf8");
+const shell = readFileSync("src/components/learning/LessonNavigation.astro", "utf8");
+
+describe("Published three-tab content composition", () => {
+  it("retains the five investigations and canonical section slots", () => {
+    for (const phase of ["position-displacement", "vector-components", "vector-magnitude", "vector-direction", "higher-dimensions"]) {
+      expect(lesson).toContain(`slot="interactive-${phase}"`);
+    }
+    expect(lesson.match(/id: "/g)).toHaveLength(5);
+    for (const slot of ["interactive-activities", "visual-mathematical-reference", "visual-transformer-reference"]) expect(lesson).toContain(`slot="${slot}"`);
+    expect(lesson).not.toContain('slot="practice"');
+  });
+  it("reuses authored sources once in their destinations without copying content", () => {
+    const activities = lesson.split('slot="interactive-activities"')[1].split('</section>')[0];
+    const reference = lesson.split('slot="visual-mathematical-reference"')[1].split('</div>')[0];
+    for (const name of ["TranslationChallenge", "DerivationAndGeometryChallenges", "ScalingCheck", "LessonCheckpoint"]) expect(activities).toContain(`<${name} />`);
+    const theory = ["VectorDefinitions", "VectorMagnitudeTheory", "EqualMagnitudeTheory", "HigherDimensionalVectors"];
+    let previous = -1;
+    for (const name of theory) {
+      const index = reference.indexOf(`<${name} />`); expect(index).toBeGreaterThan(previous); previous = index;
+      expect(lesson.match(new RegExp(`<${name} />`, "g"))).toHaveLength(1);
+    }
+    expect(lesson.split('slot="visual-transformer-reference"')[1]).toContain('<TransformerConnection />');
+    for (const path of lesson.matchAll(/from "([^"]+\.mdx)"/g)) expect(existsSync(resolve(dirname(lessonPath), path[1]))).toBe(true);
+  });
+  it("keeps deferred sources non-routed and preserves legacy slot fallback markup", () => {
+    for (const name of ["DisplacementPrediction", "DisplacementReasoning"]) {
+      expect(existsSync(`src/components/lessons/vectors/deferred/${name}.mdx`)).toBe(true);
+      expect(lesson).not.toContain(`import ${name}`);
+    }
+    expect(shell).toContain('<slot name={`interactive-${phase.id}`}><slot name={`discover-${phase.id}`} /></slot>');
+    expect(shell).toContain('<slot name="practice" />');
+    expect(shell).not.toContain('hidden={'); // No-JS panel/phase fallback is fully visible.
+    expect(shell).toContain('role="tablist" aria-label="Lesson sections" hidden');
+    expect(shell).toContain('role="tabpanel"');
+  });
+  it("preserves the topic return destination and route-based lesson layout", () => {
+    expect(readFileSync("src/layouts/LessonLayout.astro", "utf8")).toContain('href={parentTopic?.href ?? "/"}');
+    expect(readFileSync("src/lib/curriculum.ts", "utf8")).toContain('/learn/linear-algebra/topics/vectors/');
+  });
+});

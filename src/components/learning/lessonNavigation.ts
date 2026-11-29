@@ -1,3 +1,9 @@
+export const LESSON_SECTIONS = [
+  { id: "interactive-experience", title: "Interactive Experience", legacy: ["discover", "practice"] },
+  { id: "visual-mathematical-reference", title: "Visual Mathematical Reference", legacy: ["math-theory"] },
+  { id: "visual-transformer-reference", title: "Visual Transformer Reference", legacy: ["transformer"] },
+] as const;
+
 /** Hide panels rather than unmount islands. Phases and their optional learning
  * steps have distinct state; all progression uses the existing footer controls.
  */
@@ -10,8 +16,14 @@ export function initializeLessonNavigation(root: HTMLElement) {
   const tracker = root.querySelector<HTMLElement>("[data-phase-tracker]");
   const phaseButtons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-select-phase]"));
   const phaseStatus = root.querySelector<HTMLElement>("[data-phase-status]");
-  const completionKey = `transformer-math-lab:introduction:${root.id}:v1`;
-  const rememberIntroduction = root.dataset.rememberIntroduction !== "false";
+  // Old introduction-completion storage is intentionally neither read nor deleted.
+  const removers: (() => void)[] = [];
+  function listen(target: EventTarget, type: "keydown", handler: (event: KeyboardEvent) => void): void;
+  function listen(target: EventTarget, type: string, handler: () => void): void;
+  function listen(target: EventTarget, type: string, handler: ((event: KeyboardEvent) => void) | (() => void)) {
+    target.addEventListener(type, handler as EventListener);
+    removers.push(() => target.removeEventListener(type, handler as EventListener));
+  }
   const steps = phases.map((phase) => Array.from(phase.querySelectorAll<HTMLElement>('[data-discover-step]')));
   const activeSteps = steps.map(() => 0);
   let activePhase = 0;
@@ -26,8 +38,8 @@ export function initializeLessonNavigation(root: HTMLElement) {
       button.textContent = `${index + 1} ${step.dataset.stepTitle}`;
       button.setAttribute('aria-label', `Step ${index + 1} of ${steps[phaseIndex].length}: ${step.dataset.stepTitle}`);
       button.setAttribute('aria-controls', step.id);
-      button.addEventListener('click', () => { activePhase = phaseIndex; activeSteps[phaseIndex] = index; showPhase('step'); });
-      button.addEventListener('keydown', (event) => {
+      listen(button, 'click', () => { activePhase = phaseIndex; activeSteps[phaseIndex] = index; showPhase('step'); });
+      listen(button, 'keydown', (event) => {
         let target: number;
         switch (event.key) {
           case 'ArrowRight': target = (index + 1) % steps[phaseIndex].length; break;
@@ -72,7 +84,7 @@ export function initializeLessonNavigation(root: HTMLElement) {
     if (phaseStatus) phaseStatus.textContent = `Phase ${activePhase + 1} of ${phases.length}`;
     const lastStep = activeSteps[activePhase] >= steps[activePhase].length - 1;
     previous.disabled = activePhase === 0 && activeSteps[activePhase] === 0;
-    next.textContent = activePhase === phases.length - 1 && lastStep ? 'Continue to Math Theory'
+    next.textContent = activePhase === phases.length - 1 && lastStep ? 'Continue to Visual Mathematical Reference'
       : steps[activePhase].length && lastStep ? 'Continue to next phase' : 'Continue';
     if (focus) {
       const target = focus === 'step' ? steps[activePhase][activeSteps[activePhase]] : undefined;
@@ -80,8 +92,8 @@ export function initializeLessonNavigation(root: HTMLElement) {
     }
   }
   tabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => selectTab(index));
-    tab.addEventListener('keydown', (event) => {
+    listen(tab, 'click', () => selectTab(index));
+    listen(tab, 'keydown', (event) => {
       let target: number;
       switch (event.key) {
         case 'ArrowRight': target = (index + 1) % tabs.length; break;
@@ -94,8 +106,8 @@ export function initializeLessonNavigation(root: HTMLElement) {
     });
   });
   phaseButtons.forEach((button, index) => {
-    button.addEventListener('click', () => { activePhase = index; showPhase('phase'); });
-    button.addEventListener('keydown', (event) => {
+    listen(button, 'click', () => { activePhase = index; showPhase('phase'); });
+    listen(button, 'keydown', (event) => {
       let target: number;
       switch (event.key) {
         case 'ArrowRight': target = (index + 1) % phases.length; break;
@@ -107,28 +119,49 @@ export function initializeLessonNavigation(root: HTMLElement) {
       event.preventDefault(); activePhase = target; showPhase(); phaseButtons[target].focus();
     });
   });
-  previous?.addEventListener('click', () => {
+  if (previous) listen(previous, 'click', () => {
     if (activeSteps[activePhase] > 0) activeSteps[activePhase]--;
     else if (activePhase > 0) { activePhase--; activeSteps[activePhase] = Math.max(0, steps[activePhase].length - 1); }
     showPhase('step');
   });
-  next?.addEventListener('click', () => {
+  if (next) listen(next, 'click', () => {
     if (activeSteps[activePhase] < steps[activePhase].length - 1) activeSteps[activePhase]++;
     else if (activePhase < phases.length - 1) { activePhase++; activeSteps[activePhase] = 0; }
     else {
-      if (rememberIntroduction) { try { localStorage.setItem(completionKey, 'complete'); } catch { /* Optional storage. */ } }
       selectTab(1, true); return;
     }
     showPhase('step');
   });
-  let introductionComplete = false;
-  if (rememberIntroduction) { try { introductionComplete = localStorage.getItem(completionKey) === 'complete'; } catch { /* Optional storage. */ } }
-  showPhase(); selectTab(introductionComplete ? 1 : 0);
+  function selectFragment(hash: string): boolean {
+    let id: string;
+    try { id = decodeURIComponent(hash.replace(/^#/, "")); } catch { return false; }
+    const index = LESSON_SECTIONS.findIndex((section) => [section.id, ...section.legacy].some(
+      (name) => id === `${root.id}-tab-${name}` || id === `${root.id}-panel-${name}`));
+    if (index >= 0) { selectTab(index); return true; }
+    const target = root.ownerDocument?.getElementById?.(id);
+    if (!target || !root.contains(target)) return false;
+    const panel = target.closest<HTMLElement>('[role="tabpanel"]');
+    const panelIndex = panel ? panels.indexOf(panel) : -1;
+    if (panelIndex < 0) return false;
+    const phase = target.closest<HTMLElement>('[data-phase]');
+    if (phase) { activePhase = phases.indexOf(phase); showPhase(); }
+    selectTab(panelIndex);
+    return true;
+  }
+  showPhase(); selectTab(0);
+  const view = root.ownerDocument?.defaultView;
+  if (view) {
+    const onHash = () => selectFragment(view.location.hash);
+    listen(view, "hashchange", onHash);
+    onHash();
+  }
   root.querySelector<HTMLElement>('.lesson-tabs')!.hidden = false;
   const phaseControls = root.querySelector<HTMLElement>('.phase-controls');
   if (phaseControls) phaseControls.hidden = false;
   if (tracker) tracker.hidden = false;
   return {
+    selectFragment,
+    dispose() { removers.forEach((remove) => remove()); },
     /** Narrow host method for an explicit action to reveal its existing workspace.
      * Does not accept mathematical state or execute an action. No event bus.
      */

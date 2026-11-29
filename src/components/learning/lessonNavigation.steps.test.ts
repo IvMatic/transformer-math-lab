@@ -24,7 +24,7 @@ function node(id = ''): TestNode {
   };
 }
 function sequence(counts: number[] = [4,0,0,0,0]) {
-  const tabs=Array.from({length:4},()=>node()), panels=Array.from({length:4},()=>node());
+  const tabs=Array.from({length:3},()=>node()), panels=Array.from({length:3},()=>node());
   const headings=counts.map(()=>node()), status=counts.map(()=>node()), options=counts.map(()=>node()), trackers=counts.map(()=>node());
   const steps=counts.map((count, phase)=>Array.from({length:count},(_,index)=>{
     const heading=node();
@@ -79,7 +79,7 @@ describe('Sequential steps through the existing lesson navigation',()=>{
   it('retains each phase step across direct phase and independent tab navigation',()=>{
     const s=sequence();s.options[0].children[2].click();s.buttons[4].click();s.buttons[0].click();
     expect(s.steps[0][2].hidden).toBe(false);
-    for(const index of [1,2,3,0]) s.tabs[index].click();
+    for(const index of [1,2,0]) s.tabs[index].click();
     expect(s.steps[0][2].hidden).toBe(false);expect(s.panels[0].hidden).toBe(false);
   });
   it('retains existing step nodes and hides the investigation for drag cancellation',()=>{
@@ -99,7 +99,7 @@ describe('Sequential steps through the existing lesson navigation',()=>{
   it('does not gate progression and preserves the final Math Theory transition',()=>{
     const s=sequence([3,2]);
     for(let i=0;i<4;i++) s.next.click();
-    expect(s.next.textContent).toBe('Continue to Math Theory');
+    expect(s.next.textContent).toBe('Continue to Visual Mathematical Reference');
     s.next.click();expect(s.panels[1].hidden).toBe(false);expect(s.tabs[1].focus).toHaveBeenCalled();
   });
 });

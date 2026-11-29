@@ -6,26 +6,26 @@ import VectorMagnitudeTheory from "../../components/lessons/vectors/theory/Vecto
 import EqualMagnitudeTheory from "../../components/lessons/vectors/theory/EqualMagnitudeTheory.mdx";
 import HigherDimensionalVectors from "../../components/lessons/vectors/theory/HigherDimensionalVectors.mdx";
 
-// The shell requires a Discover entry; this is only a placeholder, not a guided phase.
-const phases = [{ id: "placeholder", title: "Discover — preview placeholder" }];
+// This optional phase demonstrates the shell without adding another investigation.
+const phases = [{ id: "placeholder", title: "Interactive Experience — preview placeholder" }];
 ---
 
 <BaseLayout title="What Is a Vector? — Theory integration preview">
   <article class="preview">
     <h1>What Is a Vector?</h1>
     <p class="preview-notice">
-      Theory integration preview. Open Math Theory to read the existing mathematical
-      explanations. Discover, Practice, and Transformer are unfinished placeholders.
+      Theory integration preview. Open Visual Mathematical Reference to read the existing mathematical
+      explanations. Interactive Experience and Visual Transformer Reference are preview placeholders.
       The <a href="/learn/linear-algebra/vectors/">published lesson</a> remains available in full.
     </p>
 
     <LessonNavigation id="vectors-theory-preview" phases={phases}>
-      <p slot="discover-placeholder">
-        Discover is not integrated in this preview. No guided investigations have been
-        migrated. Open Math Theory directly or use Continue to Math Theory.
+      <p slot="interactive-placeholder">
+        Interactive Experience is not integrated in this preview. No guided investigations have been
+        migrated. Open Visual Mathematical Reference directly or use Continue to Visual Mathematical Reference.
       </p>
-      <div slot="math-theory" class="theory-content">
-        <h2>Math Theory</h2>
+      <div slot="visual-mathematical-reference" class="theory-content">
+        <h2>Visual Mathematical Reference</h2>
         <p class="preview-notice">
           These passages are shared with the published lesson, in their original order.
           Original section numbers are retained. Interactive investigations and exercises
@@ -36,12 +36,12 @@ const phases = [{ id: "placeholder", title: "Discover — preview placeholder" }
         <EqualMagnitudeTheory />
         <HigherDimensionalVectors />
       </div>
-      <div slot="practice">
-        <h2>Practice — preview placeholder</h2>
+      <div slot="interactive-activities">
+        <h2>Independent activities — preview placeholder</h2>
         <p>Practice is not integrated in this preview. Exercises remain in the published lesson.</p>
       </div>
-      <div slot="transformer">
-        <h2>Transformer — preview placeholder</h2>
+      <div slot="visual-transformer-reference">
+        <h2>Visual Transformer Reference — preview placeholder</h2>
         <p>Transformer applications are not integrated in this preview. The existing explanations remain in the published lesson.</p>
       </div>
     </LessonNavigation>

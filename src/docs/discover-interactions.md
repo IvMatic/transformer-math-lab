@@ -1,15 +1,16 @@
 # Discover interaction boundaries
 
-Architecture status: four-tab navigation and Discover references in this document
-describe the current implementation. The approved [three-tab target](learning-architecture.md)
-is recorded in [ADR 001](adr/001-three-tab-learning-architecture.md); migration is pending.
+Architecture status: the [three-tab shell](learning-architecture.md) is implemented
+under [ADR 001](adr/001-three-tab-learning-architecture.md). Discover refers to the
+retained guided investigations, not a separate current tab. Further content development
+remains pending.
 
 ## Current Phase 1: visual discovery
 
 The published position-and-displacement phase is a concise visual story followed by
 one live mathematical workspace. It does not opt into separate Introduction/Predict/
 Investigate/Understand navigation. The existing phase-level Previous/Continue controls
-and all four learning tabs remain freely accessible. Phases 2–5 are unchanged.
+and all three learning tabs remain freely accessible. Phases 2–5 are unchanged.
 
 `DisplacementIllustration` renders original static SVG scenes for a position, a
 displacement, its horizontal/vertical components and equal translated representatives.
@@ -72,7 +73,7 @@ feedback and progressive hints are preserved in
 equations, translation-invariance proof, reflection and Key idea are preserved in
 `src/components/lessons/vectors/deferred/DisplacementReasoning.mdx`. These named sources
 are outside the lesson collection and pages, and are not imported by the published lesson.
-They need future editorial integration before Practice or Math Theory publication;
+They need future editorial integration before later Interactive Experience or Visual Mathematical Reference publication;
 neither environment is implemented by retaining them.
 
 DiscoverPrediction, ProgressiveHints, DiscoverSection and KeyIdea remain reusable.

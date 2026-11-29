@@ -12,6 +12,15 @@ import VectorComponentsInvestigation from "../../../components/lessons/vectors/c
 import VectorMagnitudeInvestigation from "../../../components/lessons/vectors/content/VectorMagnitudeInvestigation.mdx";
 import VectorDirectionInvestigation from "../../../components/lessons/vectors/content/VectorDirectionInvestigation.mdx";
 import HigherDimensionsInvestigation from "../../../components/lessons/vectors/content/HigherDimensionsInvestigation.mdx";
+import VectorDefinitions from "../../../components/lessons/vectors/theory/VectorDefinitions.mdx";
+import VectorMagnitudeTheory from "../../../components/lessons/vectors/theory/VectorMagnitudeTheory.mdx";
+import EqualMagnitudeTheory from "../../../components/lessons/vectors/theory/EqualMagnitudeTheory.mdx";
+import HigherDimensionalVectors from "../../../components/lessons/vectors/theory/HigherDimensionalVectors.mdx";
+import TranslationChallenge from "../../../components/lessons/vectors/content/TranslationChallenge.mdx";
+import DerivationAndGeometryChallenges from "../../../components/lessons/vectors/content/DerivationAndGeometryChallenges.mdx";
+import ScalingCheck from "../../../components/lessons/vectors/content/ScalingCheck.mdx";
+import LessonCheckpoint from "../../../components/lessons/vectors/content/LessonCheckpoint.mdx";
+import TransformerConnection from "../../../components/lessons/vectors/content/TransformerConnection.mdx";
 
 <nav aria-label="Breadcrumb">
   <p>
@@ -28,7 +37,6 @@ Explore position, displacement, components, magnitude, direction and higher-dime
 
 <LessonNavigation
   id="vectors-lesson"
-  rememberIntroduction={false}
   phases={[
     { id: "position-displacement", title: "Position and displacement" },
     { id: "vector-components", title: "Vector components" },
@@ -37,31 +45,37 @@ Explore position, displacement, components, magnitude, direction and higher-dime
     { id: "higher-dimensions", title: "Higher dimensions" },
   ]}
 >
-  <div slot="discover-position-displacement">
+  <div slot="interactive-position-displacement">
     <DisplacementInvestigation />
   </div>
-  <div slot="discover-vector-components">
+  <div slot="interactive-vector-components">
     <VectorComponentsInvestigation />
   </div>
-  <div slot="discover-vector-magnitude">
+  <div slot="interactive-vector-magnitude">
     <VectorMagnitudeInvestigation />
   </div>
-  <div slot="discover-vector-direction">
+  <div slot="interactive-vector-direction">
     <VectorDirectionInvestigation />
   </div>
-  <div slot="discover-higher-dimensions">
+  <div slot="interactive-higher-dimensions">
     <HigherDimensionsInvestigation />
   </div>
-  <div slot="math-theory">
-    <h2>Math Theory</h2>
-    <p>This section is empty while the lesson layout is being designed.</p>
+  <section slot="interactive-activities" id="vectors-independent-activities">
+    <h2>Independent activities</h2>
+    <TranslationChallenge />
+    <DerivationAndGeometryChallenges />
+    <ScalingCheck />
+    <LessonCheckpoint />
+  </section>
+  <div slot="visual-mathematical-reference">
+    <h2>Visual Mathematical Reference</h2>
+    <VectorDefinitions />
+    <VectorMagnitudeTheory />
+    <EqualMagnitudeTheory />
+    <HigherDimensionalVectors />
   </div>
-  <div slot="practice">
-    <h2>Practice</h2>
-    <p>This section is empty while the lesson layout is being designed.</p>
-  </div>
-  <div slot="transformer">
-    <h2>Transformer</h2>
-    <p>This section is empty while the lesson layout is being designed.</p>
+  <div slot="visual-transformer-reference">
+    <h2>Visual Transformer Reference</h2>
+    <TransformerConnection />
   </div>
 </LessonNavigation>

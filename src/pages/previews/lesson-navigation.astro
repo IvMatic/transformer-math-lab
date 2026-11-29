@@ -15,25 +15,25 @@ const phases = [
     <p>This demonstration contains no lesson material. The <a href="/learn/linear-algebra/vectors/">vectors lesson</a> is unchanged.</p>
 
     <LessonNavigation id="navigation-preview" phases={phases}>
-      <p slot="discover-welcome">Use Continue to explore three phases, or open any section now.</p>
-      <div slot="discover-try">
-        <p>Enter a note, switch sections, then return to Discover. Your phase and note stay in place.</p>
-        <label for="discover-note">Discover note</label>
+      <p slot="interactive-welcome">Use Continue to explore three phases, or open any section now.</p>
+      <div slot="interactive-try">
+        <p>Enter a note, switch sections, then return to Interactive Experience. Your phase and note stay in place.</p>
+        <label for="discover-note">Interactive note</label>
         <input id="discover-note" type="text" />
       </div>
-      <p slot="discover-finish">Continue opens Math Theory. Future visits to this preview start there; Discover stays available.</p>
-      <div slot="math-theory">
-        <h2>Math Theory</h2>
+      <p slot="interactive-finish">Continue opens Visual Mathematical Reference. Every visit starts in Interactive Experience; all three tabs stay available.</p>
+      <div slot="visual-mathematical-reference">
+        <h2>Visual Mathematical Reference</h2>
         <p>This slot will hold the lesson's mathematical explanation after content migration.</p>
       </div>
-      <div slot="practice">
-        <h2>Practice</h2>
+      <div slot="interactive-activities">
+        <h2>Independent activities</h2>
         <p>This input demonstrates state retention without introducing or copying an exercise.</p>
         <label for="practice-note">Practice note</label>
         <input id="practice-note" type="text" />
       </div>
-      <div slot="transformer">
-        <h2>Transformer</h2>
+      <div slot="visual-transformer-reference">
+        <h2>Visual Transformer Reference</h2>
         <p>This slot will hold the lesson's Transformer connection after content migration.</p>
       </div>
     </LessonNavigation>

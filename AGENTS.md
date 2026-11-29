@@ -12,7 +12,7 @@ Long-term objectives include university-level mathematical education, interactiv
 - Do not inspect, recover, merge or copy historical backup directories unless explicitly requested.
 - Preserve the existing Astro, React, TypeScript, MDX, CSS and KaTeX architecture.
 - Do not introduce dependencies, frameworks or major architectural changes without approval.
-- Approved target: Interactive Experience, Visual Mathematical Reference and Visual Transformer Reference. Implementation is pending; preserve the current four tabs (Discover, Math Theory, Practice, Transformer) until a separately scoped migration is authorized. See [Learning architecture](src/docs/learning-architecture.md) and [ADR 001](src/docs/adr/001-three-tab-learning-architecture.md).
+- Implemented lesson tabs: Interactive Experience, Visual Mathematical Reference and Visual Transformer Reference. Preserve this three-tab shell, mounted state and legacy navigation compatibility; further educational composition remains separately scoped. See [Learning architecture](src/docs/learning-architecture.md) and [ADR 001](src/docs/adr/001-three-tab-learning-architecture.md).
 
 ## Engineering standards
 

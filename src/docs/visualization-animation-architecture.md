@@ -1,7 +1,8 @@
 # Visualization and animation architecture
 
 Status: animation foundation implemented through Task 007.4; browser verification
-partially complete. Three-tab navigation and experience composition remain pending.
+partially complete. Three-tab navigation is implemented in Task 007.6; further experience composition
+remains pending.
 Original inspection baseline: `be54e55`, branch `feature/visual-learning-architecture`.
 Related decisions: [Learning architecture](learning-architecture.md),
 [ADR 001](adr/001-three-tab-learning-architecture.md) and
@@ -41,8 +42,8 @@ and deferred educational sources. No replacement stack or dependency is needed.
   stepping and continuous seeking are available in the existing integrated preview
   at `/previews/vectors-integrated/`.
 
-The application still renders four lesson tabs; the approved three-tab migration
-remains a separate task. The approved architectural separation below is unchanged.
+Task 007.6 implements the three-tab shell with existing-content mapping. Further
+activity composition remains separately scoped. The approved architectural separation below is unchanged.
 
 ## Separation of responsibilities
 
@@ -134,7 +135,8 @@ document authorizes no generated-code execution or new composition language.
 5. **Partially verified:** validate playback, seeking, lifecycle, accessibility and actual
    browser integration before applying the foundation to additional activities. See
    the verification record and outstanding checks below.
-6. **Pending, separately scoped:** implement three-tab lesson navigation under ADR 001.
+6. **Completed in Task 007.6:** implement three-tab navigation under ADR 001, preserving
+   the animation foundation and existing content sources.
 7. **Pending:** compose the first Interactive Experience under that architecture using
    illustrations, animation, manipulation and challenges as educationally appropriate.
 

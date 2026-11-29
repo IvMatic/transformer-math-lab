@@ -1,45 +1,42 @@
 # Learning architecture status
 
-The approved target has three lesson tabs: **Interactive Experience**, **Visual
-Mathematical Reference** and **Visual Transformer Reference**. Implementation is
-pending. The application at checkpoint `c7a567e` still uses Discover, Math Theory,
-Practice and Transformer. See the [architecture](src/docs/learning-architecture.md)
-and [decision record](src/docs/adr/001-three-tab-learning-architecture.md).
+The lesson shell implements **Interactive Experience**, **Visual Mathematical Reference**
+and **Visual Transformer Reference**. See the [architecture](src/docs/learning-architecture.md)
+and [ADR 001](src/docs/adr/001-three-tab-learning-architecture.md). Further content
+and activity development remain incremental.
 
-# Lesson navigation preview
+## Local review
 
-From `site/`, run `npm run dev -- --background`, then open
-<http://localhost:4321/previews/lesson-navigation/> (use the port printed by Astro
-if 4321 is occupied). Stop the server with `npm run astro -- dev stop`.
+From `site/`, run `npm run dev -- --background` and use the port Astro reports.
+Published lesson: <http://localhost:4321/learn/linear-algebra/vectors/>.
+Navigation preview: <http://localhost:4321/previews/lesson-navigation/>.
+Stop the server with `npm run astro -- dev stop`.
 
-The navigation preview uses placeholder text and note inputs. The published vectors
-lesson already integrates five Discover phases using the current four-tab shell.
-The preview API below describes that existing shell, not the approved three-tab target.
+## Lesson shell API and compatibility
 
-`src/components/learning/LessonNavigation.astro` accepts:
+`LessonNavigation.astro` accepts a stable page-unique `id` and optional `phases`
+with unique `{ id, title, sequential? }` entries. Canonical slots:
 
-- `id`: a stable, page-unique ID used for accessible relationships and saved
-  introduction completion. Use a different ID for each lesson.
-- `phases`: a nonempty array of `{ id, title }` objects with unique phase IDs.
-- Named slots: `discover-${phase.id}` for each phase, plus `math-theory`,
-  `practice`, and `transformer`. Slots accept Astro markup and existing hydrated
-  interactive components.
+- `interactive-${phase.id}` (or `interactive-experience` without phases).
+- `interactive-activities`: independent activities after the investigations.
+- `visual-mathematical-reference` and `visual-transformer-reference`.
 
-All panels and phases remain in the DOM. Switching sections or phases preserves
-mounted exercise state and the current Discover phase. Left/Right arrow keys,
-Home, and End select and focus tabs; Tab enters the selected panel. Previous and
-Continue move between phases; the final Continue opens Math Theory.
+Legacy `discover-*`, `discover`, `practice`, `math-theory` and `transformer` slots
+remain fallbacks; canonical slots take priority. Legacy `discover` identifiers in
+step support and `showDiscoverStep` remain internal compatibility APIs.
 
-First visits start in Discover. Finishing the introduction saves completion in
-local storage, so subsequent visits start in Math Theory. Every section remains
-available at all times. If storage is unavailable, navigation still works and
-new visits start in Discover. Exercise answers and active phases are retained
-only while the page stays mounted, not across reloads. With JavaScript disabled,
-all content is visible and the navigation controls are hidden.
+All tabs are freely accessible and hide rather than unmount panels. Keyboard
+Left/Right and Home/End select tabs; Previous/Continue retain phase navigation.
+Final Continue opens Visual Mathematical Reference. Without JavaScript, panels and
+phases remain visible while navigation controls stay hidden.
 
-To repeat the first-visit preview, remove
-`transformer-math-lab:introduction:navigation-preview:v1` from this site's local
-storage in browser developer tools, then reload (or use a fresh private window).
+Ordinary visits always start in Interactive Experience. The deprecated
+`rememberIntroduction` prop is accepted but ignored; old introduction local-storage
+keys are neither read, written nor deleted. Answers and active phases persist only
+while mounted. Explicit URL fragments can open another tab or investigation.
+Old shell-scoped tab/panel IDs for Discover and Practice map to Interactive Experience;
+Math Theory and Transformer map to their corresponding references. Existing phase
+and content IDs, routes, breadcrumbs, sidebar and Back to Vectors remain intact.
 
 # Astro Starter Kit: Minimal
 

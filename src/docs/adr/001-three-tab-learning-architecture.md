@@ -1,7 +1,7 @@
 # ADR 001: Adopt three lesson tabs
 
 Date: 2026-11-29
-Status: accepted; implementation pending.
+Status: accepted; three-tab shell and initial source mapping implemented in Task 007.6.
 Starting checkpoint: `c7a567e`, branch `feature/visual-learning-architecture`.
 
 ## Context
@@ -40,13 +40,14 @@ across the architecture, subject to accessibility and reduced-motion requirement
   System. Its useful educational roles, reusable components, exercises and deferred
   content are retained; no source is deleted or automatically reassigned.
 - Migration must preserve mathematical correctness, state behavior, independent access,
-  responsive navigation and keyboard accessibility. Navigation and tests still describe
-  the implemented four-tab shell until a separately authorized change updates them.
+  responsive navigation and keyboard accessibility. Task 007.6 updates navigation and tests to three tabs, retaining legacy identifiers
+  where needed for compatibility.
 - Future AI-assisted composition follows the same visual and mathematical standards.
   This decision adds no backend, AI integration, experiment language or new dependency.
 
 ## Implementation status
 
-Documentation only. The application at this decision still renders four tabs. No
-navigation, component, lesson-content, mathematical-function or test changes are included.
-Detailed activity sequencing and migration mechanics remain future scoped work.
+The original decision was documentation-only and retained four tabs. Task 007.6 now
+implements the shell and reuses existing content under the three responsibilities;
+see [current mapping and compatibility](../learning-architecture.md#current-implementation-and-migration-boundary).
+Detailed activity sequencing and reference enrichment remain future work.

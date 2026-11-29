@@ -1,9 +1,8 @@
 # Learning Experience Design System
 
-Approved target: [three-tab learning architecture](learning-architecture.md), recorded
-in [ADR 001](adr/001-three-tab-learning-architecture.md). Implementation is pending.
-Sections labeled current or historical below preserve the four-tab experience at
-`c7a567e`; their tab names are not requirements for the future architecture.
+Implemented shell: [three-tab learning architecture](learning-architecture.md), recorded
+in [ADR 001](adr/001-three-tab-learning-architecture.md). Further content development
+is pending. Historical sections retain the earlier four-tab authoring decision.
 
 Simple interface. Beautiful mathematics. Engaging interactions. Serious understanding.
 
@@ -18,7 +17,7 @@ occurs—not points, trophies, streaks or compulsory tasks.
 
 [Design system](design-system.md) owns typography, colors, flat controls, spacing and
 focus. [Discover interactions](discover-interactions.md) records state and action
-boundaries for the implemented four-tab experience. All target environments share
+boundaries for the retained investigation components. All target environments share
 that visual system and preserve distinct purposes.
 
 ## Permanent principle: visual-first mathematics
@@ -89,7 +88,7 @@ The earlier design separated discovery and practice into distinct tabs. This tab
 preserves that decision and its useful educational roles; ADR 001 supersedes the
 four-tab target, not the value of these activities or sources.
 
-| Former target / current tab | Earlier intended purpose |
+| Former target / legacy tab | Earlier intended purpose |
 | --- | --- |
 | Discover | Minimal text, original illustrations, animations, visual storytelling and intuitive interactive exploration through direct manipulation. |
 | Math Theory | Comprehensive university-level mathematical content: formal definitions, notation, derivations and proofs, supported extensively by original mathematical illustrations and interactive demonstrations. |
@@ -100,7 +99,7 @@ The implemented tabs remain independently accessible. Previously, predictions an
 answer evaluation were assigned primarily to Practice and formal reasoning to Math
 Theory. Under the approved target, discovery and practice activities share Interactive
 Experience; formal development belongs in Visual Mathematical Reference, and applied
-Transformer content in Visual Transformer Reference. Migration is pending.
+Transformer content in Visual Transformer Reference. The shell migration is implemented; further content development is pending.
 
 ## Current reference: visual discovery in Phase 1
 
@@ -127,15 +126,15 @@ actions preserve learner control. Try in the experiment brings the relevant work
 into view, focuses it and opens its coordinate readings after applying the approved action.
 
 The visible phase contains no prediction exercise, separate Understand section or formal
-derivation. Its authored prediction is preserved for future Practice development; its
-mathematical reasoning, equations, proof and reflection are preserved for future Math Theory
-in named non-routed sources. Retention is not publication or implementation of those tabs.
+derivation. Its authored prediction is preserved for later Interactive Experience development; its
+mathematical reasoning, equations, proof and reflection are preserved for later Visual Mathematical Reference development
+in named non-routed sources. These sources remain unpublished.
 Discover keeps a concise intuitive conclusion, with formal justification available in the
 future appropriate environment. Finite visual observations remain illustrations, not proof.
 
 ## Navigation, composition and state
 
-The five mathematical phases and four learning tabs are unchanged. Phase 1 uses only the
+The five mathematical phases remain inside the implemented three-tab shell. Phase 1 uses only the
 existing phase-level Previous and Continue controls. A phase is a mathematical topic;
 illustration and investigation content need not become separate navigation levels.
 Learners may revisit, explore or move on freely, without required answers or completion.

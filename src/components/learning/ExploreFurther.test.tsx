@@ -45,7 +45,7 @@ function navigation() {
       click() { if (!this.disabled) events.click(); },
     };
   }
-  const tabs = Array.from({length: 4}, node), panels = Array.from({length: 4}, node);
+  const tabs = Array.from({length: 3}, node), panels = Array.from({length: 3}, node);
   const phases = Array.from({length: 5}, () => ({...node(), querySelectorAll: () => [], querySelector: (selector: string) => selector === "h2" ? node() : null}));
   const buttons = Array.from({length: 5}, node), previous = node(), next = node();
   const singles = {'[data-previous]': previous, '[data-continue]': next, '[data-phase-tracker]': node(), '[data-phase-status]': node(), '.lesson-tabs': node(), '.phase-controls': node()};
