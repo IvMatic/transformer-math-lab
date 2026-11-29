@@ -1,5 +1,6 @@
 ---
 import VectorLaboratory from "../../components/interactive/VectorLaboratory";
+import VectorConstruction from "../../components/animations/VectorConstruction";
 import LessonLayout from "../../layouts/LessonLayout.astro";
 import { getEntry, render } from "astro:content";
 
@@ -9,7 +10,8 @@ const { Content } = await render(lesson);
 ---
 
 <LessonLayout {...lesson.data} lessonId={lesson.id}>
-  <p>Explore the vector laboratory below. The <a href="/learn/linear-algebra/vectors/">published lesson</a> remains unchanged.</p>
+  <p>Inspect the vector construction and vector laboratory below. The <a href="/learn/linear-algebra/vectors/">published lesson</a> remains unchanged.</p>
+  <VectorConstruction client:load />
   <VectorLaboratory client:load />
   <Content />
 </LessonLayout>

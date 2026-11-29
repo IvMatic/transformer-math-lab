@@ -1,7 +1,8 @@
 # Visualization and animation architecture
 
-Status: approved architectural direction; implementation pending.
-Baseline inspected: `be54e55`, branch `feature/visual-learning-architecture`.
+Status: animation foundation implemented through Task 007.4; browser verification
+partially complete. Three-tab navigation and experience composition remain pending.
+Original inspection baseline: `be54e55`, branch `feature/visual-learning-architecture`.
 Related decisions: [Learning architecture](learning-architecture.md),
 [ADR 001](adr/001-three-tab-learning-architecture.md) and
 [Learning Experience Design System](learning-experience-design-system.md).
@@ -23,14 +24,25 @@ and deferred educational sources. No replacement stack or dependency is needed.
   supply numerical and missing-value exercises, choice feedback, hints, disclosures
   and approved experiment actions. These are reusable without requiring every activity
   to follow the same sequence.
-- `src/components/animations/VectorConstruction.tsx` currently owns its scene,
-  requestAnimationFrame loop and controls. Its progress runs from 0 to 3, with
-  nominal 1.5-second segments and capped frame deltas. Reduced motion is checked
-  only when Play is pressed; hidden-panel and dynamic preference handling are missing.
+- `src/lib/math/vectorConstruction.ts` implements the pure deterministic construction
+  scene function. Parameters and progress in [0,3] produce mathematical geometry and
+  stage information, independent of playback and SVG coordinates.
+- `src/lib/animation/playback.ts` implements the reusable pure playback reducer with
+  one normalized position in [0,1], playback commands and configurable timing policy.
+- `src/hooks/useAnimationPlayback.ts` implements the React browser adapter: frame
+  scheduling, timestamp baselines, cleanup, document/hidden-ancestor pausing and dynamic
+  reduced-motion handling. These lifecycle behaviors have mocked automated coverage;
+  actual browser verification remains incomplete as listed below.
+- `src/components/animations/VectorConstruction.tsx` composes the scene function,
+  playback hook, CartesianPlane, VectorArrow, PointMarker and shared coordinate
+  transformations. It maps normalized position u to construction progress t = 3u,
+  preserving vector (3,2), stage semantics, 4500 ms duration and the explicit 100 ms
+  frame cap. Local timing and scene calculation have been removed. Playback, manual
+  stepping and continuous seeking are available in the existing integrated preview
+  at `/previews/vectors-integrated/`.
 
-There is no shared scene function, playback controller or playback adapter yet.
 The application still renders four lesson tabs; the approved three-tab migration
-remains a separate task.
+remains a separate task. The approved architectural separation below is unchanged.
 
 ## Separation of responsibilities
 
@@ -54,10 +66,11 @@ Static illustrations, manual construction steps and animation should be able to 
 the same scene function. These functions are concept-specific: arbitrary interpolation
 must not replace mathematically valid construction or constraint-preserving motion.
 
-## First playback contract — future implementation
+## Playback contract and implemented foundation
 
-Keep the controller small and independent of React and browser APIs. Supply timestamps
-from the adapter so timing and commands can be tested deterministically.
+The implemented reducer is independent of React and browser APIs. The adapter derives
+elapsed milliseconds from supplied animation-frame timestamps, allowing deterministic
+tests without real waiting.
 
 - **Play/pause:** play resumes from the current position; pause freezes it. At the
   endpoint, playback remains complete until reset, replay or seeking changes position.
@@ -68,9 +81,12 @@ from the adapter so timing and commands can be tested deterministically.
   same mechanism. Seeking to the endpoint sets completion; seeking away clears it.
 - **Timing/completion:** use monotonic active elapsed time and an explicit positive,
   finite duration, not frame counts or incremental mutation of geometry. Bound the
-  final position and stop scheduling at completion. Foreground stalls advance by
-  elapsed active time; there is no silent per-frame delta cap. This differs from the
-  legacy animation and must be tested deliberately while preserving its nominal duration.
+  final position and stop scheduling at completion. The reducer consumes the full
+  supplied elapsed interval by default, with no silent cap. An explicit optional
+  `maxFrameMs` consumes only the capped interval and discards excess time. The integrated
+  VectorConstruction selects 100 ms to preserve its legacy interrupted-frame behavior;
+  this policy intentionally depends on frame partitioning and is not mandatory for
+  future animations.
 - **Visibility:** pause when a containing lesson panel becomes hidden or the document
   becomes hidden. Preserve position, discard the previous frame timestamp and require
   explicit Play on return; hidden time must not advance the construction. Do not rely
@@ -107,35 +123,58 @@ document authorizes no generated-code execution or new composition language.
 
 ## Incremental implementation sequence
 
-1. Extract and test the pure VectorConstruction scene function, including stage
-   boundaries, signed/zero components and deterministic seeking to the same scene.
-2. Extract and test the playback controller: commands, timing, seeking and completion.
-3. Create a small React playback adapter with visibility, reduced-motion and cleanup
-   handling; keep browser scheduling separate from the pure controller.
-4. Refactor VectorConstruction using existing visualization primitives, preserving its
-   educational content, nominal timing and accessible controls.
-5. Verify playback, seeking, lifecycle interruption, accessibility and actual browser
-   integration before applying the infrastructure to additional activities.
-6. Implement the three-tab lesson navigation as a separately scoped change under ADR 001.
-7. Compose the first Interactive Experience under that architecture using existing
+1. **Completed:** extract and test the pure VectorConstruction scene function,
+   including boundaries, signed/zero components and deterministic scene sampling.
+2. **Completed:** extract and test the playback reducer, including commands, timing,
+   seeking and completion.
+3. **Completed:** create the React playback adapter with visibility, reduced-motion
+   and cleanup handling; browser scheduling remains separate from the pure reducer.
+4. **Completed:** refactor VectorConstruction using existing visualization primitives,
+   preserving educational content and nominal timing, and providing manual controls.
+5. **Partially verified:** validate playback, seeking, lifecycle, accessibility and actual
+   browser integration before applying the foundation to additional activities. See
+   the verification record and outstanding checks below.
+6. **Pending, separately scoped:** implement three-tab lesson navigation under ADR 001.
+7. **Pending:** compose the first Interactive Experience under that architecture using
    illustrations, animation, manipulation and challenges as educationally appropriate.
 
-Each step is future scoped work, not an implemented capability or a requirement to
-deliver the whole sequence together.
+Completion of implementation steps does not establish complete browser or accessibility
+verification. The remaining steps do not authorize further application changes here.
 
 ## Verification limits and technical debt
 
-Pure unit tests should cover scene geometry, frame-partition-independent timing,
-commands, invalid inputs and numerical boundaries. Existing mocked hook/DOM interaction
-tests establish handler contracts, not actual React hydration, native event timing,
-pointer capture, focus, disclosure behavior or mounted state across navigation.
-Future browser-based integration testing remains technical debt.
+### Automated verification
 
-The developer previously reported Safari desktop and responsive browser checks of the
-existing experience. Those checks do not verify the proposed playback infrastructure.
-Browser verification of seeking, hidden panels, document visibility, preference changes,
-cleanup and responsive geometry remains outstanding for its implementation. Physical
-touchscreen interaction and assistive-technology behavior also remain unverified;
-neither full accessibility compliance nor cross-browser coverage is established.
+Task 007.4 validation passed: **751 automated tests across 32 files**, production
+build and Git whitespace checks. This records the completed implementation run; this
+Task 007.5 documentation update does not rerun tests or the production build.
 
-This documentation task changes no application code, tests, lesson content or routes.
+Pure unit tests cover scene geometry, commands, validation, completion and both full-
+elapsed and explicit capped timing. Hook lifecycle tests use controlled timestamps,
+mocked browser APIs and a mocked hook/commit harness. Component integration tests use
+real scene/reducer logic with a mocked playback-hook boundary. They establish contracts,
+not actual React hydration, native event timing, pointer capture, focus, disclosure
+behavior, hidden-panel scheduling or real Strict Mode lifecycle ordering. Future
+browser-based integration testing remains technical debt.
+
+### Developer-reported Safari verification
+
+Manual Safari verification: **12 of 18 checks passed; no reported failures**. Playback,
+pause, resume, replay, reset, seeking, manual stepping, mathematical geometry and
+responsive layouts were verified. These are developer-reported actual browser results,
+separate from the mocked automated tests. The outstanding checklist below groups
+verification areas rather than assigning one item to each of the 18 checks.
+
+### Outstanding verification
+
+- Keyboard controls and focus behavior.
+- Background-document pausing.
+- No automatic resume after visibility interruptions.
+- Reduced-motion behavior, including preference changes during playback.
+- Physical touchscreen interaction.
+- VoiceOver behavior.
+- Actual hidden-panel behavior and React Strict Mode lifecycle verification.
+
+These remain unverified, not reported failures. Full accessibility compliance and
+cross-browser coverage have not been established. This status update changes no
+application code, tests, lesson content, routes or approved architectural principles.
