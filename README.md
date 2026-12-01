@@ -9,6 +9,8 @@ and activity development remain incremental.
 
 From `site/`, run `npm run dev -- --background` and use the port Astro reports.
 Published lesson: <http://localhost:4321/learn/linear-algebra/vectors/>.
+Select **Enter Interactive Experience** to open the three-activity immersive introduction.
+Exit returns to the normal lesson; re-entry keeps activity state until a page reload.
 Navigation preview: <http://localhost:4321/previews/lesson-navigation/>.
 Stop the server with `npm run astro -- dev stop`.
 
@@ -36,7 +38,10 @@ keys are neither read, written nor deleted. Answers and active phases persist on
 while mounted. Explicit URL fragments can open another tab or investigation.
 Old shell-scoped tab/panel IDs for Discover and Practice map to Interactive Experience;
 Math Theory and Transformer map to their corresponding references. Existing phase
-and content IDs, routes, breadcrumbs, sidebar and Back to Vectors remain intact.
+and content IDs remain available in retained compositions. The published vector lesson
+now mounts the introductory workspace instead of its old phases/independent exercises;
+old individual phase/activity fragments no longer identify published content. Routes,
+breadcrumbs, sidebar and Back to Vectors remain intact outside the immersive workspace.
 
 # Astro Starter Kit: Minimal
 

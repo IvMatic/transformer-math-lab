@@ -7,18 +7,18 @@ const lesson = readFileSync(lessonPath, "utf8");
 const shell = readFileSync("src/components/learning/LessonNavigation.astro", "utf8");
 
 describe("Published three-tab content composition", () => {
-  it("retains the five investigations and canonical section slots", () => {
-    for (const phase of ["position-displacement", "vector-components", "vector-magnitude", "vector-direction", "higher-dimensions"]) {
-      expect(lesson).toContain(`slot="interactive-${phase}"`);
-    }
-    expect(lesson.match(/id: "/g)).toHaveLength(5);
-    for (const slot of ["interactive-activities", "visual-mathematical-reference", "visual-transformer-reference"]) expect(lesson).toContain(`slot="${slot}"`);
-    expect(lesson).not.toContain('slot="practice"');
+  it("mounts only the introductory experience and preserves the three canonical entry points", () => {
+    for (const slot of ["interactive-experience", "visual-mathematical-reference", "visual-transformer-reference"]) expect(lesson).toContain(`slot="${slot}"`);
+    expect(lesson).toContain('<VectorIntroductionExperience client:load />');
+    expect(lesson).not.toContain('phases={');
+    expect(lesson).not.toContain('slot="interactive-activities"');
   });
   it("reuses authored sources once in their destinations without copying content", () => {
-    const activities = lesson.split('slot="interactive-activities"')[1].split('</section>')[0];
     const reference = lesson.split('slot="visual-mathematical-reference"')[1].split('</div>')[0];
-    for (const name of ["TranslationChallenge", "DerivationAndGeometryChallenges", "ScalingCheck", "LessonCheckpoint"]) expect(activities).toContain(`<${name} />`);
+    for (const name of ["DisplacementInvestigation", "VectorComponentsInvestigation", "VectorMagnitudeInvestigation", "VectorDirectionInvestigation", "HigherDimensionsInvestigation", "TranslationChallenge", "DerivationAndGeometryChallenges", "ScalingCheck", "LessonCheckpoint"]) {
+      expect(existsSync(`src/components/lessons/vectors/content/${name}.mdx`)).toBe(true);
+      expect(lesson).not.toContain(`import ${name}`);
+    }
     const theory = ["VectorDefinitions", "VectorMagnitudeTheory", "EqualMagnitudeTheory", "HigherDimensionalVectors"];
     let previous = -1;
     for (const name of theory) {
@@ -46,7 +46,7 @@ describe("Published three-tab content composition", () => {
 
   it("composes the existing construction before prediction and component experimentation in Phase 2", () => {
     const phase = readFileSync("src/components/lessons/vectors/content/VectorComponentsInvestigation.mdx", "utf8");
-    expect(lesson).toContain('<VectorComponentsInvestigation />');
+    expect(lesson).not.toContain('<VectorComponentsInvestigation />'); // Retained source, no longer published.
     expect(phase).toContain('import VectorConstruction from "../../../animations/VectorConstruction";');
     expect(phase.match(/<VectorConstruction client:load \/>/g)).toHaveLength(1);
     const explanation = phase.indexOf("Watch three units right followed by two units up.");
@@ -92,10 +92,9 @@ describe("Published three-tab content composition", () => {
 });
 
 
-it("opts only Phase 2 into seven retained activities, without server-side concealment", () => {
+it("keeps the previous seven-activity composition in its retained source", () => {
   const phase = readFileSync("src/components/lessons/vectors/content/VectorComponentsInvestigation.mdx", "utf8");
-  expect(lesson).toContain('{ id: "vector-components", title: "Vector components", sequential: true, workspace: true }');
-  expect(lesson.match(/workspace: true/g)).toHaveLength(1);
+  expect(lesson).not.toContain('workspace: true');
   expect(phase.match(/data-discover-step=/g)).toHaveLength(7);
   expect(phase.match(/tabindex="-1"/g)).toHaveLength(7);
   expect(phase).not.toContain(' hidden');

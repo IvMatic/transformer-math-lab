@@ -1,8 +1,8 @@
 # Visualization and animation architecture
 
 Status: animation foundation implemented through Task 007.4; browser verification
-partially complete. Three-tab navigation is implemented in Task 007.6; further experience composition
-remains pending.
+partially complete. Three-tab navigation is implemented in Task 007.6; Task 007.8.2
+composes the first three immersive vector activities. Further curriculum remains pending.
 Original inspection baseline: `be54e55`, branch `feature/visual-learning-architecture`.
 Related decisions: [Learning architecture](learning-architecture.md),
 [ADR 001](adr/001-three-tab-learning-architecture.md) and
@@ -137,8 +137,14 @@ document authorizes no generated-code execution or new composition language.
    the verification record and outstanding checks below.
 6. **Completed in Task 007.6:** implement three-tab navigation under ADR 001, preserving
    the animation foundation and existing content sources.
-7. **Pending:** compose the first Interactive Experience under that architecture using
-   illustrations, animation, manipulation and challenges as educationally appropriate.
+7. **Initial composition implemented in Task 007.8.2:** the published vector introduction
+   uses `LearningWorkspace` and `VectorIntroductionExperience` for movement, a displacement
+   reveal and free-vector translation. `vectorIntroduction.ts` computes deterministic
+   reveal geometry; the existing playback adapter supplies the timeline (1800 ms, full
+   elapsed timing). Show whole arrow seeks manually and remains available under reduced
+   motion. Activities and exit/re-entry use hidden attributes with mounted state; previous
+   animations and challenges remain preserved. More curriculum and native-browser
+   integration verification remain outstanding.
 
 Completion of implementation steps does not establish complete browser or accessibility
 verification. The remaining steps do not authorize further application changes here.

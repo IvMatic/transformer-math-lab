@@ -7,19 +7,11 @@ section: "Linear Algebra"
 ---
 
 import LessonNavigation from "../../../components/learning/LessonNavigation.astro";
-import DisplacementInvestigation from "../../../components/lessons/vectors/content/DisplacementInvestigation.mdx";
-import VectorComponentsInvestigation from "../../../components/lessons/vectors/content/VectorComponentsInvestigation.mdx";
-import VectorMagnitudeInvestigation from "../../../components/lessons/vectors/content/VectorMagnitudeInvestigation.mdx";
-import VectorDirectionInvestigation from "../../../components/lessons/vectors/content/VectorDirectionInvestigation.mdx";
-import HigherDimensionsInvestigation from "../../../components/lessons/vectors/content/HigherDimensionsInvestigation.mdx";
+import VectorIntroductionExperience from "../../../components/lessons/vectors/VectorIntroductionExperience";
 import VectorDefinitions from "../../../components/lessons/vectors/theory/VectorDefinitions.mdx";
 import VectorMagnitudeTheory from "../../../components/lessons/vectors/theory/VectorMagnitudeTheory.mdx";
 import EqualMagnitudeTheory from "../../../components/lessons/vectors/theory/EqualMagnitudeTheory.mdx";
 import HigherDimensionalVectors from "../../../components/lessons/vectors/theory/HigherDimensionalVectors.mdx";
-import TranslationChallenge from "../../../components/lessons/vectors/content/TranslationChallenge.mdx";
-import DerivationAndGeometryChallenges from "../../../components/lessons/vectors/content/DerivationAndGeometryChallenges.mdx";
-import ScalingCheck from "../../../components/lessons/vectors/content/ScalingCheck.mdx";
-import LessonCheckpoint from "../../../components/lessons/vectors/content/LessonCheckpoint.mdx";
 import TransformerConnection from "../../../components/lessons/vectors/content/TransformerConnection.mdx";
 
 <nav aria-label="Breadcrumb">
@@ -35,38 +27,10 @@ import TransformerConnection from "../../../components/lessons/vectors/content/T
 
 Explore position, displacement, components, magnitude, direction and higher-dimensional vectors.
 
-<LessonNavigation
-  id="vectors-lesson"
-  phases={[
-    { id: "position-displacement", title: "Position and displacement" },
-    { id: "vector-components", title: "Vector components", sequential: true, workspace: true },
-    { id: "vector-magnitude", title: "Vector magnitude" },
-    { id: "vector-direction", title: "Vector direction" },
-    { id: "higher-dimensions", title: "Higher dimensions" },
-  ]}
->
-  <div slot="interactive-position-displacement">
-    <DisplacementInvestigation />
+<LessonNavigation id="vectors-lesson">
+  <div slot="interactive-experience">
+    <VectorIntroductionExperience client:load />
   </div>
-  <div slot="interactive-vector-components">
-    <VectorComponentsInvestigation />
-  </div>
-  <div slot="interactive-vector-magnitude">
-    <VectorMagnitudeInvestigation />
-  </div>
-  <div slot="interactive-vector-direction">
-    <VectorDirectionInvestigation />
-  </div>
-  <div slot="interactive-higher-dimensions">
-    <HigherDimensionsInvestigation />
-  </div>
-  <section slot="interactive-activities" id="vectors-independent-activities">
-    <h2>Independent activities</h2>
-    <TranslationChallenge />
-    <DerivationAndGeometryChallenges />
-    <ScalingCheck />
-    <LessonCheckpoint />
-  </section>
   <div slot="visual-mathematical-reference">
     <h2>Visual Mathematical Reference</h2>
     <VectorDefinitions />

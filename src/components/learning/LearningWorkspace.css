@@ -1,0 +1,32 @@
+.learning-workspace-entry { min-width: 0; }
+dialog.learning-workspace {
+  position: fixed; inset: 0; margin: 0; width: 100%; max-width: none;
+  height: 100%; height: 100dvh; max-height: none; padding: 0;
+  overflow: auto; overscroll-behavior: contain;
+  border: 0; border-radius: 0; box-shadow: none;
+  background: var(--color-background); color: var(--color-text); font-family: var(--font-body);
+}
+.learning-workspace[hidden], .learning-workspace [hidden] { display: none !important; }
+.learning-workspace::backdrop { background: var(--color-background); }
+.learning-workspace-inner {
+  display: grid; grid-template-rows: auto auto 1fr auto;
+  min-height: 100%; width: min(100%, 1100px); margin: 0 auto;
+  padding: clamp(1rem, 3vw, 2rem); gap: var(--space-md);
+}
+.learning-workspace-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-sm); }
+.learning-workspace-header p { font-size: 0.95rem; font-weight: 600; margin: 0; }
+.learning-workspace-progress p { margin: 0 0 var(--space-xs); font-size: 0.85rem; color: var(--color-muted); }
+.learning-workspace-progress progress { display: block; width: 100%; height: 5px; appearance: none; border: 0; border-radius: 0; background: var(--color-control); }
+.learning-workspace-progress progress::-webkit-progress-bar { background: var(--color-control); }
+.learning-workspace-progress progress::-webkit-progress-value { background: var(--math-vector); }
+.learning-workspace-progress progress::-moz-progress-bar { background: var(--math-vector); }
+.learning-workspace-main { min-width: 0; padding-block: var(--space-md); }
+.learning-workspace-main > section { max-width: 780px; margin: 0 auto; }
+.learning-workspace-main h2 { font-size: clamp(1.25rem, 3vw, 1.75rem); line-height: 1.35; text-align: center; margin: 0 0 var(--space-md); }
+.learning-workspace-main h2:focus { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+.learning-workspace-navigation { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-sm); }
+body .learning-workspace-continue:enabled, body .learning-workspace-enter:enabled { background: var(--color-button); color: var(--color-on-primary); }
+.learning-workspace[data-enhanced="false"] { position: static; width: 100%; height: auto; overflow: visible; }
+.learning-workspace[data-enhanced="false"] .learning-workspace-inner { display: block; padding: 0; }
+.learning-workspace[data-enhanced="false"] .learning-workspace-main > section { margin-block: var(--space-xl); }
+@media (max-width: 500px) { .learning-workspace-navigation button { flex: 1 1 8rem; } }

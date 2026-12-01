@@ -1,7 +1,8 @@
 # Learning architecture
 
-Status: three-tab shell and initial existing-content mapping implemented in Task 007.6;
-further educational composition and reference enrichment remain future work.
+Status: three-tab shell implemented in Task 007.6. Task 007.8.2 replaces the published
+vector lesson's phase presentation with an immersive workspace and three introductory
+activities. Remaining curriculum and reference enrichment remain future work.
 Decision: [ADR 001](adr/001-three-tab-learning-architecture.md).
 
 Transformer Math Lab combines active mathematical learning, scientific visualization,
@@ -59,7 +60,57 @@ must identify their model, inputs, parameters, methods and limitations.
   Structural validity does not establish mathematical correctness; mathematical review
   remains necessary. This decision introduces no AI services or composition framework.
 
-## Current implementation and migration boundary
+## Current immersive introduction — Task 007.8.2
+
+Interactive Experience is a dedicated sequential workspace, entered from the normal
+lesson interface. The first three activities are movement to a destination, an arrow
+revealing the learner's displacement, and translation of an equivalent free vector.
+No axes, formal equations or old investigations are displayed in this introduction.
+Only these activities are implemented; the remaining curriculum is not implicitly migrated.
+
+`LearningWorkspace` uses a full-window native modal dialog for background inertness,
+focus containment and Escape. It covers the sidebar, large lesson heading, reference
+tabs and return tile; these remain intact in the normal lesson interface after exit.
+One progress indicator and Previous/Continue control the sequence. Final Continue
+returns to the lesson. Re-entry retains the current activity. Content uses natural
+height inside a scrolling viewport, so a small screen need not fit every control at once.
+
+One local React owner keeps the movement's point state and derives the following
+arrow from the actual endpoints. The translation activity owns only its starting
+point and variation ID; both ends derive from the fixed displacement. Shared transforms,
+PointMarker, VectorArrow, useCoordinateDrag and useAnimationPlayback remain authoritative.
+Activities stay mounted behind `hidden` attributes. Exit, activity changes and hidden
+ancestor tabs pause animation/cancel capture; playback never resumes automatically.
+Changing the preceding movement resets its arrow reveal paused; navigation alone does not.
+
+Three immutable, stable-ID variations cover right/up, left/down and vertical displacement.
+Optional variation buttons reset only their own experiment; opening or revisiting an
+activity does not choose a variation. The mathematical domain is [-5,5] × [-3,3] with
+equal scaling. Pointer updates and native movement buttons use quarter-unit steps;
+translation bounds keep both endpoints visible without changing displacement. Destination
+feedback uses Euclidean distance ≤ 0.2 units. These are interaction policies, not proofs.
+Spoken relative distances, native buttons, labels and dashed reference geometry provide
+nonvisual and noncolor alternatives. Reduced motion retains Show whole arrow.
+
+Before hydration (and without native dialog support), the same three activities are
+inline and all readable. No separate copy of their mathematical content is maintained.
+Mounted progress is session-only; reloading the page resets it. There is no scoring,
+completion gate, routing framework, activity specification language or AI infrastructure.
+
+Both reference tabs reuse their existing MDX sources in their original order, unchanged.
+All five former investigations and independent exercises, including construction and
+coefficient completion, remain in their existing source files but are no longer mounted
+in the published Interactive Experience. Checkpoint `a922938` preserves the old composition.
+Three-tab and legacy tab aliases remain valid. Old phase/individual-activity fragments
+are no longer published destinations; they do not activate or revive the old curriculum.
+
+Browser access was unavailable during implementation. Mocked navigation, hook and
+dialog-boundary tests do not establish native modal focus/inertness, hydration,
+observer/event ordering, Safari/mobile layout, physical touch, VoiceOver or Strict Mode
+behavior. These checks remain outstanding. The deferred coefficient challenge's
+nonvisual-target limitation recorded below is also preserved, not repaired by hiding it.
+
+## Historical implementation through Task 007.6
 
 Task 007.6 implements the three-tab shell. Interactive Experience retains all five
 vector investigations and reuses TranslationChallenge, DerivationAndGeometryChallenges,
@@ -92,7 +143,7 @@ scientific reference development require separately scoped work. The historical
 policies remain in the [Learning Experience Design System](learning-experience-design-system.md).
 
 
-## Sequential Interactive Experience workspace — Phase 2 pilot
+## Historical sequential workspace — Phase 2 pilot
 
 Approved principle: **One screen. One mathematical idea. One meaningful activity.**
 Use a spacious, focused workspace with one activity visible at a time, concise
@@ -122,7 +173,7 @@ the containing activity. Direct independent-activity links and legacy Practice f
 leave the pilot to reveal the retained independent activities. With JavaScript disabled, all content remains readable and
 navigation controls stay hidden.
 
-This is a Phase 2 implementation pilot, not completed curriculum-wide adoption.
+This was a Phase 2 implementation pilot, not completed curriculum-wide adoption.
 Future adoption should follow browser and educational review and remain separately
 scoped. Mocked navigation/interaction tests establish visibility and state contracts;
 real focus, hydration, hidden-panel scheduling, touch and assistive-technology behavior

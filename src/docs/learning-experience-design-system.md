@@ -2,7 +2,9 @@
 
 Implemented shell: [three-tab learning architecture](learning-architecture.md), recorded
 in [ADR 001](adr/001-three-tab-learning-architecture.md). Further content development
-is pending. Historical sections retain the earlier four-tab authoring decision.
+is incremental. The published vector lesson now uses the immersive introduction
+described below. Historical sections retain the earlier four-tab authoring decision
+and five-phase presentation as reference, not current published content.
 
 Simple interface. Beautiful mathematics. Engaging interactions. Serious understanding.
 
@@ -101,7 +103,29 @@ Theory. Under the approved target, discovery and practice activities share Inter
 Experience; formal development belongs in Visual Mathematical Reference, and applied
 Transformer content in Visual Transformer Reference. The shell migration is implemented; further content development is pending.
 
-## Current reference: visual discovery in Phase 1
+## Current reference: immersive introductory workspace
+
+Task 007.8.2 applies **One screen. One mathematical idea. One meaningful activity.**
+to the published vector introduction. Enter from the normal three-tab interface;
+inside the workspace show a compact exit header, one activity counter/progress bar,
+centered instructions and mathematical interaction, and one Previous/Continue footer.
+The normal sidebar, tab bar, large heading and return tile are outside the modal workspace.
+Allow scrolling on small screens; never clip controls to enforce a single-screen ideal.
+
+Start with movement, then represent the learner's displacement with an animated arrow,
+then translate equivalent arrows. Keep axes and equations out of these first activities.
+Native movement buttons and equivalent spoken scene descriptions accompany pointer
+input. Labels, filled/outlined points and solid/dashed arrows carry meaning beyond color.
+Optional curated variations are local actions, not a second navigation hierarchy.
+Exit and re-entry retain mounted state; hidden interactions stop and animation requires
+explicit playback. Manual reveal supports reduced motion. Before hydration, the same
+activities remain readable inline. Browser/assistive-technology verification is outstanding.
+
+The first three activities are the current scope, not a new mandatory template for all
+mathematics. Old investigations, exercises and their content remain authored sources;
+they are not displayed solely to preserve previous implementation work.
+
+## Historical reference: visual discovery in Phase 1
 
 Phase 1 is a lightweight illustrated journey. Its default reading flow is:
 
@@ -132,7 +156,7 @@ in named non-routed sources. These sources remain unpublished.
 Discover keeps a concise intuitive conclusion, with formal justification available in the
 future appropriate environment. Finite visual observations remain illustrations, not proof.
 
-## Navigation, composition and state
+## Historical phase navigation, composition and state
 
 The five mathematical phases remain inside the implemented three-tab shell. Phase 1 uses only the
 existing phase-level Previous and Continue controls. A phase is a mathematical topic;
@@ -196,7 +220,7 @@ implemented by this principle.
 
 ## Verification limits
 
-Phase 1 is the reference implementation. Phases 2–5, their content, mathematics and
+The former Phase 1 was the reference implementation. Phases 2–5, their content, mathematics and
 visualizations are not migrated. Unit tests cover illustration geometry, action routing, state contracts, preserved
 reusable controls and existing mathematical behavior; generated HTML checks the visual
 story, absence of deferred content, headings, IDs, equations and hydration boundaries. Browser focus, native
