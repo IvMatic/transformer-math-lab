@@ -1,7 +1,11 @@
 import VectorLaboratory from "../../../interactive/VectorLaboratory";
 import VectorConstruction from "../../../animations/VectorConstruction";
 import VectorConstructionChallenge from "../../../exercises/VectorConstructionChallenge";
+import VectorCoefficientExercise from "../../../exercises/VectorCoefficientExercise";
 import MathEquation from "../../../math/MathEquation.astro";
+import DisplacementIllustration from "../DisplacementIllustration";
+
+<section id="components-introduction" data-discover-step="components-introduction" data-step-title="Visual introduction" tabindex="-1" aria-label="Visual introduction">
 
 Keep the standard orthonormal Cartesian basis fixed. Its unit vectors are
 
@@ -10,14 +14,28 @@ Keep the standard orthonormal Cartesian basis fixed. Its unit vectors are
 The numbers **x** and **y** are the horizontal and vertical components of **v** in this basis.
 Unlike translating the arrow in Phase 1, changing a component changes the displacement itself.
 
+<DisplacementIllustration kind="components" />
+
+</section>
+
+<section id="components-animation" data-discover-step="components-animation" data-step-title="Construction animation" tabindex="-1" aria-label="Construction animation">
+
 Watch three units right followed by two units up. The blue arrow shows their combined displacement, (3, 2).
 
 <VectorConstruction client:load />
+
+</section>
+
+<section id="components-prediction" data-discover-step="components-prediction" data-step-title="Prediction" tabindex="-1" aria-label="Prediction">
 
 <h3 id="components-predict">Predict</h3>
 
 Keep x fixed. What changes when y becomes negative?
 Can a vector be nonzero when one component is zero?
+
+</section>
+
+<section id="components-laboratory" data-discover-step="components-laboratory" data-step-title="Components laboratory" tabindex="-1" aria-label="Components laboratory">
 
 <h3 id="components-investigate">Investigate</h3>
 
@@ -31,7 +49,21 @@ Use the sliders or drag the endpoint. Toggle the basis arrows to compare them wi
 
 <VectorLaboratory mode="components" showBasis client:load />
 
+</section>
+
+<section id="components-construction" data-discover-step="components-construction" data-step-title="Construction challenge" tabindex="-1" aria-label="Construction challenge">
+
 <VectorConstructionChallenge client:load />
+
+</section>
+
+<section id="components-coefficients" data-discover-step="components-coefficients" data-step-title="Equation completion" tabindex="-1" aria-label="Equation completion">
+
+<VectorCoefficientExercise client:load />
+
+</section>
+
+<section id="components-reflection" data-discover-step="components-reflection" data-step-title="Mathematical reflection" tabindex="-1" aria-label="Mathematical reflection">
 
 <h3 id="components-explain">Observe and explain</h3>
 
@@ -48,3 +80,5 @@ The column lists x above y. Components depend on the chosen basis; every value a
 the same fixed standard orthonormal basis. We are not changing bases in this experiment.
 
 **Reflect:** Explain why (0, −2) is nonzero even though its horizontal component is zero.
+
+</section>

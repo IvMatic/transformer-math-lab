@@ -5,7 +5,7 @@ interface Props {
   /** Unique on the page and stable across visits; scopes section, phase and compatibility fragment IDs. */
   id: string;
   /** Optional guided phases; omit to use the plain `interactive-experience` slot. */
-  phases?: { id: string; title: string; sequential?: boolean }[];
+  phases?: { id: string; title: string; sequential?: boolean; workspace?: boolean }[];
   /** Deprecated compatibility prop; all visits now start in Interactive Experience. */
   rememberIntroduction?: boolean;
 }
@@ -55,14 +55,17 @@ const sections = LESSON_SECTIONS;
             </ol>
           </nav>
           {phases.map((phase) => (
-            <section id={`${id}-phase-panel-${phase.id}`} data-phase aria-labelledby={`${id}-phase-${phase.id}`}>
+            <section id={`${id}-phase-panel-${phase.id}`} data-phase data-sequential-workspace={phase.workspace || undefined} aria-labelledby={`${id}-phase-${phase.id}`}>
               <h2 id={`${id}-phase-${phase.id}`} tabindex="-1">
                 {phase.title}
               </h2>
-              {phase.sequential && <nav class="discover-step-tracker" aria-label="Learning steps" data-step-tracker hidden>
+              {phase.sequential && (phase.workspace ? <div class="workspace-progress" data-step-tracker hidden>
+                <p data-step-status aria-live="polite" aria-atomic="true"></p>
+                <progress data-activity-progress value="1" max="1" aria-label="Activity progress"></progress>
+              </div> : <nav class="discover-step-tracker" aria-label="Learning steps" data-step-tracker hidden>
                 <p data-step-status aria-live="polite" aria-atomic="true"></p>
                 <div class="discover-step-options" data-step-options></div>
-              </nav>}
+              </nav>)}
               <slot name={`interactive-${phase.id}`}><slot name={`discover-${phase.id}`} /></slot>
             </section>
           ))}
@@ -72,7 +75,7 @@ const sections = LESSON_SECTIONS;
           </div>
         </>
       ) : <slot name={section.id}><slot name={section.legacy[0]} /></slot>}
-      {section.id === "interactive-experience" && <slot name="interactive-activities"><slot name="practice" /></slot>}
+      {section.id === "interactive-experience" && <div data-supplementary-activities><slot name="interactive-activities"><slot name="practice" /></slot></div>}
     </section>
   ))}
 </lesson-navigation>
@@ -161,6 +164,37 @@ const sections = LESSON_SECTIONS;
     gap: var(--space-sm);
     margin-top: var(--space-lg);
   }
+
+  .workspace-progress { margin-bottom: var(--space-lg); }
+  .workspace-progress p { margin: 0 0 var(--space-xs); color: var(--color-muted); font-size: 0.9rem; }
+  .workspace-progress progress { display: block; width: 100%; height: 6px; appearance: none; border: 0; border-radius: 0; background: var(--color-control); }
+  .workspace-progress progress::-webkit-progress-bar { background: var(--color-control); }
+  .workspace-progress progress::-webkit-progress-value { background: var(--math-vector); }
+  .workspace-progress progress::-moz-progress-bar { background: var(--math-vector); }
+
+  /* Phase 2 pilot only: natural height, shared visuals and one existing footer. */
+  [data-sequential-workspace] :global([data-discover-step]) {
+    min-width: 0;
+    margin: 0 auto;
+    padding-block: var(--space-md);
+  }
+  [data-sequential-workspace] :global([data-discover-step]:focus) {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-offset);
+  }
+  [data-sequential-workspace] :global(.vector-construction),
+  [data-sequential-workspace] :global(.vector-laboratory),
+  [data-sequential-workspace] :global(.vector-construction-challenge),
+  [data-sequential-workspace] :global(.vector-coefficient-exercise) {
+    padding: 0; margin: 0; background: transparent;
+  }
+  [data-sequential-workspace] :global(.vector-laboratory-workspace) { grid-template-columns: minmax(0, 1fr); }
+  [data-sequential-workspace] :global(svg) { margin-inline: auto; }
+  [data-sequential-workspace] :global(.displacement-illustration) { max-width: 380px; margin: var(--space-lg) auto; }
+  [data-sequential-workspace] :global(.vector-laboratory-canvas),
+  [data-sequential-workspace] :global(.construction-challenge-plane),
+  [data-sequential-workspace] :global(.vector-coefficient-plane) { max-width: 500px; }
+  [data-sequential-workspace] :global(.vc-playback) { justify-content: flex-start; }
 
   @media (max-width: 600px) {
     .lesson-tabs { grid-template-columns: minmax(0, 1fr); }

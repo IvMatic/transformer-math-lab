@@ -82,4 +82,23 @@ describe("Published three-tab content composition", () => {
     expect(phase.indexOf('id="components-explain"')).toBeGreaterThan(challenge);
     expect(phase.match(/<VectorConstructionChallenge client:load \/>/g)).toHaveLength(1);
   });
+
+  it("preserves the coefficient activity after the retained construction challenge", () => {
+    const phase = readFileSync("src/components/lessons/vectors/content/VectorComponentsInvestigation.mdx", "utf8");
+    expect(phase.indexOf("<VectorCoefficientExercise client:load />")).toBeGreaterThan(phase.indexOf("<VectorConstructionChallenge client:load />"));
+    expect(phase.match(/<VectorCoefficientExercise client:load \/>/g)).toHaveLength(1);
+    expect(phase.indexOf('id="components-explain"')).toBeGreaterThan(phase.indexOf('<VectorCoefficientExercise client:load />'));
+  });
+});
+
+
+it("opts only Phase 2 into seven retained activities, without server-side concealment", () => {
+  const phase = readFileSync("src/components/lessons/vectors/content/VectorComponentsInvestigation.mdx", "utf8");
+  expect(lesson).toContain('{ id: "vector-components", title: "Vector components", sequential: true, workspace: true }');
+  expect(lesson.match(/workspace: true/g)).toHaveLength(1);
+  expect(phase.match(/data-discover-step=/g)).toHaveLength(7);
+  expect(phase.match(/tabindex="-1"/g)).toHaveLength(7);
+  expect(phase).not.toContain(' hidden');
+  expect(shell).toContain('data-supplementary-activities');
+  expect(shell).toContain('data-activity-progress');
 });

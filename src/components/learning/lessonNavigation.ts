@@ -25,11 +25,14 @@ export function initializeLessonNavigation(root: HTMLElement) {
     removers.push(() => target.removeEventListener(type, handler as EventListener));
   }
   const steps = phases.map((phase) => Array.from(phase.querySelectorAll<HTMLElement>('[data-discover-step]')));
+  const supplementary = root.querySelector<HTMLElement>("[data-supplementary-activities]");
   const activeSteps = steps.map(() => 0);
   let activePhase = 0;
 
   const stepButtons = phases.map((phase, phaseIndex) => {
     const container = phase.querySelector<HTMLElement>('[data-step-options]');
+    const stepTracker = phase.querySelector<HTMLElement>('[data-step-tracker]');
+    if (stepTracker && steps[phaseIndex].length) stepTracker.hidden = false;
     if (!container || !steps[phaseIndex].length) return [];
     const buttons = steps[phaseIndex].map((step, index) => {
       const button = root.ownerDocument.createElement('button');
@@ -53,8 +56,6 @@ export function initializeLessonNavigation(root: HTMLElement) {
       return button;
     });
     container.replaceChildren(...buttons);
-    const stepTracker = phase.querySelector<HTMLElement>('[data-step-tracker]');
-    if (stepTracker) stepTracker.hidden = false;
     return buttons;
   });
 
@@ -67,6 +68,7 @@ export function initializeLessonNavigation(root: HTMLElement) {
   }
   function showPhase(focus: false | 'phase' | 'step' = false) {
     if (!phases.length || !previous || !next) return;
+    if (supplementary) supplementary.hidden = phases[activePhase]?.getAttribute?.("data-sequential-workspace") === "true";
     phases.forEach((phase, index) => {
       phase.hidden = index !== activePhase;
       steps[index].forEach((step, i) => {
@@ -76,7 +78,10 @@ export function initializeLessonNavigation(root: HTMLElement) {
         else stepButtons[index][i]?.removeAttribute('aria-current');
       });
       const status = phase.querySelector<HTMLElement>('[data-step-status]');
-      if (status && steps[index].length) status.textContent = `Step ${activeSteps[index] + 1} of ${steps[index].length}`;
+      const workspace = phase.getAttribute?.("data-sequential-workspace") === "true";
+      if (status && steps[index].length) status.textContent = `${workspace ? "Activity" : "Step"} ${activeSteps[index] + 1} of ${steps[index].length}`;
+      const progress = phase.querySelector<HTMLProgressElement>('[data-activity-progress]');
+      if (progress) { progress.max = steps[index].length; progress.value = activeSteps[index] + 1; }
     });
     phaseButtons.forEach((button, index) => {
       if (index === activePhase) button.setAttribute('aria-current', 'step'); else button.removeAttribute('aria-current');
@@ -88,7 +93,7 @@ export function initializeLessonNavigation(root: HTMLElement) {
       : steps[activePhase].length && lastStep ? 'Continue to next phase' : 'Continue';
     if (focus) {
       const target = focus === 'step' ? steps[activePhase][activeSteps[activePhase]] : undefined;
-      (target?.querySelector<HTMLElement>('h3') ?? phases[activePhase].querySelector<HTMLElement>('h2'))?.focus();
+      (target?.getAttribute('tabindex') === '-1' ? target : target?.querySelector<HTMLElement>('h3') ?? phases[activePhase].querySelector<HTMLElement>('h2'))?.focus();
     }
   }
   tabs.forEach((tab, index) => {
@@ -137,14 +142,30 @@ export function initializeLessonNavigation(root: HTMLElement) {
     try { id = decodeURIComponent(hash.replace(/^#/, "")); } catch { return false; }
     const index = LESSON_SECTIONS.findIndex((section) => [section.id, ...section.legacy].some(
       (name) => id === `${root.id}-tab-${name}` || id === `${root.id}-panel-${name}`));
-    if (index >= 0) { selectTab(index); return true; }
+    // Old Practice links and direct exercise links must still reveal the retained
+    // independent activities when the sequential pilot has temporarily hidden them.
+    function revealSupplementary() {
+      if (!supplementary?.hidden) return;
+      const phase = phases.findIndex((item) => item.getAttribute?.('data-sequential-workspace') !== 'true');
+      if (phase >= 0) { activePhase = phase; showPhase(); }
+    }
+    if (index >= 0) {
+      if (id === `${root.id}-tab-practice` || id === `${root.id}-panel-practice`) revealSupplementary();
+      selectTab(index); return true;
+    }
     const target = root.ownerDocument?.getElementById?.(id);
     if (!target || !root.contains(target)) return false;
     const panel = target.closest<HTMLElement>('[role="tabpanel"]');
     const panelIndex = panel ? panels.indexOf(panel) : -1;
     if (panelIndex < 0) return false;
     const phase = target.closest<HTMLElement>('[data-phase]');
-    if (phase) { activePhase = phases.indexOf(phase); showPhase(); }
+    if (phase) {
+      activePhase = phases.indexOf(phase);
+      const step = target.closest<HTMLElement>('[data-discover-step]');
+      const index = step ? steps[activePhase].indexOf(step) : -1;
+      if (index >= 0) activeSteps[activePhase] = index;
+      showPhase();
+    } else if (target.closest('[data-supplementary-activities]')) revealSupplementary();
     selectTab(panelIndex);
     return true;
   }

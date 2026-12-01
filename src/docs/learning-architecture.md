@@ -90,3 +90,52 @@ See [README](../../README.md) for the slot API and local review URLs.
 Further activity sequencing, deferred-source placement, mathematical illustrations and
 scientific reference development require separately scoped work. The historical
 policies remain in the [Learning Experience Design System](learning-experience-design-system.md).
+
+
+## Sequential Interactive Experience workspace — Phase 2 pilot
+
+Approved principle: **One screen. One mathematical idea. One meaningful activity.**
+Use a spacious, focused workspace with one activity visible at a time, concise
+instructions, centered mathematical visuals, and predictable local actions plus
+Previous/Continue. This means focused composition, not a fixed-height viewport:
+allow natural scrolling on small screens rather than clipping mathematics or controls.
+
+The Vector Components pilot reuses LessonNavigation's retained optional step mechanism.
+Its seven activities are visual introduction, construction animation, existing prediction,
+components laboratory, active construction challenge, coefficient completion, and
+mathematical reflection. The existing coefficient activity is retained as a separate
+activity so no educational content is lost. No new exercise
+or activity framework is introduced.
+
+A single activity counter and progress bar replace step-selector buttons in this pilot.
+The existing footer traverses activities and then phases; phase selectors and the three
+tabs remain independently accessible. Other investigations are not redesigned. Separate
+independent activities are temporarily hidden while the pilot phase is active, and
+restored outside it, without recreating their mounted components.
+
+Only visibility changes: islands and native inputs remain mounted, preserving answers,
+hints, submitted feedback, laboratory state and animation position. Hidden ancestors
+trigger the existing animation pause and drag-cancellation policies. Re-entry requires
+explicit animation playback. No answer or completion gate is added. Forward/backward
+activity navigation focuses the activity section; old Phase 2 heading fragments reveal
+the containing activity. Direct independent-activity links and legacy Practice fragments
+leave the pilot to reveal the retained independent activities. With JavaScript disabled, all content remains readable and
+navigation controls stay hidden.
+
+This is a Phase 2 implementation pilot, not completed curriculum-wide adoption.
+Future adoption should follow browser and educational review and remain separately
+scoped. Mocked navigation/interaction tests establish visibility and state contracts;
+real focus, hydration, hidden-panel scheduling, touch and assistive-technology behavior
+still require browser verification.
+
+### Pre-migration checkpoint limitations
+
+- The coefficient-completion challenge needs an equivalent nonvisual target
+  description or accessible alternative. Its current pre-submission image description
+  gives the target's quadrant but insufficient information to determine both coefficients.
+- Browser verification of the sequential activity workspace remains outstanding.
+  Mocked tests do not establish actual hydration, focus movement, hidden-activity
+  cancellation, responsive composition, physical touch or assistive-technology behavior.
+
+These are recorded limitations of the preserved prototype; this checkpoint does not
+resolve them or implement the immersive redesign.

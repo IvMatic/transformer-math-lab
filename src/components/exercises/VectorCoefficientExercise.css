@@ -1,0 +1,13 @@
+.vector-coefficient-exercise { min-width: 0; margin: var(--space-lg) 0; }
+.vector-coefficient-plane { display: block; width: 100%; max-width: 460px; height: auto; margin: var(--space-md) auto; }
+.vector-coefficient-submitted .vector-arrow-line { stroke-width: 2; stroke-dasharray: 6 4; }
+.vector-coefficient-submitted-label { fill: var(--math-component-text); font-size: 12px; font-weight: 600; }
+.vector-coefficient-legend { color: var(--color-muted); font-size: 0.9rem; }
+.vector-coefficient-exercise fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }
+.vector-coefficient-exercise legend { padding: 0; margin-bottom: var(--space-sm); }
+.vector-coefficient-equation { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); font-size: 1.2rem; }
+.vector-coefficient-term { display: inline-flex; align-items: center; gap: var(--space-xs); min-width: 0; }
+.vector-coefficient-term input { width: 5rem; max-width: 100%; }
+.vector-coefficient-actions { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-md); }
+.vector-coefficient-feedback p { margin-top: var(--space-sm); }
+.vector-coefficient-completed { max-width: 100%; overflow-x: auto; color: var(--math-result-text); }
