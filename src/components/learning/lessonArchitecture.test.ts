@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync, existsSync } from "node:fs";
 const read = (file: string) => readFileSync(file, "utf8");
-describe("Clean navigation and empty workspaces", () => {
+describe("Lesson navigation and workspace composition", () => {
   it("keeps metadata for the dynamic lesson route and publishes no MDX body", () => {
     const source = read('src/content/lessons/linear-algebra/vectors.mdx');
     expect(source).toContain('title: "What Is a Vector?"');
@@ -18,6 +18,8 @@ describe("Clean navigation and empty workspaces", () => {
     expect(read('src/pages/learn/linear-algebra/topics/vectors/index.astro')).toContain('href={`/learn/${lesson.id}/`}');
     expect(read('astro.config.mjs')).toContain("'/learn/': '/'");
     expect(read('src/layouts/LessonLayout.astro')).toContain('<LearningWorkspace backLink={topic} client:load />');
+    expect(read('src/layouts/LessonLayout.astro')).toContain('<VectorLessonWorkspaces backLink={topic} client:load />');
+    expect(read('src/components/lessons/vectors/VectorLessonWorkspaces.tsx')).toContain('explore={<MovementActivity />}');
   });
   it("removes the old published shells, curriculum sources and preview routes", () => {
     for (const path of ['src/components/learning/LessonNavigation.astro', 'src/components/learning/lessonNavigation.ts',

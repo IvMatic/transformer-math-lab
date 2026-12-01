@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "./BaseLayout.astro";
 import LearningWorkspace from "../components/learning/LearningWorkspace";
+import VectorLessonWorkspaces from "../components/lessons/vectors/VectorLessonWorkspaces";
 import { lessonTopics, subjectPaths } from "../lib/curriculum";
 interface Props { title: string; description: string; section: keyof typeof subjectPaths; lessonId: string }
 const { title, description, section, lessonId } = Astro.props;
@@ -17,7 +18,9 @@ const topic = lessonTopics[lessonId];
     </ol></nav>
     <h1>{title}</h1>
     <p class="lesson-introduction">Develop an intuitive, mathematical and practical understanding of vectors.</p>
-    <LearningWorkspace backLink={topic} client:load />
+    {lessonId === "linear-algebra/vectors"
+      ? <VectorLessonWorkspaces backLink={topic} client:load />
+      : <LearningWorkspace backLink={topic} client:load />}
   </article>
 </BaseLayout>
 

@@ -1,7 +1,7 @@
 # Design system
 
 Current architecture: lesson entry buttons open dedicated Explore, Math and Transformer
-workspaces. All educational content is currently empty. The owner's approved handwritten
+workspaces. Explore contains Activity 01 — Movement; Math and Transformer are empty. The owner's approved handwritten
 design governs layout; see [learning architecture](learning-architecture.md). Existing
 fonts, color tokens and scientific control standards remain unchanged.
 
@@ -57,6 +57,25 @@ Colors are owned by `src/styles/global.css`. Components should reference these t
 | `--math-result-text` | `#0F766E` | Accessible result text |
 
 The result and transformation graphic tokens define semantics for future uses; they do not imply a simulation is implemented. Existing success, error and warning palettes remain unchanged. Mathematical output teal is distinct from correctness feedback green.
+
+## Reusable activity feedback
+
+`ActivityFeedback` uses the following shared tokens for submitted answer feedback.
+These do not replace mathematical result colors or restyle retained exercise components.
+
+| State | Background token / value | Text token / value |
+| --- | --- | --- |
+| Correct | `--color-feedback-correct-background`: `#DCFCE7` | `--color-feedback-correct-text`: `#166534` |
+| Incorrect | `--color-feedback-incorrect-background`: `#FEE2E2` | `--color-feedback-incorrect-text`: `#991B1B` |
+
+Use flat rectangular surfaces, square corners and comfortable padding, without
+decorative borders, shadows or gradients. Visible **Correct.** / **Incorrect.** text
+conveys meaning alongside color. Activity-specific messages remain authored by the
+activity. The unanswered state keeps an empty status region and reserved space;
+feedback appears after Check in a polite atomic live region, without moving focus.
+Reserve two lines at the current text size to avoid unnecessary shifts; longer or
+enlarged messages must grow instead of clipping. Browser/assistive-technology announcement
+behavior still requires verification.
 
 ## Contrast and accessibility decisions
 
@@ -115,8 +134,28 @@ Breadcrumbs use shared global styling, neutral rectangular links, visible focus 
 wrapping. The current page is noninteractive with `aria-current="page"`. The lesson
 has Explore, Math and Transformer entry buttons. Workspace Close is top left; Explore
 has a horizontal progress bar, central activity area and bottom-left Previous activity
-control. Math and Transformer have scrollable content areas and Back controls. Empty
-Explore navigation is disabled rather than inventing sample activities or a score.
+control. Math and Transformer have scrollable content areas and Back controls. Explore shows only the controls of its current activity: Movement has Start over and
+Check, with no Previous control because no previous activity exists. Do not invent
+subsequent activities or a score.
+
+### Explore composition
+
+**One screen, one activity:** normally show the heading, progress, concise instruction,
+central visualization, relevant controls, feedback and bottom action without vertical
+scrolling. Keep Check (challenge) or Continue (short visual explanation) horizontally
+centered; Previous belongs at bottom left only when applicable. Both activity types
+use the same lesson progress. Short visual explanations can connect interactions;
+detailed explanations belong in Math. No new activities or sequence controller are
+introduced by this presentation refinement.
+
+Use a responsive visualization height budget and preserve its aspect ratio; never
+stretch mathematical geometry. Reduce spacing before sacrificing readable controls.
+Allow natural overflow scrolling in short/landscape viewports, with text enlargement
+and expanded keyboard controls. Do not hide overflowing content or impose a fixed
+content height. The Explore modal retains its scrollable viewport; background-page
+scroll locking must not prevent scrolling inside it. Math and Transformer retain
+their existing scrollable layouts. Cross-device fit, zoom, focus visibility and native
+dialog behavior require manual browser review.
 
 ## Native range-input presentation
 

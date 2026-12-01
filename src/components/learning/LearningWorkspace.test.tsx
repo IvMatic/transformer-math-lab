@@ -159,4 +159,15 @@ describe("Empty learning workspace structure", () => {
     expect(html.indexOf('class="learning-workspace-back"')).toBeGreaterThan(html.lastIndexOf('class="workspace-entry-tile"'));
     expect(html.indexOf('class="learning-workspace-back"')).toBeLessThan(html.indexOf('<dialog'));
   });
+  it('accepts a single Explore body without changing Math or Transformer markup', () => {
+    const empty = renderToStaticMarkup(<LearningWorkspace />);
+    const supplied = renderToStaticMarkup(<LearningWorkspace explore={<div data-test-activity="movement"><button>Check</button></div>} />);
+    expect(supplied).not.toContain('No activities yet.');
+    expect(supplied).not.toContain('Previous activity'); expect(supplied).not.toContain('Continue');
+    expect(supplied).toContain('data-test-activity="movement"');
+    for (const id of ['math', 'transformer']) {
+      const frame = (html: string) => html.split(`data-workspace="${id}"`)[1].split('</dialog>')[0];
+      expect(frame(supplied)).toBe(frame(empty));
+    }
+  });
 });

@@ -8,9 +8,10 @@ without approval.
 
 Homepage → Subject → Topic → Lesson → **Explore / Math / Transformer**.
 The lesson has three entry buttons. Each opens a dedicated workspace; Close returns
-to the lesson, and Math/Transformer also have Back controls. All workspaces are empty.
-Explore has a zero progress baseline and disabled Previous activity/Continue controls;
-there are no fabricated activities, questions or old lesson passages.
+to the lesson, and Math/Transformer also have Back controls. Explore contains Activity 01 — Movement:
+move a blue point to an orange destination, Check, or Start over. Keyboard controls
+provide native range alternatives. There is no Previous, next activity or completion
+screen. Math and Transformer remain empty; no old lesson passages are published.
 
 | Page | Local URL |
 | --- | --- |
@@ -23,7 +24,8 @@ there are no fabricated activities, questions or old lesson passages.
 Lesson frontmatter remains in `src/content/lessons/`; lesson bodies are not published.
 Reusable mathematics, visualization primitives, experiments, playback, pointer handling
 and generic exercise infrastructure remain in `src/lib/`, `src/hooks/` and
-`src/components/`, without being mounted in the empty workspaces.
+`src/components/`. Movement reuses the point, coordinate and pointer foundations;
+other retained components are not automatically published.
 
 ## Development and verification
 

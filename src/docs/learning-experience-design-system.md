@@ -2,7 +2,8 @@
 
 The owner's approved handwritten design is the product reference. Use **Think → Design
 → Build → Verify** and the [learning architecture](learning-architecture.md). The current
-website establishes structure only; all educational workspaces are empty.
+website contains only the approved first Movement activity in Explore. Math and
+Transformer remain empty; further educational content requires separate approval.
 
 ## Three dedicated learning environments
 

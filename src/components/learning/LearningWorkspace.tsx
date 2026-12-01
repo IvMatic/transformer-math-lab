@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import "./LearningWorkspace.css";
 
 export const WORKSPACES = [
@@ -8,10 +8,10 @@ export const WORKSPACES = [
 ] as const;
 type WorkspaceId = typeof WORKSPACES[number]["id"];
 
-/** Empty structural workspaces. Native dialogs provide background inertness and
- * focus containment; hidden frames stay mounted. No activity model or lesson data.
+/** Native dialogs provide background inertness and focus containment. Hidden frames
+ * stay mounted; a lesson may supply Explore content without an activity framework.
  * Before hydration, native links open readable inline sections on the same page. */
-export default function LearningWorkspace({ backLink }: { backLink?: { title: string; href: string } } = {}) {
+export default function LearningWorkspace({ backLink, explore }: { backLink?: { title: string; href: string }; explore?: ReactNode } = {}) {
   const id = `learning-workspace-${useId().replace(/:/g, "")}`;
   const [active, setActive] = useState<WorkspaceId | null>(null);
   const [enhanced, setEnhanced] = useState(false);
@@ -88,16 +88,16 @@ export default function LearningWorkspace({ backLink }: { backLink?: { title: st
           {enhanced ? <button type="button" onClick={close}>Close</button> : <a href={`#${id}-entries`}>Close</a>}
           <h2 id={`${id}-${workspace.id}-heading`} tabIndex={-1} ref={node => { headings.current[index] = node; }}>{workspace.title}</h2>
         </header>
-        {workspace.id === "explore" && <progress className="learning-workspace-progress" value="0" max="1" aria-label="Activity progress" aria-describedby={`${id}-explore-empty`} />}
+        {workspace.id === "explore" && <progress className="learning-workspace-progress" value="0" max="1" aria-label="Activity progress" aria-describedby={explore ? undefined : `${id}-explore-empty`} />}
         <div className="learning-workspace-content">
-          <p id={workspace.id === "explore" ? `${id}-explore-empty` : undefined} className="learning-workspace-empty">{workspace.id === "explore" ? "No activities yet." : "No content yet."}</p>
+          {workspace.id === "explore" && explore ? explore : <p id={workspace.id === "explore" ? `${id}-explore-empty` : undefined} className="learning-workspace-empty">{workspace.id === "explore" ? "No activities yet." : "No content yet."}</p>}
         </div>
-        <footer className="learning-workspace-navigation">
+        {!(workspace.id === "explore" && explore) && <footer className="learning-workspace-navigation">
           {workspace.id === "explore" ? <>
             <button type="button" disabled>Previous activity</button>
             <button type="button" disabled>Continue</button>
           </> : enhanced ? <button type="button" onClick={close}>Back</button> : <a href={`#${id}-entries`}>Back</a>}
-        </footer>
+        </footer>}
       </div>
     </dialog>)}
   </div>;

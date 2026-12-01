@@ -12,7 +12,7 @@ Long-term objectives include university-level mathematical education, interactiv
 - Do not inspect, recover, merge or copy historical backup directories unless explicitly requested.
 - Preserve the existing Astro, React, TypeScript, MDX, CSS and KaTeX architecture.
 - Do not introduce dependencies, frameworks or major architectural changes without approval.
-- Approved hierarchy: Homepage → Subject → Topic → Lesson → Explore / Math / Transformer. The lesson has three entry buttons; each opens a dedicated workspace with a close control returning to the lesson. The current workspaces are empty. See [Learning architecture](src/docs/learning-architecture.md).
+- Approved hierarchy: Homepage → Subject → Topic → Lesson → Explore / Math / Transformer. The lesson has three entry buttons; each opens a dedicated workspace with a close control returning to the lesson. Explore currently contains only Activity 01 — Movement; Math and Transformer remain empty. See [Learning architecture](src/docs/learning-architecture.md).
 
 ## Engineering standards
 

@@ -1,8 +1,9 @@
 # Visualization and animation architecture
 
 Status: reusable mathematical/animation foundation retained through the clean structural
-reset. No animation or experiment is mounted in the empty Explore, Math or Transformer
-workspaces. See [learning architecture](learning-architecture.md).
+reset. Explore Movement reuses PointMarker, coordinate transformations and the pointer
+hook. No animation is published; Math and Transformer remain empty. See
+[learning architecture](learning-architecture.md).
 
 ## Retained stack and capabilities
 
