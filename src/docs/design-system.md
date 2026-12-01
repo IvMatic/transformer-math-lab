@@ -1,21 +1,21 @@
 # Design system
 
-Architecture status: the [three-tab shell](learning-architecture.md) is implemented
-under [ADR 001](adr/001-three-tab-learning-architecture.md). Discover refers to the
-retained guided investigations, not a separate current tab. Further content development
-remains pending.
+Current architecture: lesson entry buttons open dedicated Explore, Math and Transformer
+workspaces. All educational content is currently empty. The owner's approved handwritten
+design governs layout; see [learning architecture](learning-architecture.md). Existing
+fonts, color tokens and scientific control standards remain unchanged.
 
 ## Flat design philosophy
 
 Transformer Math Lab uses modern, geometric, flat design. Preserve rectangular tiles, navigation elements and buttons. Establish hierarchy through the approved background colors, typography and spacing rather than decorative outlines, elevation or ornament.
 
-- All buttons, lesson tabs, header/navigation links presented as controls, clickable subject/topic/lesson tiles, multiple-choice tiles and lesson return tiles must be flat, square-cornered and borderless throughout the project: `border: none`, `border-radius: 0`, `box-shadow: none`, and no gradients or decorative outlines/underlines. Component-specific styles must not reintroduce these decorations.
+- All buttons, workspace entry controls, header/navigation links presented as controls, clickable subject/topic/lesson tiles, multiple-choice tiles and lesson return tiles must be flat, square-cornered and borderless throughout the project: `border: none`, `border-radius: 0`, `box-shadow: none`, and no gradients or decorative outlines/underlines. Component-specific styles must not reintroduce these decorations.
 - Establish hierarchy using flat background colors, typography and spacing. Do not use pill shapes or elevation. The existing radius tokens do not authorize rounding buttons, tabs or clickable tiles.
 - Preserve functional input boundaries and accessible focus/selection indicators. Borderless decoration does not mean removing boundaries needed to identify a control, native affordances, or visible keyboard focus.
 - Keep mathematical colors consistent with the semantics below, with text, labels, line styles or geometry providing alternatives to color-only meaning.
 - The brand wordmark remains a dark homepage link on hover without a background or underline. Its keyboard focus indicator remains visible.
 - Navigation follows Homepage → Subject → Topic → Lesson. The obsolete `/learn/` overview redirects to the homepage; nested routes remain in use.
-- Lesson return navigation remains a rectangular, background-filled tile: a small “← Back to” line above the bold parent-topic name. Its name and destination come from shared curriculum metadata.
+- Workspace Close and Back controls return to the lesson; normal page navigation uses the approved hierarchy and breadcrumbs.
 
 This is a mandatory project-wide button, tab and tile standard. Essential input boundaries, native input indicators, mathematical geometry and visible keyboard focus are functional exceptions, not decoration. Noninteractive mathematical containers and page layouts are not redesigned by this standard.
 
@@ -98,7 +98,6 @@ Shared control appearance is owned by `src/styles/global.css`. Existing componen
 - **Primary actions:** exercise submission, Continue, animation playback and the animation's forward action use `--color-button` with `--color-on-primary` text. These role rules apply only to enabled controls.
 - **Secondary actions:** Previous and Reset use `--color-control` and primary text, with no border. Text contrast identifies these controls; native labels and semantics are retained.
 - **Hover and press:** enabled non-tab buttons use accent-hover blue with white text on hover and dark ink with white text when pressed, without underlining. Fields keep a functional blue hover boundary. Multiple-choice rows use neutral hover/pressed backgrounds; selected rows retain dark backgrounds with white text and a bold, blue-backed square letter indicator.
-- **Lesson tabs:** inactive background `#EEF1F5`, inactive text `#171A21`, hover background `#DFE3E8`, selected background `#171A21`, selected text `#FFFFFF`. Selected styling takes priority during hover/press. All three tabs have no border, rounding, shadow, gradient or underline. Selection remains indicated by background contrast, existing bold type and `aria-selected`; keyboard focus is a separate outline. Tab layout, responsive flex rules, ARIA relationships, keyboard handlers and retained panel state are unchanged.
 - **Focus:** keyboard focus uses the shared 3px blue outline and 3px offset through `:focus-visible`. Multiple-choice labels draw this functional outline only when their native radio is keyboard-focused. Do not remove focus outlines to achieve the borderless appearance.
 - **Disabled:** native `disabled` remains the source of behavior. Disabled buttons use neutral colors, 0.55 opacity and a not-allowed cursor. They receive no enabled hover/press treatments. Disabled fields/ranges use the same opacity and cursor. Disabled controls are exempt from WCAG minimum contrast requirements; this is not a claim that they meet active-control ratios.
 - **Fields:** native text and number inputs retain their input types, labels, Enter handling, decimal settings and validation. They use real 1px boundaries with no inset shadow. Correct/incorrect fill-in backgrounds and text remain intact. Placeholder text uses secondary text color at full opacity.
@@ -106,15 +105,18 @@ Shared control appearance is owned by `src/styles/global.css`. Existing componen
 
 Source-level contrast checks use the existing palette: white on primary ink is 17.41:1; white on accent hover is 6.70:1. Secondary text and essential input boundaries provide at least 4.76:1 against the three standard surfaces; blue focus provides at least 4.56:1. White on the blue multiple-choice indicator is 5.17:1. Selection retains weight cues and native checked/ARIA state without decorative underlines. Button/tile boundary contrast is not required where sufficiently contrasting text identifies the control; low-contrast neutral fills must not replace essential input boundaries.
 
-Developer-reported pre-checkpoint verification: Safari desktop and responsive browser checks are complete. This records the developer's checks of the existing experience, not independent verification of subsequent corrections or a claim of coverage in every browser. Physical touchscreen interaction, assistive-technology behavior and full accessibility compliance have not been established. Discover mounts the current laboratories; Independent activities and existing mathematical/Transformer reference fragments are now mounted in the three-tab shell. The published lesson does not expose every legacy exercise or explorer, so it cannot verify every component.
+Browser verification of the reset interface is outstanding. Previous Safari checks
+of removed experiences do not verify the new workspaces. Physical touchscreen,
+assistive-technology behavior and full accessibility compliance are not established.
 
+## Breadcrumbs and workspace controls
 
-## Breadcrumbs and guided phase navigation
-
-- Every `nav[aria-label="Breadcrumb"]` uses shared global styling, whether its children are an ordered list or an MDX paragraph. Clickable ancestors are neutral rectangular tiles with primary dark text, no underline, border, rounding, shadow or gradient. Hover uses the existing neutral border-color token as a background. Keyboard focus retains the shared blue outline. The current page stays a noninteractive `aria-current="page"` element. Links and separators wrap; destinations do not change.
-- `LessonNavigation` generates a numbered Discover tracker from its existing phase configuration. Controls have names containing the phase number, total and title, and reference their phase section. Exactly one control has `aria-current="step"`; it uses white text on dark ink. Other controls use dark text on the neutral secondary surface. Controls wrap with at least 44px targets.
-- Tab/Enter/Space use native buttons. Left/Right and Home/End select and focus tracker controls. Pointer activation, Previous and Continue focus the selected phase heading. The current phase count is announced politely. Section tabs retain their separate keyboard navigation and all remain freely accessible.
-- A single `activePhase` drives the tracker, count, visibility and Previous/Continue. Final Continue opens Visual Mathematical Reference. Phases and islands are hidden, never recreated, preserving mounted experiment state. Existing experiment hidden-ancestor observers still cancel active dragging when a phase or tab is hidden. No progress score, completion gate or mastery claim is added.
+Breadcrumbs use shared global styling, neutral rectangular links, visible focus and
+wrapping. The current page is noninteractive with `aria-current="page"`. The lesson
+has Explore, Math and Transformer entry buttons. Workspace Close is top left; Explore
+has a horizontal progress bar, central activity area and bottom-left Previous activity
+control. Math and Transformer have scrollable content areas and Back controls. Empty
+Explore navigation is disabled rather than inventing sample activities or a score.
 
 ## Native range-input presentation
 

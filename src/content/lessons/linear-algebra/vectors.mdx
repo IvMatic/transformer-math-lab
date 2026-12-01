@@ -1,45 +1,6 @@
-
 ---
 title: "What Is a Vector?"
-description: "Learn vectors from first principles through interactive visualizations, mathematical derivations, and exercises."
+description: "Explore, Math and Transformer workspaces for What Is a Vector?"
 order: 1
 section: "Linear Algebra"
 ---
-
-import LessonNavigation from "../../../components/learning/LessonNavigation.astro";
-import VectorIntroductionExperience from "../../../components/lessons/vectors/VectorIntroductionExperience";
-import VectorDefinitions from "../../../components/lessons/vectors/theory/VectorDefinitions.mdx";
-import VectorMagnitudeTheory from "../../../components/lessons/vectors/theory/VectorMagnitudeTheory.mdx";
-import EqualMagnitudeTheory from "../../../components/lessons/vectors/theory/EqualMagnitudeTheory.mdx";
-import HigherDimensionalVectors from "../../../components/lessons/vectors/theory/HigherDimensionalVectors.mdx";
-import TransformerConnection from "../../../components/lessons/vectors/content/TransformerConnection.mdx";
-
-<nav aria-label="Breadcrumb">
-  <p>
-    <a href="/">Home</a> <span aria-hidden="true">/</span>{" "}
-    <a href="/learn/linear-algebra/">Linear Algebra</a> <span aria-hidden="true">/</span>{" "}
-    <a href="/learn/linear-algebra/topics/vectors/">Vectors</a> <span aria-hidden="true">/</span>{" "}
-    <span aria-current="page">What Is a Vector?</span>
-  </p>
-</nav>
-
-# What Is a Vector?
-
-Explore position, displacement, components, magnitude, direction and higher-dimensional vectors.
-
-<LessonNavigation id="vectors-lesson">
-  <div slot="interactive-experience">
-    <VectorIntroductionExperience client:load />
-  </div>
-  <div slot="visual-mathematical-reference">
-    <h2>Visual Mathematical Reference</h2>
-    <VectorDefinitions />
-    <VectorMagnitudeTheory />
-    <EqualMagnitudeTheory />
-    <HigherDimensionalVectors />
-  </div>
-  <div slot="visual-transformer-reference">
-    <h2>Visual Transformer Reference</h2>
-    <TransformerConnection />
-  </div>
-</LessonNavigation>

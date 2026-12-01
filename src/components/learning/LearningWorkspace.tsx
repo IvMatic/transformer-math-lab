@@ -1,101 +1,104 @@
-import { useEffect, useId, useLayoutEffect, useReducer, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import "./LearningWorkspace.css";
 
-export interface LearningActivity {
-  readonly id: string;
-  readonly instruction: string;
-  readonly content: ReactNode;
-}
-export interface WorkspaceState { readonly open: boolean; readonly activity: number }
-export type WorkspaceAction = { readonly type: "enter" | "exit" | "previous" | "continue" };
-/** Local navigation only. No completion requirements or mathematical state. */
-export function workspaceTransition(state: WorkspaceState, action: WorkspaceAction, count: number): WorkspaceState {
-  if (!Number.isInteger(count) || count < 1) throw new RangeError("A workspace needs at least one activity.");
-  switch (action.type) {
-    case "enter": return { ...state, open: true };
-    case "exit": return { ...state, open: false };
-    case "previous": return { ...state, activity: Math.max(0, state.activity - 1) };
-    case "continue": return state.activity === count - 1 ? { ...state, open: false } : { ...state, activity: state.activity + 1 };
-  }
-}
+export const WORKSPACES = [
+  { id: "explore", title: "Explore", description: "Build intuition through interactive challenges and visual discoveries." },
+  { id: "math", title: "Math", description: "Understand definitions, mathematical properties and derivations." },
+  { id: "transformer", title: "Transformer", description: "Discover how vectors are used inside Transformers." },
+] as const;
+type WorkspaceId = typeof WORKSPACES[number]["id"];
 
-/** Native modal supplies background inertness, focus containment and Escape support.
- * Activities are hidden, never removed. Before hydration the same content is an
- * open, inline, nonmodal dialog: all activities remain readable without JavaScript.
- */
-export default function LearningWorkspace({ title, activities }: { readonly title: string; readonly activities: readonly LearningActivity[] }) {
-  if (!activities.length || new Set(activities.map(item => item.id)).size !== activities.length) throw new RangeError("Workspace activity IDs must be unique and nonempty.");
-  if (activities.some(item => !item.id)) throw new RangeError("Workspace activity IDs must be nonempty.");
+/** Empty structural workspaces. Native dialogs provide background inertness and
+ * focus containment; hidden frames stay mounted. No activity model or lesson data.
+ * Before hydration, native links open readable inline sections on the same page. */
+export default function LearningWorkspace({ backLink }: { backLink?: { title: string; href: string } } = {}) {
   const id = `learning-workspace-${useId().replace(/:/g, "")}`;
-  const [state, dispatch] = useReducer((before: WorkspaceState, action: WorkspaceAction) => workspaceTransition(before, action, activities.length), { open: false, activity: 0 });
+  const [active, setActive] = useState<WorkspaceId | null>(null);
   const [enhanced, setEnhanced] = useState(false);
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const entryRef = useRef<HTMLButtonElement>(null);
-  const hostRef = useRef<HTMLDivElement>(null);
+  const dialogs = useRef<(HTMLDialogElement | null)[]>([]);
+  const entries = useRef<(HTMLButtonElement | null)[]>([]);
   const headings = useRef<(HTMLHeadingElement | null)[]>([]);
-  const wasOpen = useRef(false);
+  const hostRef = useRef<HTMLDivElement>(null);
+  const previous = useRef<WorkspaceId | null>(null);
 
   useEffect(() => {
-    // Unsupported browsers retain the inline, readable experience.
-    if (typeof dialogRef.current?.showModal === "function") setEnhanced(true);
+    if (dialogs.current.every(dialog => typeof dialog?.showModal === "function")) setEnhanced(true);
   }, []);
   useLayoutEffect(() => {
-    const dialog = dialogRef.current;
-    if (!enhanced || !dialog) return;
-    if (state.open) {
-      if (!dialog.open) dialog.showModal();
-      headings.current[state.activity]?.focus();
-    } else {
-      if (dialog.open) dialog.close();
-      if (wasOpen.current) entryRef.current?.focus();
+    if (!enhanced) return;
+    for (const [index, workspace] of WORKSPACES.entries()) {
+      const dialog = dialogs.current[index];
+      if (!dialog) continue;
+      if (workspace.id === active) {
+        if (!dialog.open) dialog.showModal();
+        headings.current[index]?.focus();
+      } else if (dialog.open) dialog.close();
     }
-    wasOpen.current = state.open;
-  }, [enhanced, state.open, state.activity]);
+    if (active === null && previous.current !== null) {
+      entries.current[WORKSPACES.findIndex(item => item.id === previous.current)]?.focus();
+    }
+    previous.current = active;
+  }, [active, enhanced]);
   useEffect(() => {
-    if (!enhanced || !state.open) return;
-    const previous = document.body.style.overflow;
+    if (!enhanced || active === null) return;
+    const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = previous; };
-  }, [enhanced, state.open]);
+    return () => { document.body.style.overflow = overflow; };
+  }, [enhanced, active]);
   useEffect(() => {
-    const host = hostRef.current, dialog = dialogRef.current;
+    const host = hostRef.current;
     if (!host) return;
-    const stopIfHidden = () => { if (host.closest("[hidden]")) dispatch({ type: "exit" }); };
+    const frames = dialogs.current;
+    const stopIfHidden = () => { if (host.closest("[hidden]")) setActive(null); };
     const observer = new MutationObserver(stopIfHidden);
     for (let node: HTMLElement | null = host; node; node = node.parentElement) observer.observe(node, { attributes: true, attributeFilter: ["hidden"] });
     stopIfHidden();
-    return () => { observer.disconnect(); if (dialog?.open) dialog.close(); };
+    return () => { observer.disconnect(); for (const dialog of frames) if (dialog?.open) dialog.close(); };
   }, []);
 
-  return <div className="learning-workspace-entry" ref={hostRef}>
-    <p hidden={!enhanced}>Begin with movement. Explore one idea at a time, at your own pace.</p>
-    <button className="learning-workspace-enter" ref={entryRef} type="button" hidden={!enhanced}
-      aria-haspopup="dialog" aria-controls={id} onClick={() => dispatch({ type: "enter" })}>Enter Interactive Experience</button>
-    <dialog id={id} ref={dialogRef} className="learning-workspace" data-enhanced={enhanced}
-      open={!enhanced || undefined} hidden={enhanced && !state.open} aria-labelledby={`${id}-title`}
-      onCancel={event => { event.preventDefault(); dispatch({ type: "exit" }); }} onClose={event => { if (!event.currentTarget.open) dispatch({ type: "exit" }); }}>
+  const close = () => setActive(null);
+  return <div className="learning-workspace-host" ref={hostRef}>
+    <div id={`${id}-entries`} className="learning-workspace-entries" role="group" aria-label="Learning workspaces">
+      {WORKSPACES.map((workspace, index) => {
+        const titleId = `${id}-${workspace.id}-entry-title`;
+        const descriptionId = `${id}-${workspace.id}-entry-description`;
+        const content = <>
+          <span className="workspace-entry-title" id={titleId}>{workspace.title}</span>
+          <span className="workspace-entry-description" id={descriptionId}>{workspace.description}</span>
+          <span className="workspace-entry-open" aria-hidden="true">Open <span>→</span></span>
+        </>;
+        return enhanced
+          ? <button key={workspace.id} ref={node => { entries.current[index] = node; }} type="button"
+              className="workspace-entry-tile" aria-labelledby={titleId} aria-describedby={descriptionId}
+              data-open-workspace={workspace.id} aria-haspopup="dialog" aria-controls={`${id}-${workspace.id}`}
+              onClick={() => setActive(workspace.id)}>{content}</button>
+          : <a key={workspace.id} className="workspace-entry-tile" href={`#${id}-${workspace.id}`}
+              aria-labelledby={titleId} aria-describedby={descriptionId}>{content}</a>;
+      })}
+    </div>
+    {backLink && <a className="learning-workspace-back" href={backLink.href}>Back to {backLink.title}</a>}
+    {WORKSPACES.map((workspace, index) => <dialog key={workspace.id} id={`${id}-${workspace.id}`} className="learning-workspace"
+      ref={node => { dialogs.current[index] = node; }} data-workspace={workspace.id} data-enhanced={enhanced}
+      open={!enhanced || undefined} hidden={enhanced && active !== workspace.id}
+      aria-labelledby={`${id}-${workspace.id}-heading`}
+      onCancel={event => { event.preventDefault(); close(); }}
+      onClose={event => { if (!event.currentTarget.open) setActive(current => current === workspace.id ? null : current); }}>
       <div className="learning-workspace-inner">
         <header className="learning-workspace-header">
-          <p id={`${id}-title`}>{title}</p>
-          <button type="button" hidden={!enhanced} onClick={() => dispatch({ type: "exit" })}>Exit to lesson</button>
+          {enhanced ? <button type="button" onClick={close}>Close</button> : <a href={`#${id}-entries`}>Close</a>}
+          <h2 id={`${id}-${workspace.id}-heading`} tabIndex={-1} ref={node => { headings.current[index] = node; }}>{workspace.title}</h2>
         </header>
-        <div className="learning-workspace-progress" hidden={!enhanced}>
-          <p role="status" aria-live="polite" aria-atomic="true">Activity {state.activity + 1} of {activities.length}</p>
-          <progress aria-label="Activity progress" value={state.activity + 1} max={activities.length} />
+        {workspace.id === "explore" && <progress className="learning-workspace-progress" value="0" max="1" aria-label="Activity progress" aria-describedby={`${id}-explore-empty`} />}
+        <div className="learning-workspace-content">
+          <p id={workspace.id === "explore" ? `${id}-explore-empty` : undefined} className="learning-workspace-empty">{workspace.id === "explore" ? "No activities yet." : "No content yet."}</p>
         </div>
-        <p hidden={enhanced}>Explore these three illustrations in order. Interactive movement and playback require JavaScript and a browser with dialog support; the scene descriptions below provide a reading alternative.</p>
-        <div className="learning-workspace-main">
-          {activities.map((activity, index) => <section key={activity.id} id={`${id}-${activity.id}`} data-learning-activity={activity.id}
-            aria-labelledby={`${id}-${activity.id}-title`} hidden={enhanced && index !== state.activity}>
-            <h2 id={`${id}-${activity.id}-title`} tabIndex={-1} ref={node => { headings.current[index] = node; }}>{activity.instruction}</h2>
-            {activity.content}
-          </section>)}
-        </div>
-        <footer className="learning-workspace-navigation" hidden={!enhanced}>
-          <button type="button" disabled={state.activity === 0} onClick={() => dispatch({ type: "previous" })}>Previous</button>
-          <button type="button" className="learning-workspace-continue" onClick={() => dispatch({ type: "continue" })}>{state.activity === activities.length - 1 ? "Return to lesson" : "Continue"}</button>
+        <footer className="learning-workspace-navigation">
+          {workspace.id === "explore" ? <>
+            <button type="button" disabled>Previous activity</button>
+            <button type="button" disabled>Continue</button>
+          </> : enhanced ? <button type="button" onClick={close}>Back</button> : <a href={`#${id}-entries`}>Back</a>}
         </footer>
       </div>
-    </dialog>
+    </dialog>)}
   </div>;
 }

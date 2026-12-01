@@ -1,100 +1,20 @@
-
 ---
-import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { curriculumSections, subjectPaths } from "../lib/curriculum";
-
-const lessons = await getCollection("lessons");
-const descriptions = {
-  "Linear Algebra": "Explore vectors, matrices, and the transformations behind model representations.",
-  "Calculus": "Understand derivatives, gradients, and how functions change.",
-  "Probability": "Build intuition for uncertainty, distributions, and probabilistic predictions.",
-  "Optimization": "Explore how mathematical objectives guide learning and parameter updates.",
-  "Transformer Mathematics": "Connect the mathematics of embeddings, attention, and Transformer layers.",
-  "Mechanistic Interpretability": "Investigate how model components represent information and perform computations.",
-} satisfies Record<typeof curriculumSections[number], string>;
 ---
 
 <BaseLayout title="Home">
-  <h1>Understand the Mathematics Behind Transformers</h1>
-
-  <p class="introduction">
-    Learn through interactive discovery, rigorous illustrated mathematical theory,
-    practice, and Transformer applications. Choose a subject to begin building
-    your understanding, one lesson at a time.
-  </p>
-
+  <h1>Transformer Math Lab</h1>
   <section aria-labelledby="subjects-heading">
-    <h2 id="subjects-heading">Explore subjects</h2>
-
+    <h2 id="subjects-heading">Subjects</h2>
     <ul class="subject-grid">
-      {curriculumSections.map((subject) => {
-        const subjectHref = subjectPaths[subject];
-        const available = Boolean(subjectHref) && lessons.some((lesson) => lesson.data.section === subject);
-        const Card = available ? "a" : "div";
-
-        return (
-          <li>
-            <Card
-              class="subject-card"
-              href={available ? subjectHref : undefined}
-            >
-              <h3>{subject}</h3>
-              <p>{descriptions[subject]}</p>
-              <span class="subject-status">
-                {available ? "Explore lessons →" : "Coming soon"}
-              </span>
-            </Card>
-          </li>
-        );
-      })}
+      {curriculumSections.map(subject => <li><a class="subject-card" href={subjectPaths[subject]}>{subject}</a></li>)}
     </ul>
   </section>
 </BaseLayout>
 
 <style>
-  .introduction { max-width: var(--reading-width); }
-
-  .subject-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-    gap: var(--space-lg);
-    padding: 0;
-    margin: 0;
-    list-style: none;
-  }
-
+  .subject-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-lg); padding: 0; margin: 0; list-style: none; }
   .subject-grid li { min-width: 0; margin: 0; }
-
-  .subject-card {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    padding: var(--space-lg);
-    border: 0;
-    border-radius: 0;
-    background: var(--color-surface);
-    color: var(--color-text);
-    text-decoration: none;
-    overflow-wrap: break-word;
-  }
-
-  .subject-card h3 { margin: 0 0 var(--space-sm); }
-  .subject-card p { margin-bottom: var(--space-lg); }
-
-  .subject-status {
-    margin-top: auto;
-    color: var(--color-muted);
-    font-size: 0.9rem;
-  }
-
-  a.subject-card h3,
-  a.subject-card .subject-status { color: var(--color-primary); }
-  a.subject-card .subject-status { font-weight: 600; }
-  a.subject-card:hover {
-    background: var(--color-primary-hover);
-    color: var(--color-on-primary);
-  }
-  a.subject-card:hover h3,
-  a.subject-card:hover .subject-status { color: inherit; }
+  .subject-card { display: block; padding: var(--space-lg); font-weight: 600; overflow-wrap: break-word; }
 </style>

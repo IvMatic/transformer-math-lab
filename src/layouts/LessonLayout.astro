@@ -1,135 +1,27 @@
-
 ---
 import BaseLayout from "./BaseLayout.astro";
-import LessonSidebar from "../components/layout/LessonSidebar.astro";
-import type { Lesson } from "../lib/curriculum";
-import { lessonTopics } from "../lib/curriculum";
-
-interface Props {
-  title: string;
-  description: string;
-  section: string;
-  order: number;
-  lessonId: string;
-  previousLesson?: Lesson | null;
-  nextLesson?: Lesson | null;
-}
-
-const {
-  title,
-  description,
-  section,
-  order,
-  lessonId,
-  previousLesson = null,
-  nextLesson = null
-} = Astro.props;
-
-const parentTopic = lessonTopics[lessonId];
+import LearningWorkspace from "../components/learning/LearningWorkspace";
+import { lessonTopics, subjectPaths } from "../lib/curriculum";
+interface Props { title: string; description: string; section: keyof typeof subjectPaths; lessonId: string }
+const { title, description, section, lessonId } = Astro.props;
+const topic = lessonTopics[lessonId];
 ---
 
 <BaseLayout title={title} description={description}>
-  <div class="lesson-layout">
-    <LessonSidebar currentLessonId={lessonId} />
-
-    <article class="lesson-content">
-      <p class="lesson-category">
-        {section} · Lesson {order}
-      </p>
-
-      <slot />
-
-      <nav
-        class="lesson-pagination"
-        aria-label="Lesson progression"
-      >
-        {previousLesson ? (
-          <a href={`/learn/${previousLesson.id}/`}>
-            <small>← Previous Lesson</small>
-            <strong>{previousLesson.data.title}</strong>
-          </a>
-        ) : (
-          <a class="lesson-return" href={parentTopic?.href ?? "/"}>
-            <small>← Back to</small>
-            <strong>{parentTopic?.title ?? "Home"}</strong>
-          </a>
-        )}
-
-        {nextLesson && (
-          <a href={`/learn/${nextLesson.id}/`}>
-            <small>Next Lesson →</small>
-            <strong>{nextLesson.data.title}</strong>
-          </a>
-        )}
-      </nav>
-    </article>
-  </div>
+  <article class="lesson-entry">
+    <nav aria-label="Breadcrumb"><ol>
+      <li><a href="/">Home</a></li>
+      <li><span aria-hidden="true">/</span><a href={subjectPaths[section]}>{section}</a></li>
+      {topic && <li><span aria-hidden="true">/</span><a href={topic.href}>{topic.title}</a></li>}
+      <li><span aria-hidden="true">/</span><span aria-current="page">{title}</span></li>
+    </ol></nav>
+    <h1>{title}</h1>
+    <p class="lesson-introduction">Develop an intuitive, mathematical and practical understanding of vectors.</p>
+    <LearningWorkspace backLink={topic} client:load />
+  </article>
 </BaseLayout>
 
-
 <style>
-  .lesson-layout {
-    display: grid;
-    grid-template-columns: 240px minmax(0, 1fr);
-    gap: var(--space-2xl);
-    align-items: start;
-    width: 100%;
-  }
-
-  .lesson-content {
-    width: 100%;
-    max-width: var(--reading-width);
-    min-width: 0;
-  }
-
-  .lesson-category {
-    color: var(--color-muted);
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    margin-bottom: var(--space-md);
-  }
-
-  .lesson-pagination {
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: var(--space-md);
-    margin-top: 4rem;
-    padding-top: var(--space-xl);
-  }
-
-  .lesson-pagination a {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    padding: var(--space-md) 1.25rem;
-    text-decoration: none;
-    color: var(--color-primary);
-    background: var(--color-control);
-  }
-
-  .lesson-pagination a:hover {
-    background: var(--color-primary-hover);
-    color: var(--color-on-primary);
-  }
-
-  .lesson-pagination a:hover small { color: inherit; }
-
-  .lesson-pagination small {
-    color: var(--color-muted);
-  }
-
-  @media (max-width: 900px) {
-    .lesson-layout {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-xl);
-    }
-
-    .lesson-content {
-      max-width: 100%;
-    }
-  }
+  .lesson-entry { width: 100%; max-width: var(--site-width); min-width: 0; margin: 0 auto; }
+  .lesson-introduction { max-width: var(--reading-width); margin-bottom: var(--space-xl); }
 </style>
-

@@ -5,9 +5,12 @@ import {
   checkMultipleChoiceAnswer,
 } from "./checkMultipleChoiceAnswer";
 
-import {
-  vectorTranslationExercise,
-} from "../../exercises/vectorExercises";
+const vectorTranslationExercise = { id: "choice-test", title: "Test", question: "Choose a test option",
+  correctOptionId: "c", options: [
+    { id: "a", text: "A", feedback: "Feedback A" },
+    { id: "b", text: "B", feedback: "Feedback B" },
+    { id: "c", text: "C", feedback: "Feedback C" },
+  ] };
 
 describe("Multiple-choice exercise checker", () => {
   it("accepts the correct option", () => {
@@ -35,7 +38,7 @@ describe("Multiple-choice exercise checker", () => {
     );
 
     expect(result.feedback).toContain(
-      "preserves its direction"
+      "Feedback B"
     );
   });
 

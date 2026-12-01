@@ -1,47 +1,55 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { isValidElement, useEffect, useId, useLayoutEffect, useReducer, useRef, useState, type ReactNode } from "react";
+import { isValidElement, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import LearningWorkspace, { workspaceTransition, type WorkspaceAction, type WorkspaceState } from "./LearningWorkspace";
+import LearningWorkspace, { WORKSPACES } from "./LearningWorkspace";
 
 vi.mock("react", async original => {
   const actual = await original<typeof import("react")>();
-  return { ...actual, useId: vi.fn(actual.useId), useReducer: vi.fn(actual.useReducer), useState: vi.fn(actual.useState), useRef: vi.fn(actual.useRef), useEffect: vi.fn(actual.useEffect), useLayoutEffect: vi.fn(actual.useLayoutEffect) };
+  return { ...actual, useId: vi.fn(actual.useId), useState: vi.fn(actual.useState), useRef: vi.fn(actual.useRef), useEffect: vi.fn(actual.useEffect), useLayoutEffect: vi.fn(actual.useLayoutEffect) };
 });
-afterEach(() => { for (const hook of [useId, useReducer, useState, useRef, useEffect, useLayoutEffect]) vi.mocked(hook).mockReset(); vi.unstubAllGlobals(); });
-const activities = ["movement", "arrow", "translation"].map(id => ({ id, instruction: `Explore ${id}`, content: <input aria-label={`${id} state`} defaultValue={id} /> }));
+afterEach(() => { for (const hook of [useId, useState, useRef, useEffect, useLayoutEffect]) vi.mocked(hook).mockReset(); vi.unstubAllGlobals(); });
 function nodes(tree: ReactNode, type: string): any[] {
   if (Array.isArray(tree)) return tree.flatMap(item => nodes(item, type));
   if (!isValidElement<{ children?: ReactNode }>(tree)) return [];
   return [...(tree.type === type ? [tree.props] : []), ...nodes(tree.props.children, type)];
 }
-
-// Controlled commit boundary, not React DOM hydration or native dialog testing.
-function workspace() {
-  let state: WorkspaceState = { open: false, activity: 0 }, enhanced = false, dirty = true, tree: ReactNode;
-  const refs: any[] = [], effects: any[] = [];
-  const observers = new Set<{ notify: () => void; disconnect: ReturnType<typeof vi.fn> }>();
+// Controlled commit boundary. This executes production effects with retained slots,
+// not native dialog events, actual focus/inertness, hydration or Strict Mode ordering.
+function workspace(supported = true) {
+  const states: any[] = [], refs: any[] = [], effects: any[] = [];
+  let dirty = true, tree: ReactNode, ancestorHidden = false;
+  const observers = new Set<{ notify: () => void }>();
   const doc = { body: { style: { overflow: "auto" } } };
   vi.stubGlobal("document", doc);
   vi.stubGlobal("MutationObserver", class {
-    record: { notify: () => void; disconnect: ReturnType<typeof vi.fn> };
-    constructor(notify: () => void) { this.record = { notify, disconnect: vi.fn(() => observers.delete(this.record)) }; }
+    record: { notify: () => void };
+    constructor(notify: () => void) { this.record = { notify }; }
     observe() { observers.add(this.record); }
-    disconnect() { this.record.disconnect(); }
+    disconnect() { observers.delete(this.record); }
   });
-  const dialog = { open: true, hidden: false, showModal: vi.fn(() => { dialog.open = true; }), close: vi.fn(() => { dialog.open = false; }) };
-  const entry = { focus: vi.fn() }, headings = activities.map(() => ({ focus: vi.fn() }));
-  let ancestorHidden = false, previousOpen: unknown = true;
-  const ancestor = { parentElement: null }, host = { parentElement: ancestor, closest: () => ancestorHidden ? ancestor : null };
+  const dialogs = WORKSPACES.map(() => {
+    const dialog = { open: true, hidden: false, showModal: supported ? vi.fn(() => { dialog.open = true; }) : undefined, close: vi.fn(() => { dialog.open = false; }) };
+    return dialog;
+  });
+  const entries = WORKSPACES.map(() => ({ focus: vi.fn() })), headings = WORKSPACES.map(() => ({ focus: vi.fn() }));
+  const host = { parentElement: { parentElement: null }, closest: () => ancestorHidden ? {} : null };
+  const oldOpen: unknown[] = WORKSPACES.map(() => true);
   function flush() {
     let turns = 0;
     while (dirty) {
       if (++turns > 20) throw new Error("Unbounded workspace render");
       dirty = false;
-      let refIndex = 0, effectIndex = 0;
+      let stateIndex = 0, refIndex = 0, effectIndex = 0;
       const pending: (() => void)[] = [];
       vi.mocked(useId).mockReturnValue("workspace-test");
-      vi.mocked(useReducer).mockImplementation((() => [state, (action: WorkspaceAction) => { state = workspaceTransition(state, action, 3); dirty = true; }]) as typeof useReducer);
-      vi.mocked(useState).mockImplementation((() => [enhanced, (next: boolean) => { if (enhanced !== next) { enhanced = next; dirty = true; } }]) as typeof useState);
+      vi.mocked(useState).mockImplementation(((initial: unknown) => {
+        const index = stateIndex++;
+        if (states.length <= index) states[index] = initial;
+        return [states[index], (next: any) => {
+          const value = typeof next === "function" ? next(states[index]) : next;
+          if (!Object.is(value, states[index])) { states[index] = value; dirty = true; }
+        }];
+      }) as typeof useState);
       vi.mocked(useRef).mockImplementation(((initial: unknown) => refs[refIndex++] ??= { current: initial }) as typeof useRef);
       const effect: typeof useEffect = (callback, deps) => {
         const index = effectIndex++, previous = effects[index];
@@ -51,81 +59,104 @@ function workspace() {
         }
       };
       vi.mocked(useEffect).mockImplementation(effect); vi.mocked(useLayoutEffect).mockImplementation(effect);
-      tree = LearningWorkspace({ title: "Vectors", activities });
-      const props = nodes(tree, "dialog")[0];
-      if (previousOpen !== props.open) { dialog.open = !!props.open; previousOpen = props.open; }
-      dialog.hidden = !!props.hidden;
-      refs[0].current = dialog; refs[1].current = entry; refs[2].current = host; refs[3].current = headings;
+      tree = LearningWorkspace();
+      nodes(tree, "dialog").forEach((props, index) => {
+        if (oldOpen[index] !== props.open) { dialogs[index].open = !!props.open; oldOpen[index] = props.open; }
+        dialogs[index].hidden = !!props.hidden; props.ref(dialogs[index]);
+      });
+      nodes(tree, "h2").forEach((props, index) => props.ref(headings[index]));
+      nodes(tree, "button").filter(props => props['data-open-workspace']).forEach((props, index) => props.ref(entries[index]));
+      refs[3].current = host;
       for (const commit of pending) commit();
     }
     return tree;
   }
   flush();
   return {
-    get state() { flush(); return state; }, dialog, entry, headings, doc, observers,
-    tree: flush,
-    click(label: string) { const props = nodes(flush(), "button").find(node => node.children === label); if (!props?.disabled) props.onClick(); flush(); },
-    escape() { const preventDefault = vi.fn(); nodes(flush(), "dialog")[0].onCancel({ preventDefault }); flush(); return preventDefault; },
+    dialogs, entries, headings, doc, observers, tree: flush,
+    get active() { flush(); return states[0]; },
+    click(label: string) {
+      const index = WORKSPACES.findIndex(item => item.title === label);
+      const root = index >= 0 ? flush() : nodes(flush(), "dialog").find(props => props['data-workspace'] === states[0])?.children;
+      const button = nodes(root, "button").find(props => index >= 0 ? props['data-open-workspace'] === WORKSPACES[index].id : props.children === label);
+      if (button && !button.disabled) button.onClick?.(); flush();
+    },
+    escape() { const preventDefault = vi.fn(); nodes(flush(), "dialog").find(props => props['data-workspace'] === states[0]).onCancel({ preventDefault }); flush(); return preventDefault; },
+    closeEvent(index: number) { nodes(flush(), "dialog")[index].onClose({ currentTarget: dialogs[index] }); flush(); },
     hideAncestor() { ancestorHidden = true; for (const observer of observers) observer.notify(); flush(); },
     unmount() { for (const effect of effects) effect.cleanup?.(); },
   };
 }
 
-describe("Learning workspace", () => {
-  it("server-renders every activity inline without requiring browser globals or JavaScript", () => {
-    const html = renderToStaticMarkup(<LearningWorkspace title="Vectors" activities={activities} />);
-    expect(html).toContain('data-enhanced="false" open=""');
-    expect((html.match(/data-learning-activity=/g) ?? [])).toHaveLength(3);
-    expect(html).not.toMatch(/<section[^>]*hidden/);
-    expect(html).toContain("reading alternative");
-    expect(html).not.toContain('<main');
+describe("Empty learning workspace structure", () => {
+  it("server-renders three native entry links and empty inline frames without browser globals", () => {
+    const html = renderToStaticMarkup(<LearningWorkspace />);
+    expect((html.match(/<dialog/g) ?? [])).toHaveLength(3);
+    expect((html.match(/data-enhanced="false" open=""/g) ?? [])).toHaveLength(3);
+    for (const { title, description } of WORKSPACES) {
+      expect(html).toContain(`>${title}</span>`);
+      expect(html).toContain(description);
+    }
+    expect((html.match(/class="workspace-entry-open"/g) ?? [])).toHaveLength(3);
+    expect(html).toContain('No activities yet.'); expect(html).toContain('No content yet.');
+    for (const absent of ['<svg', 'katex', 'data-phase', 'data-learning-activity', 'Activity 1']) expect(html).not.toContain(absent);
+    const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
+    expect(new Set(ids).size).toBe(ids.length);
   });
-  it("validates IDs and activity count", () => {
-    expect(() => renderToStaticMarkup(<LearningWorkspace title="Vectors" activities={[]} />)).toThrow(RangeError);
-    expect(() => renderToStaticMarkup(<LearningWorkspace title="Vectors" activities={[activities[0], activities[0]]} />)).toThrow(RangeError);
-    expect(() => workspaceTransition({ open: false, activity: 0 }, { type: "enter" }, 0)).toThrow(RangeError);
+  it.each(WORKSPACES)("opens $title alone and focuses its heading", ({ id, title }) => {
+    const w = workspace(), index = WORKSPACES.findIndex(item => item.id === id);
+    expect(w.dialogs.every(dialog => dialog.hidden)).toBe(true);
+    w.click(title); expect(w.active).toBe(id);
+    expect(w.dialogs.map(dialog => dialog.hidden)).toEqual(WORKSPACES.map(item => item.id !== id));
+    expect(w.dialogs[index].showModal).toHaveBeenCalledOnce(); expect(w.headings[index].focus).toHaveBeenCalled();
+    expect(w.doc.body.style.overflow).toBe("hidden");
+    const button = nodes(w.tree(), 'button').find(props => props['data-open-workspace'] === id);
+    expect(button['aria-haspopup']).toBe('dialog');
+    expect(nodes(w.tree(), 'dialog')[index].id).toBe(button['aria-controls']);
+    expect(button.className).toBe('workspace-entry-tile');
+    const spans = nodes(button.children, 'span');
+    expect(spans.find(props => props.id === button['aria-labelledby']).children).toBe(title);
+    expect(spans.find(props => props.id === button['aria-describedby']).children).toBe(WORKSPACES[index].description);
   });
-  it("enters a native modal and focuses the current instruction", () => {
-    const w = workspace(); expect(w.dialog.hidden).toBe(true);
-    w.click("Enter Interactive Experience");
-    expect(w.dialog.showModal).toHaveBeenCalledOnce(); expect(w.dialog.hidden).toBe(false);
-    expect(w.headings[0].focus).toHaveBeenCalled(); expect(w.doc.body.style.overflow).toBe("hidden");
-    expect(nodes(w.tree(), "section").map(item => item.hidden)).toEqual([false, true, true]);
-    expect(nodes(w.tree(), "progress")[0]).toMatchObject({ value: 1, max: 3 });
+  it.each(WORKSPACES)("closes $title and restores its own entry focus", ({ title, id }) => {
+    const w = workspace(), index = WORKSPACES.findIndex(item => item.id === id);
+    w.click(title); w.click('Close'); expect(w.active).toBeNull();
+    expect(w.dialogs[index].open).toBe(false); expect(w.entries[index].focus).toHaveBeenCalled();
+    expect(w.doc.body.style.overflow).toBe('auto');
+    const frame = w.dialogs[index]; w.click(title); expect(w.dialogs[index]).toBe(frame);
   });
-  it("moves freely forward and back while retaining activity content identity", () => {
-    const w = workspace(); w.click("Enter Interactive Experience"); w.click("Continue");
-    expect(w.state.activity).toBe(1); expect(w.headings[1].focus).toHaveBeenCalled();
-    expect(nodes(w.tree(), "section").map(item => item.hidden)).toEqual([true, false, true]);
-    expect(nodes(w.tree(), "input")[0]).toBe(activities[0].content.props);
-    w.click("Previous"); expect(w.state.activity).toBe(0);
-    expect(nodes(w.tree(), "button").find(item => item.children === "Previous").disabled).toBe(true);
+  it.each(['Math', 'Transformer'])('returns from %s with Back', title => {
+    const w = workspace(); w.click(title); w.click('Back'); expect(w.active).toBeNull();
   });
-  it("preserves activity position on exit and re-entry and restores entry focus", () => {
-    const w = workspace(); w.click("Enter Interactive Experience"); w.click("Continue"); w.click("Exit to lesson");
-    expect(w.state).toEqual({ open: false, activity: 1 }); expect(w.dialog.hidden).toBe(true);
-    expect(w.entry.focus).toHaveBeenCalled(); expect(w.doc.body.style.overflow).toBe("auto");
-    w.click("Enter Interactive Experience"); expect(w.state).toEqual({ open: true, activity: 1 });
-    expect(w.headings[1].focus).toHaveBeenCalled();
+  it('uses zero progress and inactive navigation rather than inventing an Explore activity', () => {
+    const w = workspace(); w.click('Explore');
+    expect(nodes(w.tree(), 'progress')[0]).toMatchObject({ value: '0', max: '1' });
+    const body = nodes(w.tree(), 'dialog')[0].children;
+    for (const label of ['Previous activity', 'Continue']) expect(nodes(body, 'button').find(props => props.children === label).disabled).toBe(true);
+    w.click('Continue'); expect(w.active).toBe('explore');
+    expect(nodes(w.tree(), 'progress')).toHaveLength(1);
   });
-  it("handles Escape and hidden parent tabs without resetting activity progress", () => {
-    const w = workspace(); w.click("Enter Interactive Experience"); w.click("Continue");
-    expect(w.escape()).toHaveBeenCalledOnce(); expect(w.state).toEqual({ open: false, activity: 1 });
-    w.click("Enter Interactive Experience"); w.hideAncestor();
-    expect(w.state).toEqual({ open: false, activity: 1 }); expect(w.dialog.open).toBe(false);
+  it('handles Escape and ignores delayed close events from another frame', () => {
+    const w = workspace(); w.click('Explore'); expect(w.escape()).toHaveBeenCalledOnce(); expect(w.active).toBeNull();
+    w.click('Math'); w.closeEvent(0); expect(w.active).toBe('math');
+    w.dialogs[1].open = false; w.closeEvent(1); expect(w.active).toBeNull();
   });
-  it("returns from the final activity without gates and re-enters at that activity", () => {
-    const w = workspace(); w.click("Enter Interactive Experience"); w.click("Continue"); w.click("Continue"); w.click("Return to lesson");
-    expect(w.state).toEqual({ open: false, activity: 2 });
-    w.click("Enter Interactive Experience"); expect(w.state.activity).toBe(2);
+  it('retains frames on switching, closes hidden hosts and cleans up on unmount', () => {
+    const w = workspace(), frames = [...w.dialogs];
+    w.click('Explore'); w.click('Transformer'); expect(w.dialogs.filter(dialog => dialog.open)).toHaveLength(1);
+    w.hideAncestor(); expect(w.active).toBeNull(); expect(w.dialogs).toEqual(frames);
+    w.click('Math'); w.unmount(); expect(w.observers.size).toBe(0);
+    expect(w.dialogs.every(dialog => !dialog.open)).toBe(true); expect(w.doc.body.style.overflow).toBe('auto');
   });
-  it("closes the native dialog and disconnects lifecycle work on unmount", () => {
-    const w = workspace(); w.click("Enter Interactive Experience"); expect(w.observers.size).toBe(1);
-    w.unmount(); expect(w.observers.size).toBe(0); expect(w.dialog.open).toBe(false); expect(w.doc.body.style.overflow).toBe("auto");
+  it('retains native in-page navigation if modal dialog support is unavailable', () => {
+    const w = workspace(false);
+    expect(w.dialogs.every(dialog => dialog.open && !dialog.hidden)).toBe(true);
+    expect(nodes(w.tree(), 'a').filter(props => props.className === 'workspace-entry-tile')).toHaveLength(3);
   });
-  it("makes deterministic immutable transitions and independent navigation states", () => {
-    const before = Object.freeze({ open: false, activity: 1 });
-    expect(workspaceTransition(before, { type: "continue" }, 3)).toEqual({ open: false, activity: 2 });
-    expect(before.activity).toBe(1); expect(workspaceTransition(before, { type: "previous" }, 3).activity).toBe(0);
+  it('places the topic return control after the tiles and before the workspace frames', () => {
+    const html = renderToStaticMarkup(<LearningWorkspace backLink={{ title: 'Vectors', href: '/learn/linear-algebra/topics/vectors/' }} />);
+    expect(html).toContain('class="learning-workspace-back" href="/learn/linear-algebra/topics/vectors/">Back to Vectors</a>');
+    expect(html.indexOf('class="learning-workspace-back"')).toBeGreaterThan(html.lastIndexOf('class="workspace-entry-tile"'));
+    expect(html.indexOf('class="learning-workspace-back"')).toBeLessThan(html.indexOf('<dialog'));
   });
 });

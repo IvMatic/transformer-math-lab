@@ -18,14 +18,14 @@ export interface DiscoverPredictionProps {
   readonly hint?: string;
   readonly hints?: readonly string[];
   /** Discovery may acknowledge a choice without giving the answer away. */
-  readonly feedbackMode?: "immediate" | "investigate";
-  /** Optional phase vocabulary; other consumers retain their existing Hint label. */
+  readonly feedbackMode?: "immediate" | "deferred";
+  /** Optional disclosure vocabulary; other consumers retain their existing Hint label. */
   readonly hintLabels?: Readonly<{ show: string; hide: string }>;
 }
 
 /** An unscored invitation to predict. Native radios own keyboard interaction;
  * only the selected option is state. Feedback is derived, not separately cached.
- * LessonNavigation hides this island rather than remounting it.
+ * The host owns visibility and lifetime.
  */
 export default function DiscoverPrediction({ predictionId, question, options, hint, hints, hintLabels, feedbackMode = "immediate" }: DiscoverPredictionProps) {
   const id = `discover-prediction-${useId().replace(/:/g, "")}`;
@@ -49,7 +49,7 @@ export default function DiscoverPrediction({ predictionId, question, options, hi
       </div>
     </fieldset>
     <div className="discover-prediction-feedback" role="status" aria-live="polite" aria-atomic="true">
-      {selected && <p>{feedbackMode === "investigate" ? "Prediction noted. Test it in Investigate; you can change your answer or continue unsure." : selected.feedback}</p>}
+      {selected && <p>{feedbackMode === "deferred" ? "Prediction noted. You can change your answer." : selected.feedback}</p>}
     </div>
     {hints ? <ProgressiveHints hints={hints} /> : hint && <details className="discover-prediction-hint">
       <summary>{hintLabels ? <><span className="prediction-hint-show">{hintLabels.show}</span><span className="prediction-hint-hide">{hintLabels.hide}</span></> : "Hint"}</summary>

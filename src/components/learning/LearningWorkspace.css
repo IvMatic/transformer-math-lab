@@ -1,4 +1,22 @@
-.learning-workspace-entry { min-width: 0; }
+.learning-workspace-host { min-width: 0; }
+.learning-workspace-entries { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: var(--space-lg); }
+.learning-workspace-entries .workspace-entry-tile {
+  display: flex; flex-direction: column; align-items: flex-start;
+  width: 100%; min-width: 0; min-height: 17rem; height: 100%;
+  padding: clamp(1.25rem, 3vw, 2rem); text-align: left;
+  background: var(--color-control); color: var(--color-text);
+  border: 0; border-radius: 0; box-shadow: none; text-decoration: none;
+  overflow-wrap: break-word; white-space: normal;
+}
+.workspace-entry-title { max-width: 100%; font-size: 1.25rem; font-weight: 700; line-height: 1.3; margin-bottom: var(--space-md); }
+.workspace-entry-description { max-width: 100%; color: var(--color-muted); font-size: 1rem; line-height: 1.6; }
+.workspace-entry-open { display: flex; align-items: center; gap: var(--space-xs); margin-top: auto; padding-top: var(--space-lg); font-size: 0.95rem; font-weight: 600; }
+.learning-workspace-entries .workspace-entry-tile:is(:enabled, :any-link):hover,
+.learning-workspace-entries .workspace-entry-tile:is(:enabled, :any-link):active { background: var(--color-border); color: var(--color-text); }
+.learning-workspace-entries .workspace-entry-tile:is(:enabled, :any-link):is(:hover, :active) .workspace-entry-description { color: var(--color-text); }
+.learning-workspace-back { display: inline-flex; align-items: center; min-height: var(--touch-target); margin-top: var(--space-xl); padding: var(--space-xs) var(--space-sm); background: var(--color-control); color: var(--color-text); text-decoration: none; }
+.learning-workspace-back:any-link:hover { background: var(--color-border); color: var(--color-text); }
+.learning-workspace a { display: inline-flex; align-items: center; justify-content: center; min-height: var(--touch-target); padding: var(--space-xs) var(--space-sm); background: var(--color-control); color: var(--color-text); text-decoration: none; }
 dialog.learning-workspace {
   position: fixed; inset: 0; margin: 0; width: 100%; max-width: none;
   height: 100%; height: 100dvh; max-height: none; padding: 0;
@@ -6,27 +24,23 @@ dialog.learning-workspace {
   border: 0; border-radius: 0; box-shadow: none;
   background: var(--color-background); color: var(--color-text); font-family: var(--font-body);
 }
-.learning-workspace[hidden], .learning-workspace [hidden] { display: none !important; }
+.learning-workspace[hidden] { display: none !important; }
 .learning-workspace::backdrop { background: var(--color-background); }
-.learning-workspace-inner {
-  display: grid; grid-template-rows: auto auto 1fr auto;
-  min-height: 100%; width: min(100%, 1100px); margin: 0 auto;
-  padding: clamp(1rem, 3vw, 2rem); gap: var(--space-md);
+.learning-workspace-inner { display: flex; flex-direction: column; min-height: 100%; width: min(100%, 1100px); margin: 0 auto; padding: clamp(1rem, 3vw, 2rem); gap: var(--space-lg); }
+.learning-workspace-header { display: flex; align-items: center; gap: var(--space-lg); }
+.learning-workspace-header h2 { margin: 0; font-size: 1.5rem; }
+.learning-workspace-header h2:focus { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+.learning-workspace-progress { display: block; width: 100%; height: 5px; appearance: none; border: 0; border-radius: 0; background: var(--color-control); }
+.learning-workspace-progress::-webkit-progress-bar { background: var(--color-control); }
+.learning-workspace-progress::-webkit-progress-value { background: var(--math-vector); }
+.learning-workspace-progress::-moz-progress-bar { background: var(--math-vector); }
+.learning-workspace-content { flex: 1; min-width: 0; overflow-wrap: break-word; }
+[data-workspace="explore"] .learning-workspace-content { display: grid; place-items: center; }
+.learning-workspace-empty { color: var(--color-muted); }
+.learning-workspace-navigation { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-sm); }
+.learning-workspace[data-enhanced="false"] { position: static; width: 100%; height: auto; margin-block: var(--space-xl); overflow: visible; }
+.learning-workspace[data-enhanced="false"] .learning-workspace-inner { padding: 0; }
+@media (max-width: 640px) {
+  .learning-workspace-entries { grid-template-columns: minmax(0, 1fr); }
+  .learning-workspace-entries .workspace-entry-tile { min-height: 14rem; }
 }
-.learning-workspace-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-sm); }
-.learning-workspace-header p { font-size: 0.95rem; font-weight: 600; margin: 0; }
-.learning-workspace-progress p { margin: 0 0 var(--space-xs); font-size: 0.85rem; color: var(--color-muted); }
-.learning-workspace-progress progress { display: block; width: 100%; height: 5px; appearance: none; border: 0; border-radius: 0; background: var(--color-control); }
-.learning-workspace-progress progress::-webkit-progress-bar { background: var(--color-control); }
-.learning-workspace-progress progress::-webkit-progress-value { background: var(--math-vector); }
-.learning-workspace-progress progress::-moz-progress-bar { background: var(--math-vector); }
-.learning-workspace-main { min-width: 0; padding-block: var(--space-md); }
-.learning-workspace-main > section { max-width: 780px; margin: 0 auto; }
-.learning-workspace-main h2 { font-size: clamp(1.25rem, 3vw, 1.75rem); line-height: 1.35; text-align: center; margin: 0 0 var(--space-md); }
-.learning-workspace-main h2:focus { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
-.learning-workspace-navigation { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-sm); }
-body .learning-workspace-continue:enabled, body .learning-workspace-enter:enabled { background: var(--color-button); color: var(--color-on-primary); }
-.learning-workspace[data-enhanced="false"] { position: static; width: 100%; height: auto; overflow: visible; }
-.learning-workspace[data-enhanced="false"] .learning-workspace-inner { display: block; padding: 0; }
-.learning-workspace[data-enhanced="false"] .learning-workspace-main > section { margin-block: var(--space-xl); }
-@media (max-width: 500px) { .learning-workspace-navigation button { flex: 1 1 8rem; } }

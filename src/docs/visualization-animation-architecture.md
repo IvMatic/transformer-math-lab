@@ -1,188 +1,77 @@
 # Visualization and animation architecture
 
-Status: animation foundation implemented through Task 007.4; browser verification
-partially complete. Three-tab navigation is implemented in Task 007.6; Task 007.8.2
-composes the first three immersive vector activities. Further curriculum remains pending.
-Original inspection baseline: `be54e55`, branch `feature/visual-learning-architecture`.
-Related decisions: [Learning architecture](learning-architecture.md),
-[ADR 001](adr/001-three-tab-learning-architecture.md) and
-[Learning Experience Design System](learning-experience-design-system.md).
+Status: reusable mathematical/animation foundation retained through the clean structural
+reset. No animation or experiment is mounted in the empty Explore, Math or Transformer
+workspaces. See [learning architecture](learning-architecture.md).
 
-## Existing capabilities
+## Retained stack and capabilities
 
-Retain Astro, React, TypeScript, MDX, KaTeX and SVG. Preserve existing mathematical
-functions, visualization primitives, interaction hooks, exercises, authored lessons
-and deferred educational sources. No replacement stack or dependency is needed.
+Keep Astro, React, TypeScript, MDX, SVG and KaTeX. No new dependency or framework is needed.
 
-- `src/lib/math/` provides vector operations, coordinate transformations, bounded
-  experiment reducers, magnitude geometry and coordinate projections.
-- `src/components/visualization/` provides CartesianPlane, VectorArrow and PointMarker.
-  `src/components/lessons/vectors/DisplacementIllustration.tsx` demonstrates static
-  scene composition using those primitives.
-- `src/lib/interaction/coordinateDrag.ts` and `src/hooks/useCoordinateDrag.ts` handle
-  pointer lifecycle and client-to-SVG-to-mathematical coordinate conversion.
-- `src/components/exercises/`, `src/lib/exercises/` and `src/components/learning/`
-  supply numerical and missing-value exercises, choice feedback, hints, disclosures
-  and approved experiment actions. These are reusable without requiring every activity
-  to follow the same sequence.
-- `src/lib/math/vectorConstruction.ts` implements the pure deterministic construction
-  scene function. Parameters and progress in [0,3] produce mathematical geometry and
-  stage information, independent of playback and SVG coordinates.
-- `src/lib/animation/playback.ts` implements the reusable pure playback reducer with
-  one normalized position in [0,1], playback commands and configurable timing policy.
-- `src/hooks/useAnimationPlayback.ts` implements the React browser adapter: frame
-  scheduling, timestamp baselines, cleanup, document/hidden-ancestor pausing and dynamic
-  reduced-motion handling. These lifecycle behaviors have mocked automated coverage;
-  actual browser verification remains incomplete as listed below.
-- `src/components/animations/VectorConstruction.tsx` composes the scene function,
-  playback hook, CartesianPlane, VectorArrow, PointMarker and shared coordinate
-  transformations. It maps normalized position u to construction progress t = 3u,
-  preserving vector (3,2), stage semantics, 4500 ms duration and the explicit 100 ms
-  frame cap. Local timing and scene calculation have been removed. Playback, manual
-  stepping and continuous seeking are available in the existing integrated preview
-  at `/previews/vectors-integrated/`.
-
-Task 007.6 implements the three-tab shell with existing-content mapping. Further
-activity composition remains separately scoped. The approved architectural separation below is unchanged.
+- `src/lib/math/`: vector operations, validated uniform coordinate transformations,
+  bounded tick generation, construction scenes, magnitude geometry, direction/polar
+  operations, higher-dimensional projections and reusable displacement geometry.
+- `src/components/visualization/`: CartesianPlane, VectorArrow and PointMarker.
+- `src/lib/animation/playback.ts`: pure playback state transitions.
+- `src/hooks/useAnimationPlayback.ts`: browser playback adapter.
+- `src/lib/interaction/coordinateDrag.ts` and `src/hooks/useCoordinateDrag.ts`: validated
+  client-to-SVG-to-mathematical conversion and pointer lifecycle.
+- `src/components/animations/VectorConstruction.tsx`: parameter-driven rendering adapter
+  for the three-stage pure construction scene. Required `vector`, optional coordinate
+  and domain configuration; the caller must fit geometry to its SVG viewport. Parameter
+  changes pause playback and preserve normalized position. The adapter retains 4500 ms
+  duration and explicit 100 ms frame cap; it is not published as lesson content.
+- Generic exercise validators, typed configurations, mathematical inputs, feedback,
+  hints and question disclosures remain available without authored lesson banks.
 
 ## Separation of responsibilities
 
-| Layer | Responsibility |
-| --- | --- |
-| Mathematical scene | Pure, deterministic `scene(parameters, timelinePosition)` returning mathematical geometry and construction stage. No clock, DOM, React state or SVG coordinates. |
-| Playback controller | One timeline position and playback status; advance presentation time and process playback commands. No mathematical geometry or rendering. |
-| React adapter | Connect the controller to requestAnimationFrame, React updates, visibility, motion preferences and cleanup. |
-| Rendering | Convert scene geometry with existing coordinate transforms and render SVG primitives, labels and accessible descriptions. |
-| User interaction | Dispatch validated parameter changes or playback commands. Preserve parent-owned constraints, keyboard alternatives and pointer mechanisms. |
-| Educational composition | Author explanations, illustrations, animations and challenges with existing MDX and React composition. Keep content separate from timing and mathematical algorithms. |
+1. Mathematical scene functions deterministically calculate geometry from parameters
+   and normalized timeline position. They contain no React, DOM, timing or SVG coordinates.
+2. The pure playback reducer owns one timeline position in [0,1] and playback status.
+3. The React adapter manages animation frames, visibility, motion preferences and cleanup.
+4. Rendering converts mathematical positions through shared transforms to SVG primitives.
+5. The parent experiment owns constraints, mathematical state, controls and approved actions.
+6. Educational composition follows separately approved content and the owner's design.
 
-Maintain one authoritative parameter state and one timeline position; derive geometry
-instead of caching animated endpoints independently. Mathematical positions remain
-independent of SVG user coordinates and browser client pixels. Preserve equal axis
-scaling where Euclidean geometry requires it. Scene assumptions, valid domains,
-degenerate cases and floating-point tolerance policies must be explicit and tested.
-Unresolved display geometry must not change mathematical state or imply exact zero.
+Keep equal axis scaling for Euclidean diagrams. Validate finite inputs/results and
+handle zero, undefined direction and display-resolution limits explicitly. Never round
+mathematical state merely to hide a rendering failure. A nonzero vector whose screen
+endpoints coincide is not a zero vector. Labels, dashed geometry and accessible
+representations must complement mathematical colors.
 
-Static illustrations, manual construction steps and animation should be able to sample
-the same scene function. These functions are concept-specific: arbitrary interpolation
-must not replace mathematically valid construction or constraint-preserving motion.
+## Playback and interaction contract
 
-## Playback contract and implemented foundation
+- Play/resume advance from the current position; pause freezes it. Play at completion
+  does not restart. Replay restarts explicitly; Reset returns to the beginning paused.
+- Finite seeking clamps to [0,1] and pauses. Manual steps sample authored timeline
+  boundaries through the same controller. Seeking away from the endpoint clears completion.
+- The first animation-frame timestamp after starting establishes a new baseline.
+  Subsequent monotonic timestamps supply elapsed milliseconds; clocks do not live in
+  the pure reducer. Full elapsed time is default. Optional `maxFrameMs` discards excess
+  elapsed time; this policy depends on frame partitioning and is not mandatory globally.
+- At most one frame is scheduled per adapter. Pause, completion and unmount cancel work.
+  Cleanup, effect reconnection and parameter/configuration changes must not leak callbacks.
+- Document hiding and hidden containing elements pause without resetting position;
+  visible re-entry never automatically resumes. Hidden time does not advance scenes.
+- Dynamic reduced-motion preferences pause and suppress continuous playback while
+  retaining manual seeking, stepping and static scenes. CSS alone cannot stop a JS loop.
+- Pointer state tracks one active pointer, captures/releases safely, cancels interrupted
+  interactions and re-reads the screen transform for responsive SVG resizing. Experiments
+  retain their snapping/clamping policies outside coordinate transformations.
 
-The implemented reducer is independent of React and browser APIs. The adapter derives
-elapsed milliseconds from supplied animation-frame timestamps, allowing deterministic
-tests without real waiting.
+## Composition and verification limits
 
-- **Play/pause:** play resumes from the current position; pause freezes it. At the
-  endpoint, playback remains complete until reset, replay or seeking changes position.
-- **Reset/replay:** reset returns to the beginning paused; replay restarts from the
-  beginning and requests playback, subject to visibility and reduced-motion policy.
-- **Seeking:** finite positions are bounded to the timeline and seeking pauses
-  playback. Manual Previous/Next selects authored construction boundaries through the
-  same mechanism. Seeking to the endpoint sets completion; seeking away clears it.
-- **Timing/completion:** use monotonic active elapsed time and an explicit positive,
-  finite duration, not frame counts or incremental mutation of geometry. Bound the
-  final position and stop scheduling at completion. The reducer consumes the full
-  supplied elapsed interval by default, with no silent cap. An explicit optional
-  `maxFrameMs` consumes only the capped interval and discards excess time. The integrated
-  VectorConstruction selects 100 ms to preserve its legacy interrupted-frame behavior;
-  this policy intentionally depends on frame partitioning and is not mandatory for
-  future animations.
-- **Visibility:** pause when a containing lesson panel becomes hidden or the document
-  becomes hidden. Preserve position, discard the previous frame timestamp and require
-  explicit Play on return; hidden time must not advance the construction. Do not rely
-  on browser frame throttling or unmounting, since lesson panels remain mounted.
-- **Lifecycle:** cancel scheduled frames and remove listeners/observers on cleanup.
-  Repeated Play must not create concurrent loops; pause/resume must not reuse stale
-  timestamps. Handle effect reconnection without leaking frames or resetting geometry.
-- **Reduced motion:** observe preference changes, not just the Play click. Pause when
-  reduction is requested and suppress continuous playback while it remains enabled.
-  Preserve manual stepping, seeking and access to static key/final scenes. Returning
-  to normal motion does not automatically resume playback. Global CSS alone cannot
-  stop a JavaScript animation loop.
+Use existing MDX and local React composition. Separate Astro islands do not share local
+React state. Preserve accessible native controls, focus, nonvisual alternatives and
+reduced-motion behavior. Do not announce every animation frame.
 
-These are presentation-time semantics, not a numerical simulation solver. Parameter
-changes should pause playback and recompute from the current timeline position unless
-a later concept explicitly requires a different, documented policy.
+Pure tests validate mathematics and deterministic transitions. Hook/interaction tests use
+controlled timestamps, retained hook slots and mocked browser boundaries. These do not
+establish actual React hydration, native capture, observer/event scheduling, Strict Mode,
+modal focus, touch or assistive-technology behavior. Browser-based integration testing
+remains technical debt; previous browser checks of removed experiences do not verify
+this reset interface.
 
-## Accessibility and composition
-
-Use labeled native playback controls, visible focus, keyboard-accessible seeking and
-manual steps. Provide concise stage descriptions and equivalent non-animated scenes;
-do not announce every animation frame. Preserve scientific typography, semantic colors,
-responsive SVG geometry and alternatives to color-only meaning.
-
-Compose related controls and mathematical state within a local React owner when they
-need live communication. Use MDX for authored ordering and static explanations; do not
-assume separate Astro islands share React state. Preserve existing feedback and
-exercise validation instead of introducing a universal activity lifecycle now.
-
-Avoid premature generic frameworks, scene graphs, event buses, symbolic parsers and AI
-infrastructure. Future AI-assisted composition must use validated mathematical components,
-stable educational identifiers and approved actions, with mathematical review. This
-document authorizes no generated-code execution or new composition language.
-
-## Incremental implementation sequence
-
-1. **Completed:** extract and test the pure VectorConstruction scene function,
-   including boundaries, signed/zero components and deterministic scene sampling.
-2. **Completed:** extract and test the playback reducer, including commands, timing,
-   seeking and completion.
-3. **Completed:** create the React playback adapter with visibility, reduced-motion
-   and cleanup handling; browser scheduling remains separate from the pure reducer.
-4. **Completed:** refactor VectorConstruction using existing visualization primitives,
-   preserving educational content and nominal timing, and providing manual controls.
-5. **Partially verified:** validate playback, seeking, lifecycle, accessibility and actual
-   browser integration before applying the foundation to additional activities. See
-   the verification record and outstanding checks below.
-6. **Completed in Task 007.6:** implement three-tab navigation under ADR 001, preserving
-   the animation foundation and existing content sources.
-7. **Initial composition implemented in Task 007.8.2:** the published vector introduction
-   uses `LearningWorkspace` and `VectorIntroductionExperience` for movement, a displacement
-   reveal and free-vector translation. `vectorIntroduction.ts` computes deterministic
-   reveal geometry; the existing playback adapter supplies the timeline (1800 ms, full
-   elapsed timing). Show whole arrow seeks manually and remains available under reduced
-   motion. Activities and exit/re-entry use hidden attributes with mounted state; previous
-   animations and challenges remain preserved. More curriculum and native-browser
-   integration verification remain outstanding.
-
-Completion of implementation steps does not establish complete browser or accessibility
-verification. The remaining steps do not authorize further application changes here.
-
-## Verification limits and technical debt
-
-### Automated verification
-
-Task 007.4 validation passed: **751 automated tests across 32 files**, production
-build and Git whitespace checks. This records the completed implementation run; this
-Task 007.5 documentation update does not rerun tests or the production build.
-
-Pure unit tests cover scene geometry, commands, validation, completion and both full-
-elapsed and explicit capped timing. Hook lifecycle tests use controlled timestamps,
-mocked browser APIs and a mocked hook/commit harness. Component integration tests use
-real scene/reducer logic with a mocked playback-hook boundary. They establish contracts,
-not actual React hydration, native event timing, pointer capture, focus, disclosure
-behavior, hidden-panel scheduling or real Strict Mode lifecycle ordering. Future
-browser-based integration testing remains technical debt.
-
-### Developer-reported Safari verification
-
-Manual Safari verification: **12 of 18 checks passed; no reported failures**. Playback,
-pause, resume, replay, reset, seeking, manual stepping, mathematical geometry and
-responsive layouts were verified. These are developer-reported actual browser results,
-separate from the mocked automated tests. The outstanding checklist below groups
-verification areas rather than assigning one item to each of the 18 checks.
-
-### Outstanding verification
-
-- Keyboard controls and focus behavior.
-- Background-document pausing.
-- No automatic resume after visibility interruptions.
-- Reduced-motion behavior, including preference changes during playback.
-- Physical touchscreen interaction.
-- VoiceOver behavior.
-- Actual hidden-panel behavior and React Strict Mode lifecycle verification.
-
-These remain unverified, not reported failures. Full accessibility compliance and
-cross-browser coverage have not been established. This status update changes no
-application code, tests, lesson content, routes or approved architectural principles.
+Avoid scene graphs, global animation managers, event buses, symbolic parsers, generated
+code execution and AI infrastructure. New mechanisms need a concrete approved use case.

@@ -12,9 +12,7 @@
 .vc-header h3 { margin: 0; }
 .vc-header span, .vc-instructions { color: var(--color-muted); font-size: 0.9rem; }
 .vc-progress { display: block; width: 100%; height: 8px; margin: var(--space-md) 0 var(--space-lg); accent-color: var(--math-vector); }
-.vc-explanation { min-height: 6rem; }
-.vc-explanation h4 { margin: 0 0 var(--space-xs); }
-.vc-explanation p { color: var(--color-muted); margin: 0; }
+.vc-stage { margin: 0 0 var(--space-xs); }
 .vc-equation { display: flex; justify-content: center; align-items: center; gap: var(--space-md); margin: var(--space-md) 0; font-size: 1.4rem; }
 .vc-vector-symbol { font-weight: 700; font-style: italic; }
 .vc-matrix { display: flex; flex-direction: column; align-items: center; position: relative; padding: 0.25rem 1.25rem; }

@@ -14,7 +14,7 @@ export interface ExploreFurtherQuestionSet<ActionId extends string = string> {
 export interface ExploreFurtherProps<ActionId extends string = string> {
   readonly questionSets: readonly ExploreFurtherQuestionSet<ActionId>[];
   /** Host-owned allowlisted action dispatch; absent means no experiment controls. */
-  /** Suppress the inner heading when a canonical DiscoverSection already labels it. */
+  /** Suppress the inner heading when the host already supplies a heading. */
   readonly showHeading?: boolean;
   readonly onAction?: (actionId: ActionId) => void;
 }

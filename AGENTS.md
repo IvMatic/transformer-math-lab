@@ -12,7 +12,7 @@ Long-term objectives include university-level mathematical education, interactiv
 - Do not inspect, recover, merge or copy historical backup directories unless explicitly requested.
 - Preserve the existing Astro, React, TypeScript, MDX, CSS and KaTeX architecture.
 - Do not introduce dependencies, frameworks or major architectural changes without approval.
-- Implemented lesson tabs: Interactive Experience, Visual Mathematical Reference and Visual Transformer Reference. Preserve this three-tab shell, mounted state and legacy navigation compatibility; further educational composition remains separately scoped. See [Learning architecture](src/docs/learning-architecture.md) and [ADR 001](src/docs/adr/001-three-tab-learning-architecture.md).
+- Approved hierarchy: Homepage → Subject → Topic → Lesson → Explore / Math / Transformer. The lesson has three entry buttons; each opens a dedicated workspace with a close control returning to the lesson. The current workspaces are empty. See [Learning architecture](src/docs/learning-architecture.md).
 
 ## Engineering standards
 
@@ -54,12 +54,12 @@ Long-term objectives include university-level mathematical education, interactiv
 
 Visual-first mathematics is permanent across all learning environments. Prioritize original, mathematically accurate visual communication wherever meaningful. Visual simplicity must never compromise mathematical correctness.
 
-- Interactive Experience combines guided discovery and independent practice through varied activities; progress toward independence where appropriate without imposing one sequence on every concept.
-- Visual Mathematical Reference provides comprehensive university-level definitions, assumptions, illustrated constructions, derivations, proofs, variations, special cases, limitations and generalizations.
-- Visual Transformer Reference connects mathematics to Transformer computations, representations and interpretability through accurate visuals and eventually reproducible experiments. Distinguish teaching examples from model measurements.
+- Explore is a sequential workspace: one mathematical idea and meaningful activity at a time, with contextual controls and feedback when authored. Do not invent activities to fill an empty workspace.
+- Math is a scrollable visual mathematical reference providing comprehensive university-level definitions, assumptions, illustrated constructions, derivations, proofs, variations, special cases, limitations and generalizations.
+- Transformer is a scrollable reference connecting mathematics to Transformer computations, representations and interpretability through accurate visuals and eventually reproducible experiments. Distinguish teaching examples from model measurements.
 - Animation is a fundamental educational mechanism. Provide learner-controlled playback/repetition where appropriate and support reduced motion and accessible alternatives.
 - Reuse the shared pure mathematical engine, coordinate transformations, visualization primitives and validated interactions. Keep computations separate from rendering and interaction, deterministic, numerically robust and independently testable.
-- Preserve existing reusable components and deferred educational sources. Introduce interaction mechanisms incrementally; the target architecture does not authorize their implementation now.
+- Preserve reusable engineering components and applicable tests. The obsolete educational sources and prototypes were removed under the approved reset; do not restore them from Git or backups without authorization. New educational content requires separate approval.
 - Future AI-assisted composition must use the same scientific visual language, mathematical standards, stable identifiers and validated components/actions; no AI infrastructure is authorized by this principle.
 
 Detailed standards: [Learning Experience Design System](src/docs/learning-experience-design-system.md).
@@ -75,16 +75,16 @@ Detailed standards: [Learning Experience Design System](src/docs/learning-experi
 
 ## Development workflow
 
-For each task:
+Permanent workflow: **Think → Design → Build → Verify.**
 
-1. Inspect only the relevant active files.
-2. Explain the proposed approach and important concepts.
-3. Identify the smallest reasonable implementation.
-4. Obtain approval before expanding the agreed scope.
-5. Implement the approved change.
-6. Run relevant tests and validation.
-7. Report changed files, results, limitations and unverified behavior.
-8. Wait for review before proceeding to another task.
+The owner's approved handwritten design guides the product architecture. Do not
+independently invent layouts, features or educational content.
+
+1. Think: inspect relevant active files and dependencies; state assumptions.
+2. Design: follow the approved structure and identify the smallest implementation.
+3. Build: implement only the authorized scope, preserving reusable mathematics and engineering.
+4. Verify: run appropriate tests/build/checks and report actual results and limitations.
+5. Stop for review before further development. Obtain approval before expanding scope.
 
 Use existing validation commands where applicable:
 

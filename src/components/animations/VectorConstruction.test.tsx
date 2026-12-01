@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { isValidElement, useId, type ReactNode } from "react";
+import { isValidElement, useEffect, useId, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { useAnimationPlayback, type AnimationPlayback } from "../../hooks/useAnimationPlayback";
 import { createPlaybackState, playbackReducer, type PlaybackAction } from "../../lib/animation/playback";
@@ -8,7 +8,7 @@ import VectorConstruction from "./VectorConstruction";
 
 vi.mock("react", async (original) => {
   const actual = await original<typeof import("react")>();
-  return { ...actual, useId: vi.fn(actual.useId) };
+  return { ...actual, useId: vi.fn(actual.useId), useEffect: vi.fn(actual.useEffect) };
 });
 vi.mock("../../hooks/useAnimationPlayback", async (original) => {
   const actual = await original<typeof import("../../hooks/useAnimationPlayback")>();
@@ -20,6 +20,7 @@ vi.mock("../../lib/math/vectorConstruction", async (original) => {
 });
 afterEach(() => {
   vi.mocked(useId).mockReset();
+  vi.mocked(useEffect).mockReset();
   vi.mocked(useAnimationPlayback).mockReset();
   vi.mocked(vectorConstructionScene).mockReset();
 });
@@ -39,7 +40,7 @@ function elements(node: ReactNode, type: string): ElementProps[] {
 // Component wiring boundary: real scene and reducer, mocked playback hook. This
 // does not establish hydration, RAF timing, native slider behavior or real reduced
 // motion. The adapter's controlled-browser suite tests those lifecycle contracts.
-function experiment(reducedMotion = false) {
+function experiment(reducedMotion = false, vector = { x: 3, y: 2 }) {
   let state = createPlaybackState();
   const containerRef = vi.fn();
   const send = (action: PlaybackAction) => { state = playbackReducer(state, action, config); };
@@ -53,8 +54,9 @@ function experiment(reducedMotion = false) {
     seek: vi.fn((position: number) => send({ type: "seek", position })),
   };
   vi.mocked(useId).mockReturnValue("construction-test");
+  vi.mocked(useEffect).mockImplementation(() => {});
   vi.mocked(useAnimationPlayback).mockImplementation(() => ({ ...state, ...controls }));
-  function tree() { return VectorConstruction(); }
+  function tree() { return VectorConstruction({ vector }); }
   function button(label: string) { return elements(tree(), "button").find((item) => item.children === label)!; }
   return { tree, controls, button,
     html: () => renderToStaticMarkup(tree()),
@@ -83,14 +85,14 @@ describe("Composed VectorConstruction", () => {
   });
 
   it.each([
-    [0, 1, 110, 200, "Start at the origin"],
-    [1 / 3, 2, 200, 200, "Horizontal displacement"],
-    [2 / 3, 3, 200, 140, "Vertical displacement"],
-    [1, 4, 200, 140, "The resulting vector"],
+    [0, 1, 110, 200, "Initial"],
+    [1 / 3, 2, 200, 200, "Horizontal component"],
+    [2 / 3, 3, 200, 140, "Vertical component"],
+    [1, 4, 200, 140, "Resultant"],
   ])("renders normalized boundary %s with the original stage semantics", (position, stage, x, y, title) => {
     const html = snapshot(position as number);
     expect(html).toContain(`Step ${stage} of 4`);
-    expect(html).toContain(`<h4>${title}</h4>`);
+    expect(html).toContain(`<h4 class="vc-stage">${title}</h4>`);
     expect(html).toContain(`class="point-marker-dot" cx="${x}" cy="${y}" r="4.5"`);
     expect(html).toContain('class="cartesian-plane"');
     expect(html).toContain('viewBox="0 0 340 280" preserveAspectRatio="xMidYMid meet"');
@@ -120,10 +122,7 @@ describe("Composed VectorConstruction", () => {
   });
 
   it("gracefully renders a degenerate scene without duplicate zero-vector points", () => {
-    const e = experiment(); e.seek(1);
-    vi.mocked(vectorConstructionScene).mockReturnValue(vectorConstructionScene({ x: 0, y: 0 }, 3));
-    // The production lesson stays (3,2); inject a degenerate scene at the boundary
-    // to verify renderer policy without adding a new configurable experiment API.
+    const e = experiment(false, { x: 0, y: 0 }); e.seek(1);
     const html = e.html();
     expect(html).not.toContain('class="vc-horizontal-line"');
     expect(html).not.toContain('class="vc-vertical-line"');
@@ -178,19 +177,30 @@ describe("Composed VectorConstruction", () => {
     const html = snapshot(0.5);
     expect(html).toContain('type="range" min="0" max="1" step="any"');
     expect(html).toContain('Construction timeline');
-    expect(html).toContain('aria-valuetext="Step 3 of 4: Vertical displacement"');
+    expect(html).toContain('aria-valuetext="Step 3 of 4: Vertical component"');
     expect(html).not.toContain('aria-live'); expect(html).not.toContain('role="status"');
   });
 
-  it("retains all original educational stage explanations", () => {
-    for (const [position, text] of [
-      [0, "We begin at the point (0, 0)."], [1 / 3, "Move three units to the right."],
-      [2 / 3, "Move two units upward."], [1, "The blue arrow represents the total displacement."],
-    ] as const) expect(snapshot(position)).toContain(text);
+  it("renders supplied signed parameters without carrying a fixed lesson example", () => {
+    const e = experiment(false, { x: -2, y: -1 }); e.seek(1);
+    expect(e.html()).toContain('Vector v equals (-2, -1)');
+    expect(e.html()).toContain('>(-2, -1)</text>');
+    expect(e.html()).toContain('>-2</text>'); expect(e.html()).toContain('>-1</text>');
+    expect(e.html()).not.toContain('Move three units');
+    expect(vectorConstructionScene).toHaveBeenLastCalledWith({ x: -2, y: -1 }, 3);
+  });
+
+  it("pauses on parameter changes while preserving the normalized timeline", () => {
+    const e = experiment(); e.seek(0.5); e.click("Play");
+    let effect: (() => void | (() => void)) | undefined;
+    vi.mocked(useEffect).mockImplementation(callback => { effect = callback; });
+    e.tree(); effect!();
+    expect(e.controls.pause).toHaveBeenCalled();
+    expect(e.state()).toEqual({ position: 0.5, status: "paused" });
   });
 
   it("server-renders the real adapter paused and gives instances unique control IDs", () => {
-    const html = renderToStaticMarkup(<><VectorConstruction /><VectorConstruction /></>);
+    const html = renderToStaticMarkup(<><VectorConstruction vector={{ x: 3, y: 2 }} /><VectorConstruction vector={{ x: 3, y: 2 }} /></>);
     const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
     expect(new Set(ids).size).toBe(ids.length);
     expect(html).toContain('>Play</button>'); expect(html).toContain('value="0"');

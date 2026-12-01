@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { isValidElement, useId, useState, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import DiscoverPrediction, { type DiscoverPredictionProps } from "./DiscoverPrediction";
-import { initializeLessonNavigation } from "./lessonNavigation";
 
 vi.mock("react", async (importOriginal) => {
   const actual = await importOriginal<typeof import("react")>();
@@ -11,12 +10,12 @@ vi.mock("react", async (importOriginal) => {
 afterEach(() => { vi.mocked(useId).mockReset(); vi.mocked(useState).mockReset(); });
 
 const props: DiscoverPredictionProps = {
-  predictionId: "translation-prediction",
-  question: "Translate P and Q equally. Does Q − P change?",
+  predictionId: "test-prediction",
+  question: "Choose a test option.",
   options: [
-    { id: "same", text: "It stays the same.", feedback: "The same translation cancels in the difference. Test it with the explorer." },
-    { id: "zero", text: "It becomes zero.", feedback: "Equal changes do not make distinct endpoints coincide." },
-    { id: "turn", text: "It turns.", feedback: "Translation moves the arrow without rotating it." },
+    { id: "same", text: "Option A", feedback: "Feedback A" },
+    { id: "zero", text: "Option B", feedback: "Feedback B" },
+    { id: "turn", text: "Option C", feedback: "Feedback C" },
   ],
 };
 
@@ -43,35 +42,11 @@ function prediction(configuration = props) {
   };
 }
 
-function navigation() {
-  function node() {
-    const listeners: Record<string, () => void> = {};
-    return { hidden: false, disabled: false, textContent: "", tabIndex: 0,
-      addEventListener: (type: string, handler: () => void) => { listeners[type] = handler; },
-      setAttribute: vi.fn(), removeAttribute: vi.fn(), focus: vi.fn(),
-      click() { if (!this.disabled) listeners.click(); },
-    };
-  }
-  const tabs = Array.from({ length: 3 }, node), panels = Array.from({ length: 3 }, node);
-  const phases = Array.from({ length: 5 }, () => ({ ...node(), querySelectorAll: () => [], querySelector: (selector: string) => selector === "h2" ? { focus: vi.fn() } : null }));
-  const buttons = Array.from({ length: 5 }, node), previous = node(), next = node();
-  const selectors = {
-    '[data-previous]': previous, '[data-continue]': next, '[data-phase-tracker]': node(),
-    '[data-phase-status]': node(), '.lesson-tabs': node(), '.phase-controls': node(),
-  };
-  const root = { id: 'prediction-lesson', dataset: { rememberIntroduction: 'false' },
-    querySelector: (selector: string) => selectors[selector as keyof typeof selectors],
-    querySelectorAll: (selector: string) => ({ '[role="tab"]': tabs, '[role="tabpanel"]': panels, '[data-phase]': phases, '[data-select-phase]': buttons })[selector],
-  };
-  initializeLessonNavigation(root as unknown as HTMLElement);
-  return { tabs, panels, phases, buttons, previous, next };
-}
-
 describe("DiscoverPrediction", () => {
   it("keeps immutable lesson configuration separate from selection and derived feedback", () => {
     const configuration = Object.freeze({ ...props,
       options: Object.freeze(props.options.map((option) => Object.freeze({ ...option }))),
-      hint: "Compare the two translated endpoints.",
+      hint: "Read the test options.",
     });
     const before = JSON.stringify(configuration);
     const p = prediction(configuration);
@@ -85,7 +60,7 @@ describe("DiscoverPrediction", () => {
   });
   it("exposes stable prediction identity while keeping per-instance radio groups distinct", () => {
     const html = renderToStaticMarkup(<><DiscoverPrediction {...props} /><DiscoverPrediction {...props} /></>);
-    expect((html.match(/data-prediction-id="translation-prediction"/g) ?? [])).toHaveLength(2);
+    expect((html.match(/data-prediction-id="test-prediction"/g) ?? [])).toHaveLength(2);
     expect(new Set([...html.matchAll(/name="([^"]+)"/g)].map((m) => m[1])).size).toBe(2);
     expect(() => renderToStaticMarkup(<DiscoverPrediction {...props} predictionId="" />)).toThrow(Error);
   });
@@ -106,13 +81,13 @@ describe("DiscoverPrediction", () => {
     for (const other of props.options.filter((o) => o.id !== option.id)) expect(html).not.toContain(other.feedback);
     expect((html.match(/is-selected/g) ?? [])).toHaveLength(1);
   });
-  it("acknowledges a prediction without revealing contextual answers in investigate mode", () => {
-    const p = prediction({ ...props, feedbackMode: "investigate", hints: ["Watch the endpoints.", "Compare coordinate differences."] });
+  it("acknowledges a prediction without revealing contextual answers in deferred mode", () => {
+    const p = prediction({ ...props, feedbackMode: "deferred", hints: ["Read option A.", "Read option B."] });
     for (const option of props.options) {
       p.select(option.id);
       expect(p.selected()).toEqual([option.id]);
       const html = p.html();
-      expect(html).toContain("Prediction noted. Test it in Investigate");
+      expect(html).toContain("Prediction noted. You can change your answer.");
       expect(html).toContain(">Show hint</button>");
       for (const answer of props.options) expect(html).not.toContain(answer.feedback);
     }
@@ -136,16 +111,16 @@ describe("DiscoverPrediction", () => {
     expect(html).not.toContain('tabindex="-1"');
     expect(html).not.toContain('aria-live="assertive"');
   });
-  it("supports Phase 1 show/hide vocabulary without adding disclosure state", () => {
-    const html = renderToStaticMarkup(<DiscoverPrediction {...props} hint="Compare endpoints." hintLabels={{show: "Show hint", hide: "Hide hint"}} />);
+  it("supports configured show/hide vocabulary without adding disclosure state", () => {
+    const html = renderToStaticMarkup(<DiscoverPrediction {...props} hint="Read the options." hintLabels={{show: "Show hint", hide: "Hide hint"}} />);
     expect(html).toContain('class="prediction-hint-show">Show hint</span>');
     expect(html).toContain('class="prediction-hint-hide">Hide hint</span>');
     expect(html).not.toContain(' open');
   });
   it("offers an optional native hint disclosure, closed initially", () => {
-    const html = renderToStaticMarkup(<DiscoverPrediction {...props} hint="Compare (Q + t) − (P + t)." />);
+    const html = renderToStaticMarkup(<DiscoverPrediction {...props} hint="A test hint." />);
     expect(html).toContain('<details class="discover-prediction-hint"><summary>Hint</summary>');
-    expect(html).toContain('Compare (Q + t) − (P + t).');
+    expect(html).toContain('A test hint.');
     expect(html).not.toContain(' open');
     expect(renderToStaticMarkup(<DiscoverPrediction {...props} />)).not.toContain('<details');
   });
@@ -161,26 +136,13 @@ describe("DiscoverPrediction", () => {
     expect(first.selected()).toEqual(['same']);
     expect(second.selected()).toEqual(['zero']);
   });
-  it("preserves selected feedback across phase and tab hiding without navigation coupling", () => {
-    const p = prediction(), nav = navigation();
-    p.select('zero');
-    nav.buttons[4].click(); expect(nav.phases[0].hidden).toBe(true);
-    nav.tabs[2].click(); expect(nav.panels[0].hidden).toBe(true);
-    nav.tabs[0].click(); nav.buttons[0].click();
-    expect(p.selected()).toEqual(['zero']);
-    expect(p.html()).toContain(props.options[1].feedback);
-    p.select('same');
-    nav.next.click(); nav.previous.click();
-    expect(p.selected()).toEqual(['same']);
-    expect(p.html()).toContain(props.options[0].feedback);
+  it("retains selection through host rerenders without a navigation dependency", () => {
+    const p = prediction(); p.select('zero'); p.render(); p.render();
+    expect(p.selected()).toEqual(['zero']); expect(p.html()).toContain(props.options[1].feedback);
   });
-  it("allows leaving Discover and reaching Math Theory while unanswered", () => {
-    const p = prediction(), nav = navigation();
-    expect(p.selected()).toEqual([]);
-    for (let i = 0; i < 5; i++) nav.next.click();
-    expect(nav.panels[1].hidden).toBe(false);
-    expect(p.selected()).toEqual([]);
-    expect(p.html()).not.toContain('checked=""');
+  it("leaves unanswered predictions optional", () => {
+    const p = prediction(); expect(p.selected()).toEqual([]);
+    expect(p.html()).not.toContain('required'); expect(p.html()).not.toContain('disabled');
   });
   it("escapes mathematical question/feedback text rather than treating it as HTML", () => {
     const p = prediction({ ...props, question: 'Is x < y?', options: props.options.map((o) => ({ ...o, feedback: 'Compare x < y; <script> is text.' })) });
