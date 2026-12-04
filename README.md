@@ -1,5 +1,7 @@
 # Transformer Math Lab
 
+Learn for fun.
+
 Workflow: **Think → Design → Build → Verify.** Follow the owner's approved handwritten
 design and [AGENTS.md](AGENTS.md). Do not add layouts, features or educational content
 without approval.

@@ -4,16 +4,28 @@ import { curriculumSections, subjectPaths } from "../lib/curriculum";
 ---
 
 <BaseLayout title="Home">
-  <h1>Transformer Math Lab</h1>
-  <section aria-labelledby="subjects-heading">
-    <h2 id="subjects-heading">Subjects</h2>
-    <ul class="subject-grid">
-      {curriculumSections.map(subject => <li><a class="subject-card" href={subjectPaths[subject]}>{subject}</a></li>)}
-    </ul>
-  </section>
+  <div class="homepage">
+    <div class="homepage-heading">
+      <h1>Transformer Math Lab</h1>
+      <p class="product-tagline">Learn for fun.</p>
+    </div>
+    <section class="homepage-subjects" aria-labelledby="subjects-heading">
+      <h2 id="subjects-heading">Subjects</h2>
+      <ul class="subject-grid">
+        {curriculumSections.map(subject => <li><a class="subject-card" href={subjectPaths[subject]}>{subject}</a></li>)}
+      </ul>
+    </section>
+  </div>
 </BaseLayout>
 
 <style>
+  /* Override shared top padding only when this homepage is the main content. */
+  :global(.site-main:has(> .homepage)) { padding-top: var(--space-2xl); }
+  .homepage { display: grid; gap: var(--space-2xl); }
+  .homepage-heading { display: grid; gap: calc(var(--space-xs) / 2); }
+  .homepage-subjects { display: grid; gap: var(--space-md); }
+  .homepage h1, .homepage h2, .product-tagline { margin: 0; }
+  .product-tagline { color: var(--color-muted); }
   .subject-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-lg); padding: 0; margin: 0; list-style: none; }
   .subject-grid li { min-width: 0; margin: 0; }
   .subject-card { display: block; padding: var(--space-lg); font-weight: 600; overflow-wrap: break-word; }
