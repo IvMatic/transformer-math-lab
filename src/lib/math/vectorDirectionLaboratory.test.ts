@@ -9,6 +9,43 @@ import { vectorMagnitude } from "./vectors";
 const TOLERANCE = 1e-12; // Absolute mathematical-unit/radian tolerance in this bounded laboratory.
 const tau = 2 * Math.PI;
 
+describe("Numerically stable unit direction", () => {
+  // Dimensionless magnitude error and angular error in radians for these fixtures.
+  const unitTolerance = 8 * Number.EPSILON;
+  it.each([
+    [Number.MIN_VALUE, Number.MIN_VALUE],
+    [Number.MIN_VALUE, 2 * Number.MIN_VALUE],
+    [3 * Number.MIN_VALUE, Number.MIN_VALUE],
+    [-Number.MIN_VALUE, Number.MIN_VALUE],
+    [Number.MIN_VALUE, -Number.MIN_VALUE],
+    [-Number.MIN_VALUE, -2 * Number.MIN_VALUE],
+    [Number.MIN_VALUE, 0], [-Number.MIN_VALUE, 0],
+    [0, Number.MIN_VALUE], [0, -Number.MIN_VALUE],
+    [2 ** -1022, Number.MIN_VALUE],
+    [1e308, 1e308],
+    [Number.MAX_VALUE, Number.MAX_VALUE],
+    [-Number.MAX_VALUE, Number.MAX_VALUE],
+    [Number.MAX_VALUE, Number.MAX_VALUE / 2],
+    [Number.MAX_VALUE, Number.MIN_VALUE],
+    [3, 4], [-3, -4], [1.25, -2.5], [1, -0],
+  ])("returns a finite unit vector with the same direction for (%s, %s)", (x, y) => {
+    const vector = Object.freeze({ x, y });
+    const unit = unitDirectionVector(vector)!;
+    expect(unit).not.toBeNull();
+    expect(Number.isFinite(unit.x) && Number.isFinite(unit.y)).toBe(true);
+    expect(Math.abs(Math.hypot(unit.x, unit.y) - 1)).toBeLessThanOrEqual(unitTolerance);
+    const angleDifference = Math.atan2(unit.y, unit.x) - Math.atan2(y, x);
+    // Circular difference also works at the -π/π boundary and for signed zeros.
+    expect(Math.abs(Math.atan2(Math.sin(angleDifference), Math.cos(angleDifference)))).toBeLessThanOrEqual(unitTolerance);
+    expect(Object.is(vector.x, x)).toBe(true);
+    expect(Object.is(vector.y, y)).toBe(true);
+    expect(unit).not.toBe(vector);
+  });
+  it.each([[0, 0], [-0, 0], [0, -0], [-0, -0]])("keeps direction undefined for zero (%s, %s)", (x, y) => {
+    expect(unitDirectionVector({ x, y })).toBeNull();
+  });
+});
+
 describe("Cartesian and polar direction mathematics", () => {
   it.each([[0, 0], [tau, 0], [-tau, 0], [5 * tau, 0], [-Math.PI / 2, 3 * Math.PI / 2], [9 * Math.PI / 2, Math.PI / 2], [-0, 0]])(
     "normalizes %s radians", (input, expected) => {
@@ -74,6 +111,7 @@ describe("Cartesian and polar direction mathematics", () => {
     expect(() => polarToVector(invalid, 0)).toThrow(RangeError);
     expect(() => polarToVector(1, invalid)).toThrow(RangeError);
     expect(() => vectorToPolar({ x: invalid, y: 1 })).toThrow(RangeError);
+    expect(() => unitDirectionVector({ x: invalid, y: 1 })).toThrow(RangeError);
     expect(() => unitDirectionVector({ x: 1, y: invalid })).toThrow(RangeError);
     expect(() => scaleDirectionVector({ x: 1, y: 2 }, invalid)).toThrow(RangeError);
     expect(() => reduce({ x: 3, y: 0 }, { type: "component", axis: "x", value: invalid })).toThrow(RangeError);

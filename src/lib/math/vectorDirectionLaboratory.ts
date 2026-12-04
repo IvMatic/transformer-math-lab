@@ -41,9 +41,19 @@ export function vectorToPolar(vector: Readonly<Vector2>): { radius: number; angl
   finite(radius);
   return { radius, angle };
 }
+/** Unit direction for finite components; null only for the exact zero vector.
+ * Scale first so the working norm lies in [1, sqrt(2)], avoiding subnormal
+ * length rounding and overflow of the unscaled magnitude. The unscaled length
+ * need not be representable. Inputs are unchanged; no near-zero threshold.
+ * Nonfinite components throw RangeError, as in the other direction functions.
+ */
 export function unitDirectionVector(vector: Readonly<Vector2>): Vector2 | null {
-  const { radius } = vectorToPolar(vector);
-  return radius === 0 ? null : { x: vector.x / radius, y: vector.y / radius };
+  finite(vector.x, vector.y);
+  const scale = Math.max(Math.abs(vector.x), Math.abs(vector.y));
+  if (scale === 0) return null;
+  const x = vector.x / scale, y = vector.y / scale;
+  const radius = Math.hypot(x, y);
+  return { x: x / radius, y: y / radius };
 }
 export function scaleDirectionVector(vector: Readonly<Vector2>, scalar: number): Vector2 {
   finite(vector.x, vector.y, scalar);
