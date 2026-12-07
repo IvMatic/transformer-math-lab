@@ -49,9 +49,23 @@ Mounted state, visibility interruption and cleanup are engineering responsibilit
 No scores, compulsory answer gates, AI integration or speculative activity framework is
 part of this structural reset. New educational content and interactions require approval.
 
+## Mathematical interaction methods
+
+Compose direct manipulation, physical keyboard controls and touchable directional
+controls around one mathematical state. Numerical coordinate entry is the approved
+fourth method, deferred to Task 017; no CoordinateInput is implemented yet.
+Directional buttons use a compact arrow-key arrangement, flat rectangular surfaces,
+native accessible names and at least 44 × 44 CSS pixel targets. Keep physical arrows
+activity-scoped and preserve native navigation, other control semantics and focus.
+
 ## Verification
 
 Empty-state text is interface information, not educational content. Without JavaScript,
 normal navigation and in-page workspace/return links remain available. Native dialog
 focus, Escape, focus return, responsive scrolling, physical touch, assistive technology
 and actual hydration need browser verification; mocked tests do not establish compliance.
+The owner reports 62/62 scoped manual checks passed for the current implementation;
+see the [Task 015.3 record](learning-architecture.md#task-0153-verification-record).
+VoiceOver is owner-deferred, and formal contrast measurements/comprehensive WCAG 2.2 AA
+verification remain outstanding. Unpublished retained laboratories require their own
+physical browser checks at educational integration.

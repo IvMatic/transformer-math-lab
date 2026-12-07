@@ -61,7 +61,7 @@ export default function VectorLaboratory({
   const [squaresVisible, setSquaresVisible] = useState(showSquares);
   const [circleVisible, setCircleVisible] = useState(showEqualMagnitudeCircle);
   const rootRef = useRef<HTMLElement>(null);
-  const { dragging, handlers, cancel } = useCoordinateDrag({
+  const { svgRef, dragging, handlers, cancel } = useCoordinateDrag({
     coordinates,
     onChange: (point) => dispatch({ type: "set", vector: point }),
   });
@@ -133,6 +133,7 @@ export default function VectorLaboratory({
 
       <div className="vector-laboratory-workspace">
         <svg
+          ref={svgRef}
           viewBox="0 0 340 340"
           preserveAspectRatio="xMidYMid meet"
           className={`vector-laboratory-canvas${dragging ? " is-dragging" : ""}`}

@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { PointerEventHandler } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import type { PointerEventHandler, RefCallback } from "react";
 import { createCoordinateDragController } from "../lib/interaction/coordinateDrag";
 import type { CoordinateDragOptions } from "../lib/interaction/coordinateDrag";
 
@@ -7,23 +7,27 @@ export type UseCoordinateDragOptions = CoordinateDragOptions;
 
 export interface CoordinateDragHandlers {
   onPointerDown: PointerEventHandler<SVGSVGElement>;
-  onPointerMove: PointerEventHandler<SVGSVGElement>;
   onPointerUp: PointerEventHandler<SVGSVGElement>;
   onPointerCancel: PointerEventHandler<SVGSVGElement>;
   onLostPointerCapture: PointerEventHandler<SVGSVGElement>;
 }
 
 /**
- * Attach handlers to the experiment's SVG. onChange receives unsnapped mathematical
- * coordinates; the experiment owns mathematical state, constraints and controls.
- * Only interaction status is stored here. Keep touch-action policy in caller CSS.
+ * Attach svgRef and handlers to the experiment's SVG. Movement uses one direct
+ * native listener; the remaining pointer lifecycle uses React handlers.
+ * onChange receives unsnapped mathematical coordinates; the experiment owns
+ * mathematical state, constraints and controls. Only interaction status and the
+ * committed SVG binding are stored here. Keep touch-action policy in caller CSS.
  */
 export function useCoordinateDrag(options: UseCoordinateDragOptions): {
   dragging: boolean;
+  svgRef: RefCallback<SVGSVGElement>;
   handlers: CoordinateDragHandlers;
   cancel: () => void;
 } {
   const [dragging, setDragging] = useState(false);
+  const [svg, setSvg] = useState<SVGSVGElement | null>(null);
+  const svgRef = useCallback<RefCallback<SVGSVGElement>>(node => { setSvg(node); }, []);
   const optionsRef = useRef(options);
   // Publish options after commit so concurrent/abandoned renders cannot alter
   // the active interaction. Fresh callbacks/configuration do not reset capture.
@@ -34,25 +38,46 @@ export function useCoordinateDrag(options: UseCoordinateDragOptions): {
   }
   const controller = controllerRef.current;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     // Effects can reconnect after cleanup (for example, StrictMode replay).
     // Capture was released silently on cleanup, so reset its presentation flag.
     setDragging(false);
-    const onHidden = () => { if (document.hidden) controller.cancel(); };
-    window.addEventListener("blur", controller.cancel);
-    document.addEventListener("visibilitychange", onHidden);
+    if (!svg) return;
+    const ownerDocument = svg.ownerDocument;
+    const view = ownerDocument.defaultView;
+    let connected = true;
+    const onPointerMove = (event: PointerEvent) => {
+      if (!connected) return;
+      // DOM event fields are prototype accessors, so do not spread the event.
+      // Bind currentTarget explicitly to the SVG that owns this listener.
+      controller.onPointerMove({
+        currentTarget: svg,
+        pointerId: event.pointerId,
+        pointerType: event.pointerType,
+        button: event.button,
+        buttons: event.buttons,
+        clientX: event.clientX,
+        clientY: event.clientY,
+      });
+    };
+    const onHidden = () => { if (ownerDocument.hidden) controller.cancel(); };
+    svg.addEventListener("pointermove", onPointerMove);
+    view?.addEventListener("blur", controller.cancel);
+    ownerDocument.addEventListener("visibilitychange", onHidden);
     return () => {
-      window.removeEventListener("blur", controller.cancel);
-      document.removeEventListener("visibilitychange", onHidden);
+      connected = false;
+      svg.removeEventListener("pointermove", onPointerMove);
+      view?.removeEventListener("blur", controller.cancel);
+      ownerDocument.removeEventListener("visibilitychange", onHidden);
       controller.dispose();
     };
-  }, [controller]);
+  }, [controller, svg]);
 
   return {
     dragging,
+    svgRef,
     handlers: {
       onPointerDown: controller.onPointerDown,
-      onPointerMove: controller.onPointerMove,
       onPointerUp: controller.onPointerUp,
       onPointerCancel: controller.onPointerCancel,
       onLostPointerCapture: controller.onLostPointerCapture,

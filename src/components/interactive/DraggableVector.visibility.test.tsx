@@ -21,7 +21,7 @@ it("cancels a legacy challenge drag when its retained tab is hidden and cleans u
   });
   vi.mocked(useRef).mockReturnValueOnce({ current: root });
   vi.mocked(useEffect).mockImplementationOnce(callback => { effect = callback; });
-  vi.mocked(useCoordinateDrag).mockReturnValue({ cancel, dragging: true, handlers: {} as ReturnType<typeof useCoordinateDrag>["handlers"] });
+  vi.mocked(useCoordinateDrag).mockReturnValue({ svgRef: vi.fn(), cancel, dragging: true, handlers: {} as ReturnType<typeof useCoordinateDrag>["handlers"] });
   const html = renderToStaticMarkup(<DraggableVector />);
   const cleanup = effect!();
   expect(observe).toHaveBeenCalledWith(parent, { attributes: true, attributeFilter: ["hidden"] });

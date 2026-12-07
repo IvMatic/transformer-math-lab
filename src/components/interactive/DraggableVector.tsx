@@ -66,7 +66,7 @@ export default function DraggableVector({
     });
   }
 
-  const { dragging, handlers, cancel } = useCoordinateDrag({
+  const { svgRef, dragging, handlers, cancel } = useCoordinateDrag({
     coordinates: COORDINATES,
     onChange: ({ x, y }) => updateVector(x, y),
   });
@@ -104,6 +104,7 @@ export default function DraggableVector({
       </p>
 
       <svg
+        ref={svgRef}
         viewBox={`0 0 ${SIZE} ${SIZE}`}
         className={[
           "dv-canvas",

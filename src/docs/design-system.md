@@ -103,7 +103,7 @@ Accessibility-driven deviations and restrictions:
 - Keyboard focus keeps its existing outline widths and offsets using `:focus-visible`. Primary actions use white text on dark ink; hovered actions use white on accent hover. Selection uses contrasting backgrounds, typography and native ARIA/checked states, without decorative underlines. Mathematical meaning retains labels, position and dashed geometry alongside color.
 - Do not infer correctness from the new mathematical palette. Existing status messages, success/error/warning text and their background colors are retained.
 
-This is source-level contrast verification, not a WCAG compliance claim. Browser access was unavailable during the refinement, so computed-style, cross-device and visual checks remain outstanding. Existing lesson prose referring to component hues was not edited; horizontal and vertical component geometry now shares the secondary-object color and retains solid/dashed differentiation.
+These are source-level palette calculations, not formal rendered-interface contrast measurements or a WCAG compliance claim. The owner reports passing scoped visual/zoom checks in Task 015.3; formal contrast measurements and comprehensive WCAG 2.2 AA verification remain outstanding. Horizontal and vertical component geometry shares the secondary-object color and retains solid/dashed differentiation.
 
 References: [WCAG contrast minimum](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) and [non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html).
 
@@ -124,9 +124,11 @@ Shared control appearance is owned by `src/styles/global.css`. Existing componen
 
 Source-level contrast checks use the existing palette: white on primary ink is 17.41:1; white on accent hover is 6.70:1. Secondary text and essential input boundaries provide at least 4.76:1 against the three standard surfaces; blue focus provides at least 4.56:1. White on the blue multiple-choice indicator is 5.17:1. Selection retains weight cues and native checked/ARIA state without decorative underlines. Button/tile boundary contrast is not required where sufficiently contrasting text identifies the control; low-contrast neutral fills must not replace essential input boundaries.
 
-Browser verification of the reset interface is outstanding. Previous Safari checks
-of removed experiences do not verify the new workspaces. Physical touchscreen,
-assistive-technology behavior and full accessibility compliance are not established.
+The owner reports 62/62 scoped manual checks passed for the current implementation,
+including physical iPhone/iPad touch, MacBook Safari, keyboard accessibility and visual
+accessibility/browser zoom. See the [verification record](learning-architecture.md#task-0153-verification-record).
+VoiceOver is explicitly deferred; full accessibility compliance is not established.
+Results for Movement do not certify every retained control or unpublished component.
 
 ## Breadcrumbs and workspace controls
 
@@ -135,7 +137,7 @@ wrapping. The current page is noninteractive with `aria-current="page"`. The les
 has Explore, Math and Transformer entry buttons. Workspace Close is top left; Explore
 has a horizontal progress bar, central activity area and bottom-left Previous activity
 control. Math and Transformer have scrollable content areas and Back controls. Explore shows only the controls of its current activity: Movement has Start over and
-Check, with no Previous control because no previous activity exists. Do not invent
+Check, with four directional buttons and no Previous control because no previous activity exists. Do not invent
 subsequent activities or a score.
 
 ### Explore composition
@@ -151,7 +153,7 @@ introduced by this presentation refinement.
 Use a responsive visualization height budget and preserve its aspect ratio; never
 stretch mathematical geometry. Reduce spacing before sacrificing readable controls.
 Allow natural overflow scrolling in short/landscape viewports, with text enlargement
-and expanded keyboard controls. Do not hide overflowing content or impose a fixed
+and activity-specific controls. Do not hide overflowing content or impose a fixed
 content height. The Explore modal retains its scrollable viewport; background-page
 scroll locking must not prevent scrolling inside it. Math and Transformer retain
 their existing scrollable layouts. Cross-device fit, zoom, focus visibility and native
@@ -163,4 +165,13 @@ dialog behavior require manual browser review.
 - WebKit pseudo-elements cover Safari/Chromium; Mozilla pseudo-elements cover Firefox. All three engines use a neutral track and blue thumb; Firefox's native progress segment is transparent so it does not add a filled-track difference. No gradient/shadow fill workaround or JavaScript value copy is used. `--range-color` can carry an existing mathematical semantic token.
 - Hover darkens the thumb, active dragging uses dark ink, disabled controls use the muted token and shared reduced opacity, and keyboard focus uses the global outline. Native values, min/max, step, event handlers and keyboard stepping are unchanged.
 - Checkboxes retain native checked semantics and platform glyphs, with blue accent, a 20px visible box and a square-corner preference. Platform checkbox rendering can vary. Selects and number inputs retain square corners, essential 1px boundaries, native arrows/spinners and the shared focus treatment; they were already consistent and need no replacement controls.
-- These are source-level standards. Safari/Chromium/Firefox rendering, actual focus/touch behavior and responsive wrapping require browser review; unit tests and builds do not establish cross-browser visual verification.
+- These are source-level standards for retained controls. Range-input rendering, actual focus/touch behavior and responsive wrapping require browser review; Movement no longer uses ranges. Physical browser tests of retained laboratories are deferred until their educational integration. Unit tests and builds do not establish cross-browser visual verification.
+
+## Directional controls
+
+Use native buttons in the arrangement Up above Left / Down / Right, with DOM/Tab order
+Up, Left, Down, Right. Each target is at least 44 × 44 CSS pixels, using existing flat
+control surfaces, square corners and the global visible focus indicator. Accessible
+names describe movement; arrow glyphs are hidden from assistive technology. Do not use
+roving tabindex, global arrow handling or automatic refocusing. Movement's sliders and
+keyboard disclosure have been replaced; retained laboratories keep their native ranges.

@@ -24,8 +24,8 @@ describe("VectorLaboratory components configuration", () => {
     "mutes continuous %s dragging and restores polite results after interaction", (mode) => {
       for (const dragging of [true, false]) {
         vi.mocked(useCoordinateDrag).mockReturnValueOnce({
-          dragging, cancel: vi.fn(),
-          handlers: { onPointerDown: vi.fn(), onPointerMove: vi.fn(), onPointerUp: vi.fn(), onPointerCancel: vi.fn(), onLostPointerCapture: vi.fn() },
+          svgRef: vi.fn(), dragging, cancel: vi.fn(),
+          handlers: { onPointerDown: vi.fn(), onPointerUp: vi.fn(), onPointerCancel: vi.fn(), onLostPointerCapture: vi.fn() },
         });
         const html = renderToStaticMarkup(<VectorLaboratory mode={mode} />);
         expect(html).toContain(`class="vector-laboratory-results" aria-live="${dragging ? "off" : "polite"}" aria-atomic="true"`);
@@ -103,8 +103,8 @@ describe("VectorLaboratory components configuration", () => {
     // native observer scheduling and browser capture are not simulated.
     const cancel = vi.fn();
     vi.mocked(useCoordinateDrag).mockReturnValueOnce({
-      dragging: false, cancel,
-      handlers: { onPointerDown: vi.fn(), onPointerMove: vi.fn(), onPointerUp: vi.fn(), onPointerCancel: vi.fn(), onLostPointerCapture: vi.fn() },
+      svgRef: vi.fn(), dragging: false, cancel,
+      handlers: { onPointerDown: vi.fn(), onPointerUp: vi.fn(), onPointerCancel: vi.fn(), onLostPointerCapture: vi.fn() },
     });
     const panel = { parentElement: null };
     const root = { parentElement: panel, closest: vi.fn<() => object | null>(() => null) };

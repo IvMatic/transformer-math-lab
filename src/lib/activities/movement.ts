@@ -1,4 +1,4 @@
-import { clampCoordinate, snapToGrid, vectorMagnitude, type Vector2 } from "../math/vectors";
+import { addVectors, clampCoordinate, snapToGrid, vectorMagnitude, type Vector2 } from "../math/vectors";
 import { displacementBetween } from "../math/displacement";
 
 export const MOVEMENT_BOUNDS = Object.freeze({ xMin: -4, xMax: 4, yMin: -2, yMax: 2 });
@@ -36,12 +36,14 @@ export function createMovementState(): MovementState {
 export type MovementAction =
   | { readonly type: "move"; readonly point: Readonly<Vector2> }
   | { readonly type: "component"; readonly axis: "x" | "y"; readonly value: number }
+  | { readonly type: "translate"; readonly displacement: Readonly<Vector2> }
   | { readonly type: "check" | "reset" };
 
 export function movementReducer(state: MovementState, action: MovementAction): MovementState {
   switch (action.type) {
     case "move": return { point: constrainMovementPoint(action.point), feedback: null };
     case "component": return { point: constrainMovementPoint({ ...state.point, [action.axis]: action.value }), feedback: null };
+    case "translate": return { point: constrainMovementPoint(addVectors(state.point, action.displacement)), feedback: null };
     case "check": return { ...state, feedback: reachedMovementDestination(state.point) };
     case "reset": return createMovementState();
   }

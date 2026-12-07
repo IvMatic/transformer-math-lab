@@ -31,6 +31,21 @@ describe("Movement activity state and destination checking", () => {
     expect(reduce(correct, { type: "component", axis: "y", value: 0 }).feedback).toBeNull();
     expect(correct.point).toEqual(target);
   });
+  it("translates the latest authoritative point without mutating state", () => {
+    const original = Object.freeze(createMovementState()); Object.freeze(original.point);
+    const first = reduce(original, { type: "translate", displacement: { x: 0.1, y: 0 } });
+    const next = reduce(first, { type: "translate", displacement: { x: 0, y: 0.1 } });
+    expect(next).toEqual({ point: { x: -2.4, y: -0.9 }, feedback: null });
+    expect(original).toEqual(createMovementState());
+  });
+  it.each([
+    [{ x: 0.1, y: 0 }, { x: 4, y: -1 }], [{ x: -0.1, y: 0 }, { x: -4, y: -1 }],
+    [{ x: 0, y: 0.1 }, { x: -2.5, y: 2 }], [{ x: 0, y: -0.1 }, { x: -2.5, y: -2 }],
+  ])("clamps repeated directional displacement %o", (displacement, expected) => {
+    let state = reduce(createMovementState(), { type: "check" });
+    for (let i = 0; i < 100; i++) state = reduce(state, { type: "translate", displacement });
+    expect(state).toEqual({ point: expected, feedback: null });
+  });
   it("restores initial position and clears feedback without mutating state or the destination", () => {
     const original = Object.freeze(createMovementState()); Object.freeze(original.point);
     const moved = reduce(original, { type: "move", point: Object.freeze({ ...target }) });
@@ -47,6 +62,7 @@ describe("Movement activity state and destination checking", () => {
     const before = createMovementState();
     expect(() => reduce(before, { type: "move", point: { x: value, y: 0 } })).toThrow(RangeError);
     expect(() => reduce(before, { type: "component", axis: "y", value })).toThrow(RangeError);
+    expect(() => reduce(before, { type: "translate", displacement: { x: value, y: 0 } })).toThrow(RangeError);
     expect(() => reachedMovementDestination({ x: 0, y: value })).toThrow(RangeError);
     expect(before).toEqual(createMovementState());
   });

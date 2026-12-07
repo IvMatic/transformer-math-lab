@@ -7,12 +7,6 @@
 .movement-hit { fill: transparent; cursor: grab; }
 .movement-field.is-dragging, .movement-field.is-dragging .movement-hit { cursor: grabbing; }
 .movement-destination-ring { fill: none; stroke: var(--math-horizontal); stroke-width: 2; stroke-dasharray: 4 4; }
-.movement-keyboard-controls { max-width: 100%; }
-.movement-keyboard-controls[open] { width: min(100%, 26rem); }
-.movement-keyboard-controls summary {
-  display: list-item; width: fit-content; min-height: var(--touch-target);
-  margin: 0 auto; padding: var(--space-xs); cursor: pointer; font-size: 0.9rem;
-}
-.movement-keyboard-controls summary:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
-.movement-keyboard-controls p, .movement-keyboard-controls label { font-size: 0.9rem; }
-.movement-keyboard-controls label, .movement-keyboard-controls input { display: block; width: 100%; }
+.movement-controls { display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); width: 100%; }
+.movement-help { margin: 0; text-align: center; font-size: 0.9rem; }
+.movement-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

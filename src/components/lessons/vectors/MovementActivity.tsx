@@ -1,8 +1,11 @@
 import { useEffect, useId, useReducer, useRef } from "react";
 import { useCoordinateDrag } from "../../../hooks/useCoordinateDrag";
+import { useDirectionalKeyboard } from "../../../hooks/useDirectionalKeyboard";
 import { mathToSvg } from "../../../lib/math/coordinates";
 import { displacementBetween } from "../../../lib/math/displacement";
-import { createMovementState, movementReducer, MOVEMENT_BOUNDS, MOVEMENT_DESTINATION, MOVEMENT_STEP } from "../../../lib/activities/movement";
+import { createMovementState, movementReducer, MOVEMENT_DESTINATION, MOVEMENT_STEP } from "../../../lib/activities/movement";
+import type { Vector2 } from "../../../lib/math/vectors";
+import DirectionalControls from "../../interactive/DirectionalControls";
 import ExploreActivityLayout from "../../learning/ExploreActivityLayout";
 import type { ActivityFeedbackValue } from "../../learning/ActivityFeedback";
 import PointMarker from "../../visualization/PointMarker";
@@ -16,13 +19,22 @@ export default function MovementActivity() {
   const id = `movement-${useId().replace(/:/g, "")}`;
   const [state, dispatch] = useReducer(movementReducer, undefined, createMovementState);
   const rootRef = useRef<HTMLDivElement>(null);
-  const { handlers, dragging, cancel } = useCoordinateDrag({
+  const { svgRef, handlers, dragging, cancel } = useCoordinateDrag({
     coordinates: COORDINATES,
     onChange: point => {
       const root = rootRef.current;
       if (root && !root.closest("[hidden]")) dispatch({ type: "move", point });
     },
   });
+  function moveBy(displacement: Readonly<Vector2>) {
+    const root = rootRef.current;
+    if (!root || root.closest("[hidden], [inert]")) return;
+    const dialog = root.closest("dialog");
+    if (dialog && !dialog.open) return;
+    cancel();
+    dispatch({ type: "translate", displacement });
+  }
+  useDirectionalKeyboard({ activityRef: rootRef, onMove: moveBy, step: MOVEMENT_STEP });
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
@@ -44,23 +56,14 @@ export default function MovementActivity() {
   return <div className="movement-activity" ref={rootRef}>
     <ExploreActivityLayout instruction="Move the blue point to the orange point." feedback={feedback}
       primaryAction={{ label: "Check", onClick: () => { cancel(); dispatch({ type: "check" }); } }}
-      controls={<>
-      <button className="movement-reset" type="button" onClick={() => { cancel(); dispatch({ type: "reset" }); }}>Start over</button>
-      <details className="movement-keyboard-controls">
-        <summary>Keyboard controls</summary>
-        <p id={`${id}-keyboard-help`}>Focus a movement control and use its arrow keys. The orange destination stays still.</p>
-        <label htmlFor={`${id}-horizontal`}>Move the blue point left or right</label>
-        <input id={`${id}-horizontal`} type="range" min={MOVEMENT_BOUNDS.xMin} max={MOVEMENT_BOUNDS.xMax} step={MOVEMENT_STEP} value={state.point.x}
-          aria-valuetext={remaining.x === 0 ? "Horizontally aligned with the orange point" : `The orange point is to the ${remaining.x > 0 ? "right" : "left"}`}
-          onChange={event => { cancel(); dispatch({ type: "component", axis: "x", value: Number(event.target.value) }); }} />
-        <label htmlFor={`${id}-vertical`}>Move the blue point down or up</label>
-        <input id={`${id}-vertical`} type="range" min={MOVEMENT_BOUNDS.yMin} max={MOVEMENT_BOUNDS.yMax} step={MOVEMENT_STEP} value={state.point.y}
-          aria-valuetext={remaining.y === 0 ? "Vertically aligned with the orange point" : `The orange point is ${remaining.y > 0 ? "above" : "below"} you`}
-          onChange={event => { cancel(); dispatch({ type: "component", axis: "y", value: Number(event.target.value) }); }} />
-      </details>
-      </>}>
+      controls={<div className="movement-controls">
+        <DirectionalControls onMove={moveBy} step={MOVEMENT_STEP} label="Move the blue point" descriptionId={`${id}-destination-help`} />
+        <p className="movement-sr-only" id={`${id}-destination-help`}>The orange destination is {remaining.x === 0 ? "horizontally aligned" : `to the ${remaining.x > 0 ? "right" : "left"}`} and {remaining.y === 0 ? "vertically aligned" : remaining.y > 0 ? "above" : "below"} the blue point.</p>
+        <button className="movement-reset" type="button" onClick={() => { cancel(); dispatch({ type: "reset" }); }}>Start over</button>
+      </div>}>
+      <p className="movement-help" id={`${id}-keyboard-help`}>Drag the point or use the arrow keys.</p>
       <noscript><p>Enable JavaScript to move the point and use Check.</p></noscript>
-      <svg className={dragging ? "movement-field is-dragging" : "movement-field"} viewBox="0 0 600 360" preserveAspectRatio="xMidYMid meet"
+      <svg ref={svgRef} className={dragging ? "movement-field is-dragging" : "movement-field"} viewBox="0 0 600 360" preserveAspectRatio="xMidYMid meet"
         role="img" aria-label="A movable blue point and a stationary orange destination with an outer ring." aria-describedby={`${id}-keyboard-help`}
         {...handlers} onPointerDown={event => {
           if ((event.target as Element).closest?.("[data-movement-handle]")) handlers.onPointerDown(event);
