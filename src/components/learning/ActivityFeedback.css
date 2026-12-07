@@ -1,0 +1,14 @@
+.activity-feedback {
+  width: 100%; max-width: 40rem;
+  /* Reserve two lines even when unanswered; longer/zoomed text grows naturally. */
+  min-height: calc(3em + 2 * var(--space-sm));
+  padding: var(--space-sm); line-height: 1.5; text-align: center;
+  border: 0; border-radius: 0; box-shadow: none; overflow-wrap: anywhere;
+}
+.activity-feedback p { margin: 0; }
+.activity-feedback[data-status="correct"] {
+  background: var(--color-feedback-correct-background); color: var(--color-feedback-correct-text);
+}
+.activity-feedback[data-status="incorrect"] {
+  background: var(--color-feedback-incorrect-background); color: var(--color-feedback-incorrect-text);
+}

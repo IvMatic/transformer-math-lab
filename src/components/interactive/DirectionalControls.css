@@ -1,0 +1,12 @@
+.directional-controls {
+  display: grid; grid-template-columns: repeat(3, minmax(var(--touch-target), 3rem));
+  gap: var(--space-xs); width: max-content; max-width: 100%;
+}
+.directional-controls button {
+  min-width: var(--touch-target); min-height: var(--touch-target);
+  padding: 0.25rem; font-size: 1.25rem; line-height: 1;
+}
+.directional-controls [data-direction="up"] { grid-column: 2; grid-row: 1; }
+.directional-controls [data-direction="left"] { grid-column: 1; grid-row: 2; }
+.directional-controls [data-direction="down"] { grid-column: 2; grid-row: 2; }
+.directional-controls [data-direction="right"] { grid-column: 3; grid-row: 2; }

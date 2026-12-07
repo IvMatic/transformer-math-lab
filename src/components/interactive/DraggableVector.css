@@ -1,0 +1,150 @@
+
+.draggable-vector {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 2rem 0;
+  padding: clamp(1rem, 3vw, 1.75rem);
+
+  background: var(--color-background, #fff);
+  border: 0;
+  border-radius: var(--radius-lg, 16px);
+}
+
+.dv-label {
+  margin: 0 0 0.75rem;
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.draggable-vector h3 {
+  margin: 0 0 1rem;
+}
+
+.dv-canvas {
+  display: block;
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+  margin: 1.5rem auto;
+
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+
+  cursor: grab;
+  color: var(--math-vector, #2563eb);
+}
+
+.dv-canvas.dv-dragging {
+  cursor: grabbing;
+}
+
+.dv-canvas.dv-solved {
+  color: #16a34a;
+}
+
+.dv-target {
+  fill: currentColor;
+  fill-opacity: 0.025;
+  stroke: var(--math-axis);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 5;
+}
+
+.dv-solved .dv-target {
+  stroke: currentColor;
+}
+
+.dv-horizontal {
+  stroke: var(--math-horizontal, #b45309);
+  stroke-width: 2.5;
+}
+
+.dv-vertical {
+  stroke: var(--math-vertical, #0f766e);
+  stroke-width: 2.5;
+  stroke-dasharray: 5 4;
+}
+
+.dv-handle-ring {
+  fill: currentColor;
+  fill-opacity: 0.15;
+}
+
+.dv-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.dv-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+}
+
+.dv-controls input {
+  width: 100%;
+  min-height: var(--touch-target);
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+.dv-calculation {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+
+  padding: 1rem;
+  margin-top: 1rem;
+
+  background: var(--color-surface);
+  border-radius: var(--radius-md, 10px);
+
+  font-family: Georgia, serif;
+  font-size: 1.2rem;
+}
+
+.dv-feedback {
+  margin: 1rem 0;
+  padding: 1rem;
+
+  background: var(--color-surface);
+  border-radius: var(--radius-md, 10px);
+}
+
+.dv-feedback p {
+  margin: 0;
+}
+
+.dv-success {
+  background: #f0fdf4;
+  color: #166534;
+}
+
+.dv-reset {
+  width: 100%;
+  min-height: 48px;
+  padding: calc(0.75rem + 1px);
+
+
+
+  font: inherit;
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  .dv-controls {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+
+  .dv-calculation {
+    font-size: 1.1rem;
+  }
+}

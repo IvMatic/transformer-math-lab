@@ -1,41 +1,11 @@
-
 ---
-import { getCollection, render } from "astro:content";
+import { getCollection } from "astro:content";
 import LessonLayout from "../../layouts/LessonLayout.astro";
 import { sortLessons } from "../../lib/curriculum";
-
 export async function getStaticPaths() {
-  const lessons = sortLessons(
-    await getCollection("lessons")
-  );
-
-  return lessons.map((lesson, index) => ({
-    params: { slug: lesson.id },
-    props: {
-      lesson,
-      previousLesson: lessons[index - 1] ?? null,
-      nextLesson: lessons[index + 1] ?? null,
-    },
-  }));
+  return sortLessons(await getCollection("lessons")).map(lesson => ({ params: { slug: lesson.id }, props: { lesson } }));
 }
-
-const {
-  lesson,
-  previousLesson,
-  nextLesson,
-} = Astro.props;
-
-const { Content } = await render(lesson);
+const { lesson } = Astro.props;
 ---
 
-<LessonLayout
-  title={lesson.data.title}
-  description={lesson.data.description}
-  section={lesson.data.section}
-  order={lesson.data.order}
-  lessonId={lesson.id}
-  previousLesson={previousLesson}
-  nextLesson={nextLesson}
->
-  <Content />
-</LessonLayout>
+<LessonLayout title={lesson.data.title} description={lesson.data.description} section={lesson.data.section} lessonId={lesson.id} />

@@ -1,14 +1,16 @@
 
 import { describe, expect, it } from "vitest";
 import { checkNumericAnswer } from "./checkNumericAnswer";
-import { vectorMagnitudeExercise } from "../../exercises/vectorExercises";
-import {
-  horizontalComponentExercise,
-  scalingMagnitudeExercise
-} from "../../exercises/vectorExercises";
+// Synthetic validator fixtures, not published lesson questions.
+const vectorMagnitudeExercise = { id: "numeric-test", title: "Test", question: "Test",
+  correctAnswer: 5, successFeedback: "Accepted", generalHint: "Try again",
+  mistakes: [{ answer: 25, feedback: "Known squared magnitude input" }] };
+const horizontalComponentExercise = { ...vectorMagnitudeExercise, correctAnswer: -5,
+  mistakes: [{ answer: 5, feedback: "Expected a negative answer" }] };
+const scalingMagnitudeExercise = { ...vectorMagnitudeExercise, correctAnswer: 18,
+  mistakes: [{ answer: -18, feedback: "Test magnitude cannot be negative" }] };
 
-
-describe("Additional vector exercises", () => {
+describe("Signed numeric validation", () => {
   it("accepts a negative horizontal displacement", () => {
     const result = checkNumericAnswer(
       "-5",

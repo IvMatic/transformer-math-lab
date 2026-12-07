@@ -1,43 +1,57 @@
-# Astro Starter Kit: Minimal
+# Transformer Math Lab
+
+Learn for fun.
+
+Workflow: **Think → Design → Build → Verify.** Follow the owner's approved handwritten
+design and [AGENTS.md](AGENTS.md). Do not add layouts, features or educational content
+without approval.
+
+## Current structure
+
+Homepage → Subject → Topic → Lesson → **Explore / Math / Transformer**.
+The lesson has three entry buttons. Each opens a dedicated workspace; Close returns
+to the lesson, and Math/Transformer also have Back controls. Explore contains Activity 01 — Movement:
+move a blue point to an orange destination, Check, or Start over. Physical arrow keys
+and four touchable directional buttons provide alternatives to dragging. All three
+methods share the same position. There is no Previous, next activity or completion screen. Math and Transformer remain empty; no old lesson passages are published.
+
+| Page | Local URL |
+| --- | --- |
+| Homepage | http://localhost:4321/ |
+| Linear Algebra | http://localhost:4321/learn/linear-algebra/ |
+| Vectors | http://localhost:4321/learn/linear-algebra/topics/vectors/ |
+| What Is a Vector? | http://localhost:4321/learn/linear-algebra/vectors/ |
+
+`/learn/` redirects to `/`. Experimental preview routes have been removed.
+Lesson frontmatter remains in `src/content/lessons/`; lesson bodies are not published.
+Reusable mathematics, visualization primitives, experiments, playback, pointer handling
+and generic exercise infrastructure remain in `src/lib/`, `src/hooks/` and
+`src/components/`. Movement reuses the point, coordinate and pointer foundations;
+other retained components are not automatically published.
+
+## Development and verification
+
+From `site/`, use the existing installed dependencies:
 
 ```sh
-npm create astro@latest -- --template minimal
+npm run dev -- --background
+npm run astro -- dev status
+npm run astro -- dev logs
+npm run astro -- dev stop
+npm test
+npm run build
+git diff --check
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Use the port reported by Astro if 4321 is unavailable. The stack remains Astro, React,
+TypeScript, MDX, SVG and KaTeX, with local Geist Sans fonts. No new dependencies are needed.
 
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
-
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+[Learning architecture](src/docs/learning-architecture.md),
+[Design system](src/docs/design-system.md),
+[Learning experience standards](src/docs/learning-experience-design-system.md) and
+[Visualization/animation architecture](src/docs/visualization-animation-architecture.md)
+record the current boundaries. Unit tests using mocked DOM/hook boundaries do not
+establish actual browser hydration, focus, touch, dialog or assistive-technology behavior.
+The owner reports **62/62 manual checks passed** for the current Movement implementation,
+including physical iPhone/iPad tests without diagnostic scripts or Web Inspector.
+See the [verification record and remaining limitations](src/docs/learning-architecture.md#task-0153-verification-record).

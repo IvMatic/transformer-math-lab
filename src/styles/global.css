@@ -3,19 +3,72 @@
    Transformer Math Lab — Global Styles
    ========================================= */
 
+@font-face {
+  font-family: "Geist Sans";
+  src: url("/fonts/geist/Geist-Variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 :root {
-  --color-background: #ffffff;
-  --color-surface: #f8fafc;
-  --color-text: #1e293b;
-  --color-muted: #64748b;
-  --color-border: #e2e8f0;
+  --color-background: #f8f9fb;
+  --color-surface: #ffffff;
+  --color-control: #eef1f5;
+  --color-text: #171a21;
+  --color-heading: var(--color-text);
+  --color-muted: #626b78;
+  --color-border: #dfe3e8;
   --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-primary-soft: var(--color-control);
+  --color-on-primary: #ffffff;
+  --color-button: var(--color-text);
 
-  --font-body: system-ui, -apple-system,
+  --color-feedback-correct-background: #dcfce7;
+  --color-feedback-correct-text: #166534;
+  --color-feedback-incorrect-background: #fee2e2;
+  --color-feedback-incorrect-text: #991b1b;
+
+  --color-focus: #2563eb;
+  --focus-width: 3px;
+  --focus-offset: 3px;
+
+  --font-body: "Geist Sans", system-ui, -apple-system,
     BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-heading: var(--font-body);
 
+  /* Content widths */
   --reading-width: 760px;
   --site-width: 1200px;
+
+  /* Responsive spacing */
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+
+  /* Component dimensions */
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+
+  --touch-target: 44px;
+
+  /* Light auxiliary geometry is decorative; essential axes and labels stay dark. */
+  --math-grid: #94a3b8;
+  --math-axis: var(--color-muted);
+  --math-handle-outline: var(--color-surface);
+  --math-vector: var(--color-primary);
+  --math-horizontal: #ea580c;
+  --math-vertical: var(--math-horizontal);
+  --math-result: #0d9488;
+  --math-transform: #7c3aed;
+  /* Small mathematical text requires more contrast than diagram strokes. */
+  --math-component-text: #c2410c;
+  --math-result-text: #0f766e;
 }
 
 * {
@@ -38,25 +91,26 @@ body {
 
 /* Typography */
 
-h1, h2, h3, h4 {
-  color: #0f172a;
+h1, h2, h3, h4, h5, h6 {
+  color: var(--color-heading);
+  font-family: var(--font-heading);
   line-height: 1.3;
   letter-spacing: -0.02em;
 }
 
 h1 {
   font-size: clamp(2rem, 4vw, 2.7rem);
-  margin: 0 0 1.5rem;
+  margin: 0 0 var(--space-lg);
 }
 
 h2 {
   font-size: 1.65rem;
-  margin: 3rem 0 1rem;
+  margin: var(--space-2xl) 0 var(--space-md);
 }
 
 h3 {
   font-size: 1.25rem;
-  margin: 2rem 0 0.75rem;
+  margin: var(--space-xl) 0 var(--space-sm);
 }
 
 p {
@@ -64,8 +118,8 @@ p {
 }
 
 ul, ol {
-  padding-left: 1.5rem;
-  margin-bottom: 1.5rem;
+  padding-left: var(--space-lg);
+  margin-bottom: var(--space-lg);
 }
 
 li {
@@ -79,14 +133,87 @@ a {
 }
 
 a:hover {
+  color: var(--color-primary-hover);
   text-decoration-thickness: 2px;
+}
+
+/* Secondary controls use the secondary surface; primary actions use dark ink. */
+body button:enabled,
+body button:disabled {
+  border: none;
+  border-radius: 0;
+  background: var(--color-control);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  box-shadow: none;
+  background-image: none;
+  text-decoration: none;
+}
+
+body button:is(.fib-check, .mc-check):enabled,
+body .numeric-exercise button:enabled,
+body .vc-playback button:first-child:enabled,
+body .vc-navigation button:last-child:enabled {
+  background: var(--color-button);
+  color: var(--color-on-primary);
+}
+
+body button:enabled:hover {
+  background: var(--color-primary-hover);
+  color: var(--color-on-primary);
+}
+
+body button:enabled:active {
+  background: var(--color-button);
+  color: var(--color-on-primary);
+}
+
+body button:disabled {
+  background: var(--color-control);
+  color: var(--color-muted);
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Links presented as controls share the same surface as native buttons. */
+body a:is(.subject-card, .topic-card, .lesson-row),
+body .site-nav a {
+  background: var(--color-control);
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background-image: none;
+  text-decoration: none;
+}
+
+body .site-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  padding: var(--space-xs) var(--space-sm);
+}
+
+body a:is(.subject-card, .topic-card, .lesson-row):hover,
+body .site-nav a:hover {
+  background: var(--color-primary-hover);
+  color: var(--color-on-primary);
+}
+
+
+a:any-link:hover {
+  background: var(--color-primary-hover);
+  color: var(--color-on-primary);
 }
 
 a:focus-visible,
 button:focus-visible,
-input:focus-visible {
-  outline: 3px solid #93c5fd;
-  outline-offset: 3px;
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
 }
 
 /* Mathematical equations */
@@ -97,7 +224,7 @@ input:focus-visible {
 }
 
 .katex-display {
-  margin: 0.75rem 0;
+  margin: var(--space-sm) 0;
   overflow-x: auto;
   overflow-y: hidden;
   padding: 0.25rem 0;
@@ -106,8 +233,8 @@ input:focus-visible {
 /* Selection */
 
 ::selection {
-  background: #dbeafe;
-  color: #0f172a;
+  background: var(--color-primary-soft);
+  color: var(--color-heading);
 }
 
 /* Mobile typography */
@@ -125,3 +252,195 @@ input:focus-visible {
     font-size: 1.4rem;
   }
 }
+
+
+/* Responsive media */
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+svg {
+  max-width: 100%;
+}
+
+/* Consistent controls */
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  min-height: var(--touch-target);
+  padding: calc(var(--space-xs) + 1px) calc(var(--space-sm) + 1px);
+  cursor: pointer;
+  outline: none;
+}
+
+/* Native range semantics; shared rectangular presentation only. */
+input[type="range"] {
+  --range-color: var(--math-vector);
+  --range-thumb-color: var(--range-color);
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: var(--touch-target);
+  height: var(--touch-target);
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+input[type="range"]:enabled:hover { --range-thumb-color: var(--color-primary-hover); }
+input[type="range"]:enabled:active { --range-thumb-color: var(--color-text); }
+input[type="range"]:disabled { --range-thumb-color: var(--color-muted); }
+input[type="range"]::-webkit-slider-runnable-track {
+  box-sizing: border-box;
+  height: 8px;
+  border: 1px solid var(--color-muted);
+  border-radius: 0;
+  background: var(--color-control);
+  box-shadow: none;
+}
+input[type="range"]::-moz-range-track {
+  box-sizing: border-box;
+  height: 8px;
+  border: 1px solid var(--color-muted);
+  border-radius: 0;
+  background: var(--color-control);
+  box-shadow: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 20px;
+  height: 28px;
+  margin-top: -11px;
+  border: 0;
+  border-radius: 0;
+  background: var(--range-thumb-color);
+  box-shadow: none;
+}
+input[type="range"]::-moz-range-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 20px;
+  height: 28px;
+  border: 0;
+  border-radius: 0;
+  background: var(--range-thumb-color);
+  box-shadow: none;
+}
+/* Match the neutral track in every engine without copied slider values. */
+input[type="range"]::-moz-range-progress {
+  height: 8px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+input[type="checkbox"] { accent-color: var(--color-primary); width: 20px; height: 20px; border-radius: 0; }
+
+/* Native control semantics and disabled behavior are retained. */
+body input:disabled,
+body select:disabled,
+body textarea:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Low specificity preserves larger exercise fields and their individual widths. */
+:where(input:is([type="text"], [type="number"], [type="email"], [type="search"]), textarea, select) {
+  min-height: var(--touch-target);
+  padding: var(--space-xs) var(--space-sm);
+  max-width: 100%;
+}
+
+/* Real boundaries replace the inset shadow without changing the palette. */
+body input:is([type="text"], [type="number"], [type="email"], [type="search"]),
+body textarea,
+body select {
+  border: 1px solid var(--color-muted);
+  border-radius: 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  box-shadow: none;
+}
+
+body input:is([type="text"], [type="number"], [type="email"], [type="search"]):enabled:hover,
+body textarea:enabled:hover,
+body select:enabled:hover {
+  border-color: var(--color-primary);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+
+/* Responsive code examples */
+
+pre {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Small-screen typography */
+
+@media (max-width: 480px) {
+  body {
+    font-size: 16px;
+    line-height: 1.65;
+  }
+
+  h1 {
+    font-size: 1.9rem;
+  }
+
+  h2 {
+    font-size: 1.4rem;
+  }
+}
+
+/* Breadcrumb presentation is shared by list-based and MDX paragraph markup. */
+body nav[aria-label="Breadcrumb"] { min-width: 0; max-width: 100%; margin-bottom: var(--space-lg); font-size: 0.9rem; color: var(--color-muted); }
+body nav[aria-label="Breadcrumb"] :is(ol, p) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); padding: 0; margin: 0; list-style: none; }
+body nav[aria-label="Breadcrumb"] li { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); margin: 0; min-width: 0; max-width: 100%; }
+body nav[aria-label="Breadcrumb"] a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  max-width: 100%;
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--color-control);
+  color: var(--color-text);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+body nav[aria-label="Breadcrumb"] a:hover { background: var(--color-border); color: var(--color-text); text-decoration: none; }
+body nav[aria-label="Breadcrumb"] [aria-current="page"] { color: var(--color-muted); overflow-wrap: anywhere; min-width: 0; }

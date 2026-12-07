@@ -1,0 +1,24 @@
+.explore-further { min-width: 0; margin-top: var(--space-lg); font-size: 0.95rem; }
+.explore-further h4 { margin: 0 0 var(--space-xs); font-size: 1rem; }
+.explore-further-status { color: var(--color-muted); font-size: 0.9rem; margin: 0 0 var(--space-xs); }
+.explore-further-questions { display: grid; gap: var(--space-xs); }
+.explore-further details { min-width: 0; }
+.explore-further summary {
+  min-height: var(--touch-target);
+  padding: var(--space-sm);
+  background: var(--color-control);
+  color: var(--color-text);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.explore-further summary:hover { background: var(--color-border); }
+.explore-further details[open] > summary { background: var(--color-button); color: var(--color-on-primary); }
+.explore-further summary:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+.explore-further-explanation { padding: var(--space-sm); overflow-wrap: anywhere; }
+.explore-further-explanation p { margin: 0; }
+.explore-further .explore-further-action, .explore-further .explore-further-more { margin-top: var(--space-xs); }
+.explore-further :is(.explore-further-action, .explore-further-more):enabled:hover { background: var(--color-border); color: var(--color-text); }
+.explore-further-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
