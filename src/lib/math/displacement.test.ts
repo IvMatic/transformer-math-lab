@@ -4,6 +4,40 @@ import { displacementBetween, displacementReveal, constrainTranslationStart } fr
 
 const domain = { xMin: -5, xMax: 5, yMin: -3, yMax: 3 };
 const vectors = [{ x: 6, y: 2 }, { x: -5, y: -3 }, { x: 0, y: 4 }, { x: -0.5, y: 1.25 }, { x: 0, y: 0 }];
+describe("Endpoint displacement identities", () => {
+  it.each([
+    [{ x: 1, y: 2 }, { x: 5, y: 2 }],
+    [{ x: -4, y: -3 }, { x: -1, y: -5 }],
+    [{ x: -0.5, y: 1.25 }, { x: 1.5, y: -0.75 }],
+  ])("reversing endpoints negates displacement from %o to %o", (start, end) => {
+    const forward = displacementBetween(start, end), backward = displacementBetween(end, start);
+    expect(addVectors(forward, backward)).toEqual({ x: 0, y: 0 });
+  });
+  it.each([{ x: -6, y: -7 }, { x: 4, y: -2 }, { x: 0.5, y: 1.25 }])(
+    "translating both endpoints by %o preserves displacement", translation => {
+      const start = { x: 1, y: 2 }, end = { x: 4, y: 4 };
+      expect(displacementBetween(addVectors(start, translation), addVectors(end, translation))).toEqual({ x: 3, y: 2 });
+    }
+  );
+  it.each([{ x: 0, y: 0 }, { x: -4, y: -3 }, { x: -0.5, y: 1.25 }])(
+    "identical endpoints %o have zero displacement", point => {
+      expect(displacementBetween(point, point)).toEqual({ x: 0, y: 0 });
+    }
+  );
+  it("equal endpoint differences represent the same displacement at different positions", () => {
+    const a = displacementBetween({ x: 1, y: 1 }, { x: 5, y: 3 });
+    const b = displacementBetween({ x: -6, y: -4 }, { x: -2, y: -2 });
+    expect(a).toEqual({ x: 4, y: 2 });
+    expect(b).toEqual(a);
+  });
+  it("depends on endpoint differences, not just their lengths", () => {
+    const a = displacementBetween({ x: -3, y: -2 }, { x: 1, y: 0 });
+    const b = displacementBetween({ x: -3, y: -2 }, { x: -7, y: -4 });
+    expect(vectorMagnitude(a)).toBe(vectorMagnitude(b));
+    expect(a).not.toEqual(b);
+  });
+});
+
 describe("Reusable displacement geometry", () => {
   it.each(vectors)("keeps both translated endpoints visible without changing $x,$y", vector => {
     for (const point of [{ x: -100, y: 100 }, { x: 100, y: -100 }, { x: 0.25, y: -0.5 }]) {
