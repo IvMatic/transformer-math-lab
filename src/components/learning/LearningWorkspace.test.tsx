@@ -15,7 +15,7 @@ function nodes(tree: ReactNode, type: string): any[] {
 }
 // Controlled commit boundary. This executes production effects with retained slots,
 // not native dialog events, actual focus/inertness, hydration or Strict Mode ordering.
-function workspace(supported = true) {
+function workspace(supported = true, props: Parameters<typeof LearningWorkspace>[0] = {}) {
   const states: any[] = [], refs: any[] = [], effects: any[] = [];
   let dirty = true, tree: ReactNode, ancestorHidden = false;
   const observers = new Set<{ notify: () => void }>();
@@ -59,7 +59,7 @@ function workspace(supported = true) {
         }
       };
       vi.mocked(useEffect).mockImplementation(effect); vi.mocked(useLayoutEffect).mockImplementation(effect);
-      tree = LearningWorkspace();
+      tree = LearningWorkspace(props);
       nodes(tree, "dialog").forEach((props, index) => {
         if (oldOpen[index] !== props.open) { dialogs[index].open = !!props.open; oldOpen[index] = props.open; }
         dialogs[index].hidden = !!props.hidden; props.ref(dialogs[index]);
@@ -130,7 +130,7 @@ describe("Empty learning workspace structure", () => {
   });
   it('uses zero progress and inactive navigation rather than inventing an Explore activity', () => {
     const w = workspace(); w.click('Explore');
-    expect(nodes(w.tree(), 'progress')[0]).toMatchObject({ value: '0', max: '1' });
+    expect(nodes(w.tree(), 'progress')[0]).toMatchObject({ value: 0, max: 1 });
     const body = nodes(w.tree(), 'dialog')[0].children;
     for (const label of ['Previous activity', 'Continue']) expect(nodes(body, 'button').find(props => props.children === label).disabled).toBe(true);
     w.click('Continue'); expect(w.active).toBe('explore');
@@ -169,5 +169,15 @@ describe("Empty learning workspace structure", () => {
       const frame = (html: string) => html.split(`data-workspace="${id}"`)[1].split('</dialog>')[0];
       expect(frame(supplied)).toBe(frame(empty));
     }
+  });
+  it('retains the supplied Explore body and lesson progress across Close and re-entry', () => {
+    const explore = <div data-test-activity="retained">Current activity state</div>;
+    const w = workspace(true, { explore, exploreProgress: { value: 1, max: 5 } });
+    w.click('Explore');
+    const frame = nodes(w.tree(), 'dialog')[0];
+    w.click('Close'); w.click('Math'); w.click('Back'); w.click('Explore');
+    expect(nodes(w.tree(), 'progress')[0]).toMatchObject({ value: 1, max: 5 });
+    expect(nodes(nodes(w.tree(), 'dialog')[0].children, 'div').find(node => node.className === 'learning-workspace-content').children).toBe(explore);
+    expect(nodes(frame.children, 'div').find(node => node.className === 'learning-workspace-content').children).toBe(explore);
   });
 });

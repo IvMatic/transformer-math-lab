@@ -56,12 +56,6 @@
   text-align: center;
 }
 
-.fib-input:focus-visible {
-  border-color: var(--color-focus);
-  outline: var(--focus-width) solid var(--color-focus);
-  outline-offset: var(--focus-offset);
-}
-
 body .fib-input.fib-correct {
   border-color: #16a34a;
   background: #f0fdf4;

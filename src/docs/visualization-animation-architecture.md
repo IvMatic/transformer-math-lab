@@ -2,7 +2,7 @@
 
 Status: reusable mathematical/animation foundation retained through the clean structural
 reset. Explore Movement reuses PointMarker, coordinate transformations and the pointer
-hook, plus shared directional controls and activity-scoped keyboard handling. No animation is published; Math and Transformer remain empty. See
+hook, plus activity-scoped keyboard handling. Reusable directional controls remain available but are not rendered in Movement after D016-10. No animation is published; Math and Transformer remain empty. See
 [learning architecture](learning-architecture.md).
 
 ## Retained stack and capabilities
@@ -66,7 +66,8 @@ representations must complement mathematical colors.
 
 The approved input methods are direct manipulation, physical keyboard controls,
 touchable directional controls and future numerical coordinate entry. The first three
-are composed in Movement; numerical entry remains deferred to Task 017. Keyboard listeners
+are available as shared capabilities; Movement currently composes direct manipulation
+and physical keys only. Numerical entry remains deferred to Task 017. Keyboard listeners
 belong to an activity/dialog, never a global manager, and must leave other controls and
 inactive workspaces alone. See the [learning architecture](learning-architecture.md).
 

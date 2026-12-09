@@ -21,10 +21,6 @@
 .discover-prediction-option input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .discover-prediction-option:hover { background: var(--color-border); }
 .discover-prediction-option.is-selected { background: var(--color-button); color: var(--color-on-primary); font-weight: 600; }
-.discover-prediction-option:has(input:focus-visible), .discover-prediction-hint summary:focus-visible {
-  outline: var(--focus-width) solid var(--color-focus);
-  outline-offset: var(--focus-offset);
-}
 .discover-prediction-feedback p { margin: var(--space-sm) 0 0; }
 .discover-prediction-hint { margin-top: var(--space-sm); }
 .discover-prediction-hint summary { min-height: var(--touch-target); width: fit-content; max-width: 100%; padding: var(--space-xs); cursor: pointer; }

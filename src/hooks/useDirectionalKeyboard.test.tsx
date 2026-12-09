@@ -32,14 +32,15 @@ function keyboard(standalone = false) {
   const dialog = new Node("dialog"), root = new Node("activity", standalone ? null : dialog), heading = new Node("heading", dialog);
   const scope = standalone ? root : dialog;
   const activityRef = { current: root as unknown as HTMLElement };
+  const keyboardTargetRef: { current: Element | null } = { current: null };
   const onMove = vi.fn();
   let retained: any, setup: any, cleanup: any;
   vi.mocked(useRef).mockImplementation(((initial: unknown) => retained ??= { current: initial }) as typeof useRef);
   vi.mocked(useLayoutEffect).mockImplementation(callback => { callback(); });
   vi.mocked(useEffect).mockImplementation(callback => { if (!setup) { setup = callback; cleanup = callback(); } });
-  const render = (step = 0.1, callback = onMove) => useDirectionalKeyboard({ activityRef, step, onMove: callback });
+  const render = (step = 0.1, callback = onMove) => useDirectionalKeyboard({ activityRef, keyboardTargetRef, step, onMove: callback });
   render();
-  return { root, dialog, scope, heading, onMove, render,
+  return { root, dialog, scope, heading, onMove, render, keyboardTargetRef,
     key(key: string, target: Node = heading, extra = {}) {
       const event = { key, target, defaultPrevented: false, altKey: false, ctrlKey: false, metaKey: false, shiftKey: false, isComposing: false, preventDefault: vi.fn(), ...extra };
       for (const listener of scope.listeners) listener(event as unknown as Event);
@@ -80,6 +81,27 @@ describe("Activity-scoped directional keyboard — mocked lifecycle", () => {
     button.disabled = true; h.key("ArrowUp", button); expect(h.onMove).toHaveBeenCalledOnce();
     const other = new Node("button", h.dialog); other.interactive = true; other.directional = true;
     h.key("ArrowUp", other); expect(h.onMove).toHaveBeenCalledOnce();
+  });
+  it("handles arrows on the configured mathematical object without intercepting other controls", () => {
+    const h = keyboard(), point = new Node("focusable SVG point", h.root);
+    point.interactive = true;
+    h.keyboardTargetRef.current = point as unknown as Element;
+    expect(h.key("ArrowUp", point).preventDefault).toHaveBeenCalledOnce();
+    expect(h.onMove).toHaveBeenCalledExactlyOnceWith({ x: 0, y: 0.1 });
+    const button = new Node("button", h.root); button.interactive = true;
+    h.key("ArrowUp", button); expect(h.onMove).toHaveBeenCalledOnce();
+    h.keyboardTargetRef.current = null;
+    expect(h.key("ArrowUp", point).preventDefault).not.toHaveBeenCalled();
+    expect(h.onMove).toHaveBeenCalledOnce();
+  });
+  it("does not route point keyboard input to hidden or closed activities", () => {
+    const h = keyboard(), point = new Node("focusable SVG point", h.root);
+    point.interactive = true; h.keyboardTargetRef.current = point as unknown as Element;
+    h.root.hidden = true; h.key("ArrowRight", point);
+    h.root.hidden = false; h.dialog.open = false; h.key("ArrowRight", point);
+    expect(h.onMove).not.toHaveBeenCalled();
+    h.dialog.open = true; h.key("ArrowRight", point);
+    expect(h.onMove).toHaveBeenCalledExactlyOnceWith({ x: 0.1, y: 0 });
   });
   it("ignores hidden, inert, closed, detached and background activities", () => {
     const h = keyboard();

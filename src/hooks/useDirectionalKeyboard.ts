@@ -4,6 +4,8 @@ import type { Vector2 } from "../lib/math/vectors";
 
 export interface DirectionalKeyboardOptions {
   activityRef: RefObject<HTMLElement | null>;
+  /** Optional focusable mathematical object inside the activity, not a form control. */
+  keyboardTargetRef?: RefObject<Element | null>;
   onMove: (displacement: Readonly<Vector2>) => void;
   step?: number;
 }
@@ -21,10 +23,10 @@ const INTERACTIVE = [
 /** One listener on the owning dialog (or standalone activity), never globally.
  * Dialog/heading focus can control the active experiment immediately on opening.
  * Existing dialog focus management, Tab and Escape remain untouched. */
-export function useDirectionalKeyboard({ activityRef, onMove, step = 1 }: DirectionalKeyboardOptions) {
+export function useDirectionalKeyboard({ activityRef, keyboardTargetRef, onMove, step = 1 }: DirectionalKeyboardOptions) {
   directionalDisplacement("up", step);
-  const options = useRef({ onMove, step });
-  useLayoutEffect(() => { options.current = { onMove, step }; }, [onMove, step]);
+  const options = useRef({ onMove, step, keyboardTargetRef });
+  useLayoutEffect(() => { options.current = { onMove, step, keyboardTargetRef }; }, [onMove, step, keyboardTargetRef]);
   useEffect(() => {
     const root = activityRef.current;
     if (!root) return;
@@ -39,7 +41,8 @@ export function useDirectionalKeyboard({ activityRef, onMove, step = 1 }: Direct
       const interactive = target.closest(INTERACTIVE);
       const ownButton = interactive?.matches("button[data-direction]") && root.contains(interactive) &&
         !!interactive.closest("[data-directional-controls]") && !interactive.matches(":disabled");
-      if (interactive && interactive !== root && !ownButton) return;
+      const ownTarget = interactive === options.current.keyboardTargetRef?.current && !!interactive && root.contains(interactive);
+      if (interactive && interactive !== root && !ownButton && !ownTarget) return;
       event.preventDefault(); // Only a handled movement arrow suppresses page scrolling.
       options.current.onMove(directionalDisplacement(direction, options.current.step));
     }

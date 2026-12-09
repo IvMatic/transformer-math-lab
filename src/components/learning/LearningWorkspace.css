@@ -29,7 +29,6 @@ dialog.learning-workspace {
 .learning-workspace-inner { display: flex; flex-direction: column; min-height: 100%; width: min(100%, 1100px); margin: 0 auto; padding: clamp(1rem, 3vw, 2rem); gap: var(--space-lg); }
 .learning-workspace-header { display: flex; align-items: center; gap: var(--space-lg); }
 .learning-workspace-header h2 { margin: 0; font-size: 1.5rem; }
-.learning-workspace-header h2:focus { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
 .learning-workspace-progress { display: block; width: 100%; height: 5px; appearance: none; border: 0; border-radius: 0; background: var(--color-control); }
 .learning-workspace-progress::-webkit-progress-bar { background: var(--color-control); }
 .learning-workspace-progress::-webkit-progress-value { background: var(--math-vector); }

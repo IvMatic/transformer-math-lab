@@ -16,7 +16,6 @@
 }
 .explore-further summary:hover { background: var(--color-border); }
 .explore-further details[open] > summary { background: var(--color-button); color: var(--color-on-primary); }
-.explore-further summary:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
 .explore-further-explanation { padding: var(--space-sm); overflow-wrap: anywhere; }
 .explore-further-explanation p { margin: 0; }
 .explore-further .explore-further-action, .explore-further .explore-further-more { margin-top: var(--space-xs); }

@@ -30,9 +30,8 @@
   --color-feedback-incorrect-background: #fee2e2;
   --color-feedback-incorrect-text: #991b1b;
 
-  --color-focus: #2563eb;
-  --focus-width: 3px;
-  --focus-offset: 3px;
+  --color-focus: var(--color-text);
+  --color-focus-background: var(--color-border);
 
   --font-body: "Geist Sans", system-ui, -apple-system,
     BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -207,15 +206,6 @@ a:any-link:hover {
   color: var(--color-on-primary);
 }
 
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
-  outline: var(--focus-width) solid var(--color-focus);
-  outline-offset: var(--focus-offset);
-}
-
 /* Mathematical equations */
 
 .math-equation {
@@ -279,7 +269,6 @@ button {
   min-height: var(--touch-target);
   padding: calc(var(--space-xs) + 1px) calc(var(--space-sm) + 1px);
   cursor: pointer;
-  outline: none;
 }
 
 /* Native range semantics; shared rectangular presentation only. */
@@ -444,3 +433,48 @@ body nav[aria-label="Breadcrumb"] a {
 }
 body nav[aria-label="Breadcrumb"] a:hover { background: var(--color-border); color: var(--color-text); text-decoration: none; }
 body nav[aria-label="Breadcrumb"] [aria-current="page"] { color: var(--color-muted); overflow-wrap: anywhere; min-width: 0; }
+
+/* D016-11: focus remains native; its presentation has no outline/ring/shadow.
+   Programmatically focused headings and containers get no decorative treatment.
+   Keyboard controls use existing surfaces and text cues, never pointer-only focus. */
+:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+:root body :is(a[href], button:enabled, summary):not(:disabled):focus-visible {
+  background-color: var(--color-focus-background);
+  color: var(--color-focus);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+/* Flex entry tiles need the text cue on their title, not only the outer control.
+   Native radios/checkboxes keep their selected state; their labels identify focus. */
+body :is(a[href], button:enabled):focus-visible .workspace-entry-title,
+body label:has(> input:focus-visible),
+body label:has(> input:focus-visible) > span {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+:root body :is(a[href], button:enabled):focus-visible .workspace-entry-description { color: inherit; }
+
+body :is(input, select, textarea):not([type="range"], [type="checkbox"], [type="radio"]):focus-visible {
+  background-color: var(--color-focus-background);
+  color: var(--color-focus);
+}
+body input[type="range"]:enabled:focus-visible { --range-thumb-color: var(--color-focus); }
+body input:is([type="checkbox"], [type="radio"]):focus-visible { accent-color: var(--color-focus); }
+
+/* Honor the user's system palette without restoring focus outlines or disabling
+   forced-color adjustment. Native field boundaries and checked states stay intact. */
+@media (forced-colors: active) {
+  :root {
+    --color-focus: HighlightText;
+    --color-focus-background: Highlight;
+  }
+  body input[type="range"]:enabled:focus-visible { --range-thumb-color: Highlight; }
+  body input:is([type="checkbox"], [type="radio"]):focus-visible { accent-color: Highlight; }
+}

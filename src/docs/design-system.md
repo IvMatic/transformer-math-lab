@@ -39,7 +39,8 @@ Colors are owned by `src/styles/global.css`. Components should reference these t
 | `--color-button` | Alias of text | Primary action background |
 | `--color-on-primary` | `#FFFFFF` | Text on primary actions and accent hover |
 | `--color-primary-soft` | Alias of control | Text selection background |
-| `--color-focus` | `#2563EB` | Focus outlines |
+| `--color-focus` | Alias of text | Neutral foreground for keyboard-focused controls |
+| `--color-focus-background` | Alias of border | Keyboard-focus surface |
 
 ## Mathematical semantics
 
@@ -85,7 +86,7 @@ Contrast was calculated using WCAG relative luminance, testing unrounded values 
 | --- | ---: | ---: | ---: |
 | Primary text / primary button | 17.41 | 16.53 | 15.37 |
 | Secondary text | 5.39 | 5.12 | 4.76 |
-| Accent / focus blue | 5.17 | 4.91 | 4.56 |
+| Accent blue | 5.17 | 4.91 | 4.56 |
 | Accent hover | 6.70 | 6.36 | 5.92 |
 | Component orange | 3.56 | 3.38 | 3.14 |
 | Result teal | 3.74 | 3.55 | 3.30 |
@@ -100,7 +101,7 @@ Accessibility-driven deviations and restrictions:
 - Use darker orange and teal variants for small text; the proposed graphic colors fail 4.5:1. Keep primary text for challenge coordinate labels, including solved states.
 - Reserve auxiliary gray and subtle borders for nonessential decoration. Essential axes and labels use secondary text color.
 - Text and number fields use a 1px boundary in secondary text color, rather than relying on low-contrast surface fills. The control standardization below replaces the earlier inset boundary shadow with a real border.
-- Keyboard focus keeps its existing outline widths and offsets using `:focus-visible`. Primary actions use white text on dark ink; hovered actions use white on accent hover. Selection uses contrasting backgrounds, typography and native ARIA/checked states, without decorative underlines. Mathematical meaning retains labels, position and dashed geometry alongside color.
+- D016-11 replaces focus outlines with the shared non-outline keyboard cues below. Primary actions use white text on dark ink; hovered actions use white on accent hover. Selection retains contrasting backgrounds, typography and native ARIA/checked states. Mathematical meaning retains labels, position and dashed geometry alongside color.
 - Do not infer correctness from the new mathematical palette. Existing status messages, success/error/warning text and their background colors are retained.
 
 These are source-level palette calculations, not formal rendered-interface contrast measurements or a WCAG compliance claim. The owner reports passing scoped visual/zoom checks in Task 015.3; formal contrast measurements and comprehensive WCAG 2.2 AA verification remain outstanding. Horizontal and vertical component geometry shares the secondary-object color and retains solid/dashed differentiation.
@@ -117,18 +118,52 @@ Shared control appearance is owned by `src/styles/global.css`. Existing componen
 - **Primary actions:** exercise submission, Continue, animation playback and the animation's forward action use `--color-button` with `--color-on-primary` text. These role rules apply only to enabled controls.
 - **Secondary actions:** Previous and Reset use `--color-control` and primary text, with no border. Text contrast identifies these controls; native labels and semantics are retained.
 - **Hover and press:** enabled non-tab buttons use accent-hover blue with white text on hover and dark ink with white text when pressed, without underlining. Fields keep a functional blue hover boundary. Multiple-choice rows use neutral hover/pressed backgrounds; selected rows retain dark backgrounds with white text and a bold, blue-backed square letter indicator.
-- **Focus:** keyboard focus uses the shared 3px blue outline and 3px offset through `:focus-visible`. Multiple-choice labels draw this functional outline only when their native radio is keyboard-focused. Do not remove focus outlines to achieve the borderless appearance.
+- **Focus:** follow revised D016-11 below: no focus outlines, rectangles, rings or focus shadows, including during keyboard navigation. Shared surfaces and functional text underlines identify focused controls through `:focus-visible`; headings and noninteractive containers receive no decoration.
 - **Disabled:** native `disabled` remains the source of behavior. Disabled buttons use neutral colors, 0.55 opacity and a not-allowed cursor. They receive no enabled hover/press treatments. Disabled fields/ranges use the same opacity and cursor. Disabled controls are exempt from WCAG minimum contrast requirements; this is not a claim that they meet active-control ratios.
 - **Fields:** native text and number inputs retain their input types, labels, Enter handling, decimal settings and validation. They use real 1px boundaries with no inset shadow. Correct/incorrect fill-in backgrounds and text remain intact. Placeholder text uses secondary text color at full opacity.
 - **Sliders:** keep native range semantics, bounds, stepping, labels and keyboard behavior. Shared CSS supplies rectangular tracks/thumbs in Safari, Chromium and Firefox; see the range standard below. No JavaScript slider widget or duplicate mathematical state is introduced.
 
-Source-level contrast checks use the existing palette: white on primary ink is 17.41:1; white on accent hover is 6.70:1. Secondary text and essential input boundaries provide at least 4.76:1 against the three standard surfaces; blue focus provides at least 4.56:1. White on the blue multiple-choice indicator is 5.17:1. Selection retains weight cues and native checked/ARIA state without decorative underlines. Button/tile boundary contrast is not required where sufficiently contrasting text identifies the control; low-contrast neutral fills must not replace essential input boundaries.
+Source-level contrast checks use the existing palette: white on primary ink is 17.41:1; white on accent hover is 6.70:1. Secondary text and essential input boundaries provide at least 4.76:1 against the three standard surfaces; accent blue provides at least 4.56:1. White on the blue multiple-choice indicator is 5.17:1. These palette calculations do not validate the visibility of the new focus cues. Selection retains weight cues and native checked/ARIA state. Button/tile boundary contrast is not required where sufficiently contrasting text identifies the control; low-contrast neutral fills must not replace essential input boundaries.
 
-The owner reports 62/62 scoped manual checks passed for the current implementation,
+The owner reports 62/62 scoped manual checks passed for the Task 015.3 baseline,
 including physical iPhone/iPad touch, MacBook Safari, keyboard accessibility and visual
 accessibility/browser zoom. See the [verification record](learning-architecture.md#task-0153-verification-record).
 VoiceOver is explicitly deferred; full accessibility compliance is not established.
 Results for Movement do not certify every retained control or unpublished component.
+
+## D016-11 — revised shared focus presentation
+
+The owner's revised requirement supersedes the earlier blue-outline standard and the
+initial proposal for monochrome rectangles. Remove focus rectangles, outlines, rings
+and focus-related shadows during keyboard, mouse and touch interaction. Do not change
+native focus, tabindex, event handling, dialog containment, Escape or focus restoration.
+`src/styles/global.css` owns this presentation; component styles must not restore outlines.
+
+- Links, buttons and disclosures use a neutral focus surface/foreground and a functional
+  text underline only with `:focus-visible`. Workspace entry titles also receive the
+  underline so flex tile composition does not hide the text cue. Ordinary pointer focus
+  adds no outline or keyboard treatment; existing hover/press behavior is retained.
+- Text fields and selects use the same focus surface. Native radio/checkbox labels are
+  underlined, preserving checked-state meaning. Focused native range thumbs use the neutral
+  focus color, with their associated label text cue where present. Existing field borders
+  remain functional boundaries, not newly drawn focus rectangles.
+- Programmatically focused headings and noninteractive containers remain visually plain.
+  Movement retains a local cue on its existing keyboard-focusable blue point: the visible
+  radius grows from 14 to 17 SVG user units during keyboard focus. No ring, additional marker,
+  color change, coordinate change or hit-area change is introduced.
+- Under `forced-colors: active`, shared focus surfaces use system `Highlight`/`HighlightText`,
+  with `Highlight` for range thumbs/native accents. Keep automatic forced-color adjustment;
+  do not restore outlines or force the authored palette over the user's system colors.
+  Text underlines and the point-size cue remain non-outline indicators.
+
+The owner reports 10/10 final targeted Stage 2.2 checks passed, zero failed and zero pending,
+including distinguishable keyboard focus cues and desktop/mobile/zoom usability. Earlier
+Stage 2 and 2.1 results remain separate in the [verification history](learning-architecture.md#task-016-stage-2-verification-record);
+do not combine overlapping scopes into a cumulative acceptance result. Forced-colors
+rendering, VoiceOver and formal accessibility compliance remain unverified. Subtle focus
+cues and unpublished retained controls still need appropriate accessibility review;
+neither unit tests nor a successful build establish compliance. No focus-related
+ring/shadow fallback is claimed or added against the revised design requirement.
 
 ## Breadcrumbs and workspace controls
 
@@ -137,7 +172,7 @@ wrapping. The current page is noninteractive with `aria-current="page"`. The les
 has Explore, Math and Transformer entry buttons. Workspace Close is top left; Explore
 has a horizontal progress bar, central activity area and bottom-left Previous activity
 control. Math and Transformer have scrollable content areas and Back controls. Explore shows only the controls of its current activity: Movement has Start over and
-Check, with four directional buttons and no Previous control because no previous activity exists. Do not invent
+Check, with dragging and physical arrow keys and no Previous control because no previous activity exists. The blue point is keyboard-focusable with a local focus indicator; the broad activity wrapper is not a focus target. D016-10 removes the permanent directional panel without adding a disclosure. Do not invent
 subsequent activities or a score.
 
 ### Explore composition
@@ -163,7 +198,7 @@ dialog behavior require manual browser review.
 
 - `src/styles/global.css` owns visible range geometry: a straight 8px neutral track, a square-cornered 20 × 28px blue thumb, and a 44px input hit area. Track boundaries use the existing secondary-text token so the input extent remains identifiable. No gradients, decorative shadows or rounded ends are used. Visualization dimensions are unchanged.
 - WebKit pseudo-elements cover Safari/Chromium; Mozilla pseudo-elements cover Firefox. All three engines use a neutral track and blue thumb; Firefox's native progress segment is transparent so it does not add a filled-track difference. No gradient/shadow fill workaround or JavaScript value copy is used. `--range-color` can carry an existing mathematical semantic token.
-- Hover darkens the thumb, active dragging uses dark ink, disabled controls use the muted token and shared reduced opacity, and keyboard focus uses the global outline. Native values, min/max, step, event handlers and keyboard stepping are unchanged.
+- Hover darkens the thumb, active dragging uses dark ink, disabled controls use the muted token and shared reduced opacity, and keyboard focus uses the shared neutral thumb/label treatment. Native values, min/max, step, event handlers and keyboard stepping are unchanged.
 - Checkboxes retain native checked semantics and platform glyphs, with blue accent, a 20px visible box and a square-corner preference. Platform checkbox rendering can vary. Selects and number inputs retain square corners, essential 1px boundaries, native arrows/spinners and the shared focus treatment; they were already consistent and need no replacement controls.
 - These are source-level standards for retained controls. Range-input rendering, actual focus/touch behavior and responsive wrapping require browser review; Movement no longer uses ranges. Physical browser tests of retained laboratories are deferred until their educational integration. Unit tests and builds do not establish cross-browser visual verification.
 

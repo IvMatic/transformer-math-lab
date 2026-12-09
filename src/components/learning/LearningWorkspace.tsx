@@ -11,7 +11,12 @@ type WorkspaceId = typeof WORKSPACES[number]["id"];
 /** Native dialogs provide background inertness and focus containment. Hidden frames
  * stay mounted; a lesson may supply Explore content without an activity framework.
  * Before hydration, native links open readable inline sections on the same page. */
-export default function LearningWorkspace({ backLink, explore }: { backLink?: { title: string; href: string }; explore?: ReactNode } = {}) {
+export default function LearningWorkspace({ backLink, explore, exploreProgress = { value: 0, max: 1 } }: {
+  backLink?: { title: string; href: string };
+  explore?: ReactNode;
+  /** Presentation only; the lesson owns completion and the approved activity count. */
+  exploreProgress?: Readonly<{ value: number; max: number }>;
+} = {}) {
   const id = `learning-workspace-${useId().replace(/:/g, "")}`;
   const [active, setActive] = useState<WorkspaceId | null>(null);
   const [enhanced, setEnhanced] = useState(false);
@@ -88,7 +93,7 @@ export default function LearningWorkspace({ backLink, explore }: { backLink?: { 
           {enhanced ? <button type="button" onClick={close}>Close</button> : <a href={`#${id}-entries`}>Close</a>}
           <h2 id={`${id}-${workspace.id}-heading`} tabIndex={-1} ref={node => { headings.current[index] = node; }}>{workspace.title}</h2>
         </header>
-        {workspace.id === "explore" && <progress className="learning-workspace-progress" value="0" max="1" aria-label="Activity progress" aria-describedby={explore ? undefined : `${id}-explore-empty`} />}
+        {workspace.id === "explore" && <progress className="learning-workspace-progress" value={exploreProgress.value} max={exploreProgress.max} aria-label="Activity progress" aria-describedby={explore ? undefined : `${id}-explore-empty`} />}
         <div className="learning-workspace-content">
           {workspace.id === "explore" && explore ? explore : <p id={workspace.id === "explore" ? `${id}-explore-empty` : undefined} className="learning-workspace-empty">{workspace.id === "explore" ? "No activities yet." : "No content yet."}</p>}
         </div>

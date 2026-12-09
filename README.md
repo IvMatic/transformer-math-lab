@@ -12,8 +12,9 @@ Homepage → Subject → Topic → Lesson → **Explore / Math / Transformer**.
 The lesson has three entry buttons. Each opens a dedicated workspace; Close returns
 to the lesson, and Math/Transformer also have Back controls. Explore contains Activity 01 — Movement:
 move a blue point to an orange destination, Check, or Start over. Physical arrow keys
-and four touchable directional buttons provide alternatives to dragging. All three
-methods share the same position. There is no Previous, next activity or completion screen. Math and Transformer remain empty; no old lesson passages are published.
+provide the non-dragging alternative; Tab can focus the blue point directly. Both
+methods share the same position. There is no on-screen directional panel, Previous,
+next activity or connected completion screen. Math and Transformer remain empty; no old lesson passages are published.
 
 | Page | Local URL |
 | --- | --- |
@@ -52,6 +53,8 @@ TypeScript, MDX, SVG and KaTeX, with local Geist Sans fonts. No new dependencies
 [Visualization/animation architecture](src/docs/visualization-animation-architecture.md)
 record the current boundaries. Unit tests using mocked DOM/hook boundaries do not
 establish actual browser hydration, focus, touch, dialog or assistive-technology behavior.
-The owner reports **62/62 manual checks passed** for the current Movement implementation,
+The owner reports **62/62 manual checks passed** for the Task 015.3 Movement baseline,
 including physical iPhone/iPad tests without diagnostic scripts or Web Inspector.
 See the [verification record and remaining limitations](src/docs/learning-architecture.md#task-0153-verification-record).
+The [Task 016 Stage 2 verification history](src/docs/learning-architecture.md#task-016-stage-2-verification-record)
+records separate owner-reported results, including the final 10/10 targeted checks, and outstanding limitations.

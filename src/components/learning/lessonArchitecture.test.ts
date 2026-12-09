@@ -19,7 +19,8 @@ describe("Lesson navigation and workspace composition", () => {
     expect(read('astro.config.mjs')).toContain("'/learn/': '/'");
     expect(read('src/layouts/LessonLayout.astro')).toContain('<LearningWorkspace backLink={topic} client:load />');
     expect(read('src/layouts/LessonLayout.astro')).toContain('<VectorLessonWorkspaces backLink={topic} client:load />');
-    expect(read('src/components/lessons/vectors/VectorLessonWorkspaces.tsx')).toContain('explore={<MovementActivity />}');
+    expect(read('src/components/lessons/vectors/VectorLessonWorkspaces.tsx')).toContain('movement: MovementActivity');
+    expect(read('src/components/lessons/vectors/VectorLessonWorkspaces.tsx')).toContain('<VectorExploreSequence');
   });
   it("removes the old published shells, curriculum sources and preview routes", () => {
     for (const path of ['src/components/learning/LessonNavigation.astro', 'src/components/learning/lessonNavigation.ts',

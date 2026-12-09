@@ -29,10 +29,11 @@ frames remain mounted behind hidden attributes. No persistent progress is implem
 
 - **Explore:** centered heading, thin horizontal progress bar and Activity 01 — Movement.
   Drag the blue point to the orange point, use Check for feedback, or Start over.
-  Physical arrow keys and four directional buttons are alternatives to dragging. There is no Previous
-  control because no previous activity exists, and no subsequent activity or completion
-  screen is invented. The existing progress baseline remains zero; no sequence or
-  completion-tracking model is introduced by this activity.
+  Physical arrow keys provide an alternative to dragging. There is no Previous
+  control because no previous activity exists. The Stage 2 lesson-local coordinator
+  measures progress against five approved activities: zero initially, one after a
+  successful Movement check, and zero again if that submission is invalidated.
+  No subsequent activity interface or final completion screen is currently connected.
 - **Math:** heading, vertically scrollable area for future mathematical visualizations,
   explanations, formulas, derivations and animations, plus a Back control.
 - **Transformer:** heading, vertically scrollable area for future computational examples,
@@ -63,8 +64,8 @@ validation. No answer or correctness requirement is imposed by the layout.
 Short visual explanations may appear between interactions; detailed mathematical
 explanations belong in Math. All activity types participate in the same lesson
 sequence and progress system, rather than maintaining separate explanation/challenge
-progress. This is the approved composition policy, not a new sequence implementation:
-only Movement exists, and the workspace's zero progress baseline remains unchanged.
+progress. Only Movement's interface currently exists. The lesson-local sequence
+foundation below supplies progress without exposing unfinished activities.
 
 `ActivityFeedback.tsx` presents unanswered, correct and incorrect states. Activities
 own the contextual messages and validation; the component owns status wording, colors
@@ -74,9 +75,9 @@ values or moves focus. Both correctness states include visible words, not just c
 
 ## Movement activity implementation
 
-`VectorLessonWorkspaces.tsx` supplies one `MovementActivity` React child to the existing
-workspace; it introduces no activity framework or cross-island messaging. Local state
-holds one point and a submitted feedback flag. Dragging, directional buttons, arrow keys and reset use
+`VectorLessonWorkspaces.tsx` registers only `MovementActivity` with the lesson-local
+`VectorExploreSequence`; it introduces no universal activity framework or cross-island messaging. Local state
+holds one point and a submitted feedback flag. Dragging, arrow keys and reset use
 the pure reducer in `src/lib/activities/movement.ts`. Any edit clears feedback; only
 Check evaluates, with unlimited attempts. Close/re-entry keeps the same mounted activity.
 Hidden ancestors cancel capture, and late hidden pointer updates are ignored.
@@ -100,8 +101,8 @@ Movement uses the shared activity layout. Its unchanged 600 × 360 SVG viewBox a
 coordinate transformation retain equal scaling. Presentation width is now limited
 by available width and a height budget of `clamp(11rem, 36dvh, 20rem)` (with a `vh`
 fallback), giving a desktop maximum width of about 533px at a 16px root size, instead
-of 600px. The four directional buttons sit below the field in an arrow-key arrangement,
-with Start over beneath them. Short viewports may scroll naturally. The bounds,
+of 600px. Start over sits directly below the field; D016-10 removes the permanent
+directional panel and its spacing. Short viewports may scroll naturally. The bounds,
 tolerance, pointer capture and hidden-workspace cancellation are retained.
 
 ## Approved interaction methods
@@ -113,8 +114,10 @@ Use four complementary methods across future mathematical activities:
 3. Touchable directional controls using native accessible buttons.
 4. Numerical coordinate entry, deferred to **Task 017 — Cartesian plane activities**.
 
-Only the first three are implemented for Movement. No CoordinateInput or new activity
-is introduced. All input methods update one authoritative mathematical state; rendering
+Movement now uses direct manipulation and physical arrows only, as selected by the
+owner for D016-10; no disclosure or alternate button panel is added. Reusable
+DirectionalControls and its tests remain available for other environments. No
+CoordinateInput or new activity is introduced. All input methods update one authoritative mathematical state; rendering
 and feedback derive from it. Numerical entry must eventually use the same validated
 updates rather than a second coordinate state.
 
@@ -122,7 +125,7 @@ updates rather than a second coordinate state.
 `step` (default 1 mathematical unit), optional group label and description ID. The pure
 `src/lib/interaction/directional.ts` maps directions/keys to signed Cartesian displacements.
 The parent applies its bounds and quantization. Choose a step compatible with that policy:
-Movement configures both buttons and keyboard at 0.1 units, retaining its existing tenths.
+Movement configures keyboard movement at 0.1 units, retaining its existing tenths.
 Its reducer's `translate` action adds the displacement to the latest state, then uses the
 same validated constraint function. Batched/repeated actions do not use a stale position.
 
@@ -133,13 +136,85 @@ also work while a directional button is focused. Text/editable controls, other n
 ARIA interactive controls, modified/composing/already-handled keys, nested dialogs,
 closed/hidden/inert activities and background documents are excluded. Check, Start over
 and Close keep their normal keyboard behavior. Tab, Shift–Tab, Enter, Space and Escape
-are not intercepted. The hook changes no focus and cleans up its listener on unmount;
+are not intercepted. The optional `keyboardTargetRef` allows arrows on the activity's
+explicitly configured focusable mathematical object without intercepting other controls.
+Movement uses its existing blue-point SVG group (`tabIndex=0`), with a local visible
+focus indicator and relative destination description. The field uses group semantics
+so that its focusable point is represented as an interactive descendant. The broad
+activity wrapper has no tabindex. The hook changes no focus and cleans up its listener on unmount;
 only handled movement arrows prevent scrolling. Reopening retains position.
 
 The parent cancels active dragging before directional updates. Buttons use one native
 click activation per move (including touch and Enter/Space), without custom hold timers.
 Physical key repeat supplies repeated displacements. The destination's relative position
 remains available as non-live descriptive text for assistive technology.
+
+## Task 016 Stage 2: lesson-local sequence foundation
+
+`src/lib/activities/vectorExploreSequence.ts` defines the approved order: Movement,
+Discover displacement, Describe displacement, Different paths, same displacement,
+Back to the beginning. It reuses the four displacement activities' IDs/titles without
+copying challenge data. The pure reducer owns only an active index, current submission
+readiness and a restart identity. Earlier activities form a completed prefix. Current
+readiness adds one to that count; editing/reset can remove that current contribution.
+Progress always uses the five-activity denominator, regardless of registered interfaces.
+
+Activities retain their mathematical state and validation. The explicit local contract
+is `onCompletionChange(completed)` and optional `onContinue()`. Movement derives its
+report from checked feedback; reaching the destination alone is not completion. An edit
+or Start over reports false. Completion never automatically advances. A separate Continue
+requires current success and an implemented next interface (or the final completed activity).
+Movement without a usable Continue retains its existing Check behavior, including standalone use.
+
+`VectorExploreSequence.tsx` renders through the existing `LearningWorkspace`. The shell's
+optional `exploreProgress` prop is presentation only; no lesson logic lives in the shared
+shell. Only the active activity interface is mounted. Close/re-entry preserves its key
+and local state; forward advancement replaces it, allowing interaction cleanup. Activity
+identity guards reject stale completion/advance callbacks, and a run identity also rejects
+callbacks retained before a final lesson restart. There is no backward control, selection
+menu, storage or global progression store. Reset belongs to the current activity.
+
+The coordinator guards advancement in hidden/closed workspaces and background documents.
+After a usable transition/restart it focuses the existing Explore workspace heading
+without scrolling; the broad activity group has no tabindex or focus outline. Initial
+entry/exit focus remains owned by the workspace. Existing hidden-parent drag cancellation and native
+pointer infrastructure are unchanged. Final completion requires successful completion and
+explicit advancement through all five activities; restart then remounts Movement with a
+fresh identity and zero progress.
+
+Only Movement is registered in the published lesson at this intermediate stage. A correct
+check may show one of five activities completed, but exposes no nonfunctional Continue,
+unfinished screen, or lesson completion. The other interfaces start in later stages.
+Lightweight test-only interfaces exercise the full sequence and restart. These controlled
+hook/lifecycle tests do not establish native browser focus, touch or React DOM scheduling.
+
+## Task 016 Stage 2 verification record
+
+The project owner reports the following manual verification history. These scopes overlap;
+do not sum them into a cumulative acceptance result or treat the targeted checks as
+completion of the earlier broader checklists.
+
+| Manual verification stage | Passed | Pending |
+| --- | --- | --- |
+| Stage 2 | 25/32 | 7 |
+| Stage 2.1 | 23/24 | 1 |
+| Stage 2.2 final targeted verification | 10/10 | 0 |
+
+The final targeted verification had zero failed checks. It confirmed no unwanted focus
+rectangles across navigation pages/workspaces, clean mouse/touch interaction, preserved
+Tab navigation with distinguishable keyboard cues, physical arrows, mouse/touchscreen
+dragging, reset/validation/progress, Escape/closing/reopening/focus restoration, and
+desktop/mobile/zoom usability. These are owner-reported browser results, distinct from
+automated tests and not a claim of complete Task 016 acceptance.
+
+Outstanding limitations:
+
+- A touch-only non-dragging alternative remains outstanding for T016-07.
+- Forced-colors rendering, VoiceOver and formal accessibility compliance remain unverified.
+- Complete five-activity progression/restart is verified using test fixtures, not completed
+  learner-facing activities.
+- All four displacement activity interfaces remain unimplemented; only Movement is connected.
+- AI tutor functionality remains outside Task 016.
 
 ## Engineering boundaries
 
@@ -173,7 +248,7 @@ Think → Design → Build → Verify cycle.
 
 ## Task 015.3 verification record
 
-The project owner reports **62/62 manual checks passed for the current implementation**:
+The project owner reports **62/62 manual checks passed for the Task 015.3 baseline**:
 
 | Manual verification | Result |
 | --- | --- |
@@ -189,6 +264,8 @@ Inspector. The native SVG `pointermove` binding resolves the reported defect on 
 tested devices. The exact internal Safari/WebKit mechanism remains unknown. The shared
 coordinate drag controller, coordinate conversion and authoritative mathematical state
 are preserved; no empty diagnostic listener or alternate touch implementation is used.
+These historical results are separate from the Task 016 record above and must not be
+combined with it. Outstanding accessibility verification remains explicitly listed there.
 
 Approved verification boundaries:
 

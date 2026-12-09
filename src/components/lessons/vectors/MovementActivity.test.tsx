@@ -2,8 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { isValidElement, useEffect, useId, useReducer, useRef, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { useDirectionalKeyboard } from "../../../hooks/useDirectionalKeyboard";
-import { directionForKey, directionalDisplacement, type Direction } from "../../../lib/interaction/directional";
-import DirectionalControls from "../../interactive/DirectionalControls";
+import { directionForKey, directionalDisplacement } from "../../../lib/interaction/directional";
 import { useCoordinateDrag } from "../../../hooks/useCoordinateDrag";
 import { createMovementState, movementReducer, MOVEMENT_DESTINATION, type MovementAction } from "../../../lib/activities/movement";
 import ExploreActivityLayout from "../../learning/ExploreActivityLayout";
@@ -25,27 +24,27 @@ afterEach(() => { for (const hook of [useId, useReducer, useRef, useEffect, useC
 function nodes(tree: ReactNode, type: string): any[] {
   if (Array.isArray(tree)) return tree.flatMap(item => nodes(item, type));
   if (!isValidElement<{ children?: ReactNode }>(tree)) return [];
-  if (tree.type === DirectionalControls) return nodes(DirectionalControls(tree.props as Parameters<typeof DirectionalControls>[0]), type);
   if (tree.type === ExploreActivityLayout) return nodes(ExploreActivityLayout(tree.props as Parameters<typeof ExploreActivityLayout>[0]), type);
   return [...(tree.type === type ? [tree.props] : []), ...nodes(tree.props.children, type)];
 }
 // Retained state with mocked hook/DOM boundaries, not a browser mount or native
 // pointer/keyboard dispatch. The shared controller independently tests capture/CTM.
-function activity() {
+function activity(props: Parameters<typeof MovementActivity>[0] = {}) {
   let state = createMovementState(), effect: (() => void | (() => void)) | undefined;
+  let effects: (() => void | (() => void))[] = [];
   const cancel = vi.fn(), down = vi.fn(), svgRef = vi.fn();
   const root = { parentElement: { parentElement: null }, closest: vi.fn(() => null as object | null) };
   vi.mocked(useId).mockReturnValue("movement-test");
   vi.mocked(useReducer).mockImplementation((() => [state, (action: MovementAction) => { state = movementReducer(state, action); }]) as typeof useReducer);
   vi.mocked(useRef).mockReturnValue({ current: root });
-  vi.mocked(useEffect).mockImplementation(callback => { effect = callback; });
+  vi.mocked(useEffect).mockImplementation(callback => { effect = callback; effects.push(callback); });
   vi.mocked(useCoordinateDrag).mockReturnValue({ svgRef, cancel, dragging: false, handlers: { onPointerDown: down } as unknown as ReturnType<typeof useCoordinateDrag>["handlers"] });
   vi.mocked(useDirectionalKeyboard).mockReturnValue(undefined);
-  const tree = () => MovementActivity();
+  const tree = () => { effects = []; return MovementActivity(props); };
   return { tree, state: () => state, root, cancel, down, svgRef, effect: () => effect,
     html: () => renderToStaticMarkup(tree()),
+    reportCompletion() { tree(); effects[0](); },
     click(label: string) { nodes(tree(), "button").find(node => node.children === label).onClick(); },
-    direction(direction: Direction) { nodes(tree(), "button").find(node => node["data-direction"] === direction).onClick(); },
     keyboard(key: string) {
       tree(); const options = vi.mocked(useDirectionalKeyboard).mock.calls.at(-1)![0];
       options.onMove(directionalDisplacement(directionForKey(key)!, options.step!));
@@ -55,6 +54,30 @@ function activity() {
 }
 
 describe("Movement activity", () => {
+  it("reports current checked success without advancing and invalidates it on edits/reset", () => {
+    const onCompletionChange = vi.fn(), onContinue = vi.fn();
+    const a = activity({ onCompletionChange, onContinue });
+    a.reportCompletion(); expect(onCompletionChange).toHaveBeenLastCalledWith(false);
+    a.click("Check"); a.reportCompletion(); expect(onCompletionChange).toHaveBeenLastCalledWith(false);
+    expect(a.html()).not.toContain(">Continue</button>");
+    a.drag(2.5, 1); a.reportCompletion(); expect(onCompletionChange).toHaveBeenLastCalledWith(false);
+    a.click("Check"); a.reportCompletion(); expect(onCompletionChange).toHaveBeenLastCalledWith(true);
+    expect(onContinue).not.toHaveBeenCalled();
+    expect(a.html()).toContain(">Continue</button>");
+    a.click("Continue"); expect(onContinue).toHaveBeenCalledOnce(); expect(a.cancel).toHaveBeenCalled();
+    a.keyboard("ArrowRight"); a.reportCompletion(); expect(onCompletionChange).toHaveBeenLastCalledWith(false);
+    expect(a.html()).not.toContain(">Continue</button>");
+    a.drag(2.5, 1); a.click("Check"); a.click("Start over"); a.reportCompletion();
+    expect(onCompletionChange).toHaveBeenLastCalledWith(false);
+    expect(a.state()).toEqual(createMovementState());
+  });
+  it("keeps Check usable after success when the host has no available next activity", () => {
+    const a = activity({ onCompletionChange: vi.fn() });
+    a.drag(2.5, 1); a.click("Check"); a.reportCompletion();
+    expect(a.html()).toContain(">Check</button>");
+    expect(a.html()).not.toContain(">Continue</button>");
+    expect(a.state().feedback).toBe(true);
+  });
   it("renders the instruction, two points and no grid, axes, arrows or notation", () => {
     const html = renderToStaticMarkup(<MovementActivity />);
     expect(html).toContain("Move the blue point to the orange point.");
@@ -74,43 +97,57 @@ describe("Movement activity", () => {
     expect(a.html()).not.toContain("You moved from one position to another.");
     a.click("Check"); expect(a.html()).toContain("<strong>Correct.</strong> You moved from one position to another.");
     expect(a.html()).toContain('data-status="correct"');
-    for (let i = 0; i < 4; i++) a.direction("down");
+    for (let i = 0; i < 4; i++) a.keyboard("ArrowDown");
     expect(a.state().feedback).toBeNull();
     expect(a.html()).not.toContain("You moved from one position to another.");
     a.click("Check"); expect(a.html()).toContain("Move the blue point closer to the orange point.");
     expect(a.cancel).toHaveBeenCalled();
   });
-  it("replaces sliders with labeled directional controls and a short instruction", () => {
+  it("shows only Start over and Check, with dragging and physical arrow-key instructions", () => {
     const a = activity(), html = a.html();
     expect(html).toContain("Drag the point or use the arrow keys.");
-    for (const direction of ["up", "left", "down", "right"]) expect(html).toContain(`aria-label="Move ${direction}"`);
+    expect(nodes(a.tree(), "button").map(button => button.children)).toEqual(["Start over", "Check"]);
+    expect(html).not.toContain("data-directional-controls"); expect(html).not.toContain("data-direction=");
     expect(html).not.toContain('type="range"'); expect(html).not.toContain("<details");
     expect(html).toContain("The orange destination is to the right and above the blue point.");
     expect(vi.mocked(useDirectionalKeyboard).mock.calls.at(-1)![0].step).toBe(0.1);
   });
+  it("makes the blue point a named keyboard target without adding container Tab stops", () => {
+    const a = activity(), tree = a.tree();
+    const point = nodes(tree, "g").find(node => node["data-movement-handle"]);
+    const options = vi.mocked(useDirectionalKeyboard).mock.calls.at(-1)![0];
+    expect(point).toMatchObject({ role: "group", tabIndex: 0, "aria-label": "Blue point" });
+    expect(point.ref).toBe(options.keyboardTargetRef);
+    expect(point["aria-describedby"]).toContain("keyboard-help");
+    expect(point["aria-describedby"]).toContain("destination-help");
+    expect(nodes(tree, "div").every(node => node.tabIndex === undefined)).toBe(true);
+    for (const button of nodes(tree, "button")) {
+      expect(button.type).toBe("button"); expect(button.disabled).toBeUndefined();
+    }
+  });
   it.each([
-    ["up", -2.5, -0.9], ["left", -2.6, -1], ["down", -2.5, -1.1], ["right", -2.4, -1],
-  ] as const)("moves %s in mathematical coordinates", (direction, x, y) => {
-    const a = activity(); a.direction(direction);
+    ["ArrowUp", -2.5, -0.9], ["ArrowLeft", -2.6, -1], ["ArrowDown", -2.5, -1.1], ["ArrowRight", -2.4, -1],
+  ] as const)("moves with %s in mathematical coordinates", (key, x, y) => {
+    const a = activity(); a.keyboard(key);
     expect(a.state().point).toEqual({ x, y }); expect(a.cancel).toHaveBeenCalledOnce();
   });
-  it("keeps dragging, button activations and keyboard callbacks synchronized", () => {
-    const a = activity(); a.drag(1.24, -0.37); a.direction("right");
+  it("keeps dragging and physical keyboard callbacks synchronized", () => {
+    const a = activity(); a.drag(1.24, -0.37); a.keyboard("ArrowRight");
     expect(a.state().point).toEqual({ x: 1.3, y: -0.4 });
     a.keyboard("ArrowUp"); expect(a.state().point).toEqual({ x: 1.3, y: -0.3 });
     expect(a.html()).toContain('cx="371.5" cy="196.5" r="14"');
     a.click("Start over");
-    for (let i = 0; i < 50; i++) i % 2 ? a.direction("right") : a.keyboard("ArrowRight");
+    for (let i = 0; i < 50; i++) a.keyboard("ArrowRight");
     for (let i = 0; i < 20; i++) a.keyboard("ArrowUp");
     expect(a.state().point).toEqual(MOVEMENT_DESTINATION);
     a.click("Check"); expect(a.state().feedback).toBe(true);
-    a.direction("left"); expect(a.state().feedback).toBeNull();
+    a.keyboard("ArrowLeft"); expect(a.state().feedback).toBeNull();
     a.click("Start over"); expect(a.state()).toEqual(createMovementState());
   });
-  it("ignores hidden directional actions while preserving state on return", () => {
-    const a = activity(); a.direction("up"); const retained = a.state();
+  it("ignores hidden keyboard actions while preserving state on return", () => {
+    const a = activity(); a.keyboard("ArrowUp"); const retained = a.state();
     a.root.closest.mockReturnValue(a.root.parentElement);
-    a.direction("right"); a.keyboard("ArrowRight"); expect(a.state()).toBe(retained);
+    a.keyboard("ArrowRight"); expect(a.state()).toBe(retained);
     a.root.closest.mockReturnValue(null); a.keyboard("ArrowRight");
     expect(a.state().point).toEqual({ x: -2.4, y: -0.9 });
   });
