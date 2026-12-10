@@ -3,6 +3,7 @@ import { useCallback, useLayoutEffect, useReducer, useRef, type ReactElement } f
 import { renderToStaticMarkup } from "react-dom/server";
 import LearningWorkspace from "../../learning/LearningWorkspace";
 import MovementActivity from "./MovementActivity";
+import DiscoverDisplacementActivity from "./DiscoverDisplacementActivity";
 import VectorLessonWorkspaces from "./VectorLessonWorkspaces";
 import VectorExploreSequence, { type VectorExploreActivities } from "./VectorExploreSequence";
 import {
@@ -52,6 +53,22 @@ function sequence(activities: VectorExploreActivities = allActivities) {
 }
 
 describe("Vector Explore sequence integration", () => {
+  it("connects only the two implemented activities and gates real A1 entry behind Movement success/Continue", () => {
+    const composition = VectorLessonWorkspaces({});
+    expect(Object.keys(composition.props.activities)).toEqual(["movement", "A1"]);
+    const s = sequence(composition.props.activities);
+    expect(s.activity().type).toBe(MovementActivity);
+    expect(s.activity().props.onContinue).toBeUndefined();
+    s.report(false); s.advance(); expect(s.state().activeIndex).toBe(0);
+    s.report(true); expect(s.state().activeIndex).toBe(0);
+    expect(s.activity().props.onContinue).toBeTypeOf("function");
+    s.advance(); expect(s.activity().type).toBe(DiscoverDisplacementActivity);
+    expect(s.tree().props.exploreProgress).toEqual({ value: 1, max: 5 });
+    s.report(true); expect(s.tree().props.exploreProgress).toEqual({ value: 2, max: 5 });
+    expect(s.activity().props.onContinue).toBeUndefined();
+    expect(s.state().activeIndex).toBe(1);
+    s.report(false); expect(s.tree().props.exploreProgress).toEqual({ value: 1, max: 5 });
+  });
   it("publishes only Movement and keeps the reference workspaces empty", () => {
     const html = renderToStaticMarkup(<VectorLessonWorkspaces />);
     expect(html).toContain("Move the blue point to the orange point.");

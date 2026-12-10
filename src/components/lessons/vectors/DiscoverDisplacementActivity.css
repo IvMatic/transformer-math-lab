@@ -1,0 +1,21 @@
+.discover-displacement, .displacement-concept { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.discover-caption { margin: 0; max-width: 40rem; text-align: center; font-size: 0.9rem; }
+.discover-field { display: block; width: min(100%, calc(var(--explore-visual-height) * 7 / 6)); height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+.discover-field .point-marker-label { font-size: 20px; }
+.discover-initial { color: var(--color-muted); }
+.discover-destination .point-marker-dot { fill: var(--color-background); stroke: var(--math-horizontal); stroke-width: 3; }
+.discover-hit { fill: transparent; cursor: grab; }
+.discover-field.is-dragging, .discover-field.is-dragging .discover-hit { cursor: grabbing; }
+.discover-field [data-discover-handle]:focus-visible .point-marker-dot { r: 15px; }
+.discover-arrows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xs); width: 100%; max-width: 26rem; }
+.discover-arrows button { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: var(--space-xs); font-size: 0.9rem; }
+.discover-arrows button[aria-pressed="true"] { background: var(--color-button); color: var(--color-on-primary); }
+.discover-arrows svg { display: block; width: 100%; max-height: 7rem; background: var(--color-background); }
+.discover-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.discover-notation { max-width: 100%; overflow-x: auto; }
+.discover-notation .katex-display { margin: 0.25rem 0; }
+.displacement-concept .activity-feedback[data-status="none"] { display: none; }
+/* D016-15: prose-only reading treatment; diagram/tile dimensions stay unchanged. */
+.displacement-concept .explore-activity-main { max-width: min(65ch, var(--reading-width)); }
+.displacement-concept .explore-activity-main > h3 { width: 100%; text-align: left; }
+.displacement-concept .displacement-prose { width: 100%; margin: var(--space-xs) 0 0; font-size: 1em; line-height: 1.6; text-align: left; }

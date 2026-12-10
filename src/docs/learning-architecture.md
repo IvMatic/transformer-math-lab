@@ -1,7 +1,9 @@
 # Learning architecture
 
-Status: structural reset and lesson entry implemented. Explore contains only the
-approved first Movement activity; Math and Transformer remain empty.
+Status: Task 016 Stage 3 implemented and reviewed for a local development checkpoint.
+The structural reset and lesson entry remain implemented. Explore contains Movement and
+Discover displacement (three challenges followed by an integrated visual concept explanation).
+Math and Transformer remain empty.
 The owner's approved handwritten design guides the architecture. Permanent workflow:
 **Think → Design → Build → Verify.** Do not independently invent layouts, features or content.
 
@@ -27,13 +29,15 @@ to the appropriate entry button. Escape also closes the active frame. Other page
 content is inert while a native modal is open. Only one frame is open at a time;
 frames remain mounted behind hidden attributes. No persistent progress is implemented.
 
-- **Explore:** centered heading, thin horizontal progress bar and Activity 01 — Movement.
+- **Explore:** centered heading, thin horizontal progress bar, Movement and Discover displacement.
   Drag the blue point to the orange point, use Check for feedback, or Start over.
-  Physical arrow keys provide an alternative to dragging. There is no Previous
-  control because no previous activity exists. The Stage 2 lesson-local coordinator
+  Physical arrow keys provide an alternative to dragging. D016-12 keeps the lesson
+  forward-only without Previous controls. The Stage 2 lesson-local coordinator
   measures progress against five approved activities: zero initially, one after a
   successful Movement check, and zero again if that submission is invalidated.
-  No subsequent activity interface or final completion screen is currently connected.
+  Successful Movement enables explicit Continue into Discover displacement. Its three
+  challenges keep progress at 1/5 until the final correct arrow answer, when it reaches 2/5. The
+  remaining three displacement interfaces and final lesson completion are not connected.
 - **Math:** heading, vertically scrollable area for future mathematical visualizations,
   explanations, formulas, derivations and animations, plus a Back control.
 - **Transformer:** heading, vertically scrollable area for future computational examples,
@@ -56,7 +60,8 @@ may require scrolling; never clip content or disable that necessary access.
 
 `ExploreActivityLayout.tsx` provides presentation for an instruction, visualization,
 optional controls, shared feedback and bottom navigation. The primary action is
-horizontally centered; Previous is bottom left only when a previous activity exists.
+horizontally centered. The reusable layout retains optional Previous support, but the
+approved Task 016 sequence does not supply that control.
 The activity owner supplies a **Check** callback for a challenge or **Continue** for
 a short visual/animated explanation. Navigation remains independent of mathematical
 validation. No answer or correctness requirement is imposed by the layout.
@@ -64,8 +69,8 @@ validation. No answer or correctness requirement is imposed by the layout.
 Short visual explanations may appear between interactions; detailed mathematical
 explanations belong in Math. All activity types participate in the same lesson
 sequence and progress system, rather than maintaining separate explanation/challenge
-progress. Only Movement's interface currently exists. The lesson-local sequence
-foundation below supplies progress without exposing unfinished activities.
+progress. Movement and Discover displacement are connected. The lesson-local sequence
+foundation below supplies progress without exposing the remaining unfinished activities.
 
 `ActivityFeedback.tsx` presents unanswered, correct and incorrect states. Activities
 own the contextual messages and validation; the component owns status wording, colors
@@ -75,7 +80,7 @@ values or moves focus. Both correctness states include visible words, not just c
 
 ## Movement activity implementation
 
-`VectorLessonWorkspaces.tsx` registers only `MovementActivity` with the lesson-local
+`VectorLessonWorkspaces.tsx` registers `MovementActivity` and `DiscoverDisplacementActivity` with the lesson-local
 `VectorExploreSequence`; it introduces no universal activity framework or cross-island messaging. Local state
 holds one point and a submitted feedback flag. Dragging, arrow keys and reset use
 the pure reducer in `src/lib/activities/movement.ts`. Any edit clears feedback; only
@@ -182,9 +187,9 @@ pointer infrastructure are unchanged. Final completion requires successful compl
 explicit advancement through all five activities; restart then remounts Movement with a
 fresh identity and zero progress.
 
-Only Movement is registered in the published lesson at this intermediate stage. A correct
-check may show one of five activities completed, but exposes no nonfunctional Continue,
-unfinished screen, or lesson completion. The other interfaces start in later stages.
+At the Stage 2 checkpoint only Movement was registered; its successful check did not
+expose an unavailable Continue or lesson completion. Stage 3 connects the first real
+displacement interface below. The other interfaces remain unregistered.
 Lightweight test-only interfaces exercise the full sequence and restart. These controlled
 hook/lifecycle tests do not establish native browser focus, touch or React DOM scheduling.
 
@@ -207,7 +212,7 @@ dragging, reset/validation/progress, Escape/closing/reopening/focus restoration,
 desktop/mobile/zoom usability. These are owner-reported browser results, distinct from
 automated tests and not a claim of complete Task 016 acceptance.
 
-Outstanding limitations:
+Outstanding at the Stage 2 checkpoint (Stage 3 updates below):
 
 - A touch-only non-dragging alternative remains outstanding for T016-07.
 - Forced-colors rendering, VoiceOver and formal accessibility compliance remain unverified.
@@ -215,6 +220,246 @@ Outstanding limitations:
   learner-facing activities.
 - All four displacement activity interfaces remain unimplemented; only Movement is connected.
 - AI tutor functionality remains outside Task 016.
+
+## Task 016 Stage 3: Discover displacement
+
+EDU016-A1 reuses A1-C1, A1-C2 and A1-C3 from `vectorDisplacementActivities`, covering
+LO-01 (initial/final positions) and LO-02 (directed change). No coordinates or expected
+answers are duplicated in the React component. `discoverDisplacement.ts` separates one
+mathematical position from educational challenge index, stage, selection and feedback.
+Under D016-12 the stages are move → arrived (correct feedback) → identify → explain.
+Continue opens identification only after successful destination validation, and advances
+from an explanation to the next challenge only when one exists. D016-13 separates arrow
+selection from Check; submission gives immediate feedback. D016-14 adds an unassessed
+concept step after explicit Continue from the third correct answer. There is no timed
+advancement or separate activity-completion screen.
+
+The field uses domain [-1,6] × [-1,5], uniform scale 45, SVG origin (97.5,270), and a
+420 × 360 viewBox. It shows a light grid with no axes/numerical labels. Starting reference
+A remains fixed; B is an outlined destination; the blue point alone moves. Position
+updates clamp and snap to 0.1 units. Check uses Euclidean tolerance 0.3 plus an eight-ulp
+input-scale allowance. A successful check establishes B exactly; tolerant pointer positions
+never become displacement endpoints. Movement's own parameters remain unchanged.
+
+The three keyboard/touch-accessible arrow buttons appear only after the learner continues
+from correct destination feedback. The exact endpoint and A/B context remain visible. All
+alternatives share a cropped, equally scaled view: A→B, B→A, and a translated origin arrow.
+Correct positions are deterministically varied (second, third, first). Ordered endpoints
+are validated, not just components or option IDs. The question explicitly concerns the
+actual journey endpoints. Origin feedback acknowledges that its arrow represents the
+same free vector; it fails this particular endpoint-connection task. Incorrect choices
+preserve the scene without revealing the answer. Checked correct choices retain the
+tiles as locked context and immediately show feedback, the displacement explanation
+and a growing arrow in the same question screen.
+
+Continue advances exactly one educational step, guarded by challenge/run/stage identities.
+The third correct arrow answer reports completion through the existing sequence callback
+(2/5 progress); its explanation remains in correct feedback with the arrow visible.
+Continue then opens the integrated “What is displacement?” explanation without losing
+that 2/5 progress. There is no extra completion screen or false lesson completion.
+Start over returns to A1-C1 and invalidates only this activity's completion,
+retaining Movement's completed prefix (1/5). Close/re-entry preserves mounted state.
+
+CartesianPlane, PointMarker, VectorArrow, shared coordinate transforms, useCoordinateDrag
+and useDirectionalKeyboard remain the engineering foundation. The existing playback
+adapter and pure displacementReveal supply feedback animation; no new pointer,
+playback or journey infrastructure is introduced. Only the blue point
+can start a drag; hidden/inert/closed/background activities reject input and release
+capture. Point keyboard focus has a local size cue without an outline. Stage changes
+focus relevant native controls or the existing workspace heading; containers gain no Tab stop.
+The activity layout may omit its primary action at the concept explanation while the
+next activity remains unimplemented; it adds no navigation logic.
+
+Responsive sizing and natural overflow use the existing workspace conventions. Arrow
+options use visual direction/endpoint geometry and explicit accessible names, not color
+alone. No numerical component exercise, magnitude, angle or proof is introduced.
+Owner-reported Stage 3 browser checks are recorded in the closing record below; earlier
+manual records above describe earlier checkpoints. T016-04, T016-07 (viewport specification and touch-only non-dragging
+alternative), T016-08, forced-colors/VoiceOver verification and formal accessibility
+compliance remain pending. The other three displacement interfaces are not implemented;
+AI tutor functionality remains outside Task 016.
+
+### D016-12 — continuous educational flow
+
+Internal activity boundaries organize code, not separate learner-facing introductions
+or summaries. Consecutive questions use short contextual instructions. A valid Check
+always renders explicit Correct/Incorrect feedback. An incorrect check leaves the
+current question available for revision; a successful destination check establishes B
+exactly, explains initial/final positions and replaces Check with Continue. Continue
+never advances without success. D016-12 originally submitted tile answers on selection;
+D016-13 now requires selection followed by Check. Wrong submissions permit retries and
+correct submissions integrate the displacement explanation and A → B notation immediately.
+No extra explanation button or confirmation screen is introduced. D016-14 subsequently
+adds a required concept explanation in the continuous lesson after the assessed questions;
+this is mathematical content, not a separate activity-completion summary.
+
+Normal transitions are forward-only. Inspection found no automatic backward transition
+in either reducer: the sequence increments its active index and retains earlier completed
+activities; the activity increments its challenge index. Close/re-entry keeps the same
+mounted component/key. Start over is the intentional exception: its approved meaning is
+still restart the current activity at A1-C1, not reset only the current question. Changing
+that control to a current-question reset requires owner approval; it has not been done.
+Stage identities additionally reject a stale arrival Continue after the arrow was answered
+in the same challenge, alongside the existing challenge and run guards.
+
+Movement stays unchanged. Its journey is (-2.5,-1) → (2.5,1), unlike approved A1-C1's
+(1,2) → (5,2). Reusing the actual Movement journey as the first arrow question could remove
+the repeated movement task, but would require an approved amendment to the first challenge
+and a handoff of the validated journey's exact endpoints. Current Movement completion uses
+a tolerance and does not establish its exact destination; this would also need an explicit
+endpoint policy. No journey handoff, challenge substitution, count change or objective
+change is implemented. The current amendment is limited to contextual wording and flow.
+
+Stage 3 interaction coverage uses pure reducers, server-rendered output and controlled
+hook/browser mocks. It does not establish physical-device behavior or native React DOM
+focus/Strict Mode behavior. The scoped owner-reported Stage 3 browser results below
+complement this coverage without establishing comprehensive accessibility compliance.
+
+### D016-13 — animation-driven mathematical feedback
+
+For the actual-endpoint arrow question, tiles select an answer without evaluating it.
+Check validates the selected arrow's ordered endpoints. Empty submissions receive a
+selection hint; incorrect submissions retain Check, the question and its mathematical
+context. Changing selection clears outdated feedback. A correct Check immediately
+shows Correct, the explanation and Continue where a next question is implemented.
+The tiles remain visible but disabled; no further submission is accepted. Final A1
+completion still depends on the third correct answer, never on an animation frame.
+D016-14 preserves that screen until explicit Continue enters its concept explanation.
+
+The existing displacementReveal calculates P(u)=A+u(B−A), 0≤u≤1, entirely in mathematical
+coordinates. VectorArrow begins at A with displacement u(B−A); at u=0 it renders a
+directionless point, and at u=1 it reaches the exact prescribed B. Equal coordinate
+scaling, authored endpoints and the mathematical interaction state are unchanged.
+useAnimationPlayback provides a nominal 700 ms linear reveal with the existing explicit
+100 ms frame cap. The first RAF establishes its baseline; capped long frames can extend
+wall-clock duration. There is no additional easing, clock, CSS animation or playback state.
+
+The stable playback container ref is attached to the activity root. A committed correct
+answer starts once per challenge/run. Ordinary frame rerenders do not restart it.
+Reset and usable Continue cancel/reset playback; obsolete events cannot reset a later
+scene. The shared hook owns RAF cancellation, generation guards and unmount cleanup.
+The activity removes its local visibility and motion-preference listeners/observer on
+cleanup; disposed callbacks are inert. Effect reconnection settles to the final scene
+rather than replaying a previously acknowledged answer.
+
+This automatic feedback has no replay/resume controls. On hidden/closed/inert workspace
+or hidden document interruption, the activity seeks to the final scene; reopening keeps
+the correct state and final arrow without resuming motion. This authored static fallback
+uses the adapter's existing seek API; the generic adapter still pauses and preserves
+position by default. Initial/dynamic reduced motion also seeks to the final scene, as
+does unavailable animation support. Removing reduced motion does not auto-resume.
+Continue remains available during the reveal: animation never gates educational progress.
+Feedback uses the existing polite status region; frame positions are not announced.
+
+Automated coverage combines pure scene/controller composition, controlled activity/hook
+boundaries and the retained playback adapter tests. Actual hydration, Strict Mode,
+visibility timing, smoothness and physical-device behavior require browser verification.
+The closing record below distinguishes owner-reported checks from automated verification;
+actual React DOM/Strict Mode integration is not established by the mocked tests.
+
+### D016-14 — integrated visual concept explanation
+
+After the three approved assessed challenges, Continue from the final successful-answer
+screen opens “What is displacement?” inside A1. `DisplacementConceptExplanation.tsx`
+presents the approved introduction, directed-change explanation, arrow representation
+and notation d-vector = directed AB using the existing KaTeX HTML/MathML conventions.
+The initial and final positions are labeled A and B. CartesianPlane, PointMarker and
+VectorArrow render the same uniformly scaled geometry as the discovery questions.
+
+Three native, pressed-state visual tiles select horizontal, vertical or combined
+illustrations using A1-C1/C2/C3 directly. Only the local example index changes; endpoints
+and displacement are derived, not independently stored or copied. All examples render
+statically, including for reduced motion. Switching updates the main diagram and a
+short polite contextual description. There is no Check, correctness feedback, tile
+completion requirement, extra challenge or change to the five-activity denominator.
+
+The activity reducer guards entry behind the third correct answer and explicit Continue.
+Final feedback/animation is retained until that action. The concept remains complete
+at 2/5; selecting examples or closing/reopening does not invalidate progress. There is
+no route back to assessed questions except the approved Start over, which restarts
+A1-C1 and retains Movement's completed prefix at 1/5. Continue at the concept boundary
+is supplied only by the existing coordinator when Describe displacement has a usable
+implementation; it is absent in Stage 3. No unfinished activity or completion screen
+is shown. Focus uses the existing workspace heading at this content transition.
+The directional hook's optional enabled flag (true by default) suppresses mathematical
+key handling during the static concept step, leaving native arrow-key scrolling intact;
+reset reenables the existing movement controls without rebinding duplicate listeners.
+
+The concept replaces the previously required takeaway with substantive integrated
+mathematical content. It does not restore an optional explanation mode, introduce
+Previous controls, or accumulate previous questions in the view. Responsive SVG sizing,
+flat tiles, non-outline focus styling and natural accessibility scrolling are retained.
+Automated coverage uses pure transitions, SSR and controlled local-state/hook boundaries;
+the closing record below supplies scoped owner-reported layout/notation/interaction
+verification. Assistive-technology and comprehensive accessibility review remain pending.
+
+Explore concept explanations establish the conceptual foundation for corresponding
+future Math sections. Math will revisit concepts in the same logical order, developing
+precise definitions, progressive notation, step-by-step derivations, interactive
+mathematical illustrations, worked examples, and formal reasoning/proofs where appropriate.
+Math remains a scrolling interactive mathematical textbook; Explore remains single-screen
+and sequential. Reuse mathematical and visualization foundations where suitable. No Math
+content, shared explanation schema, cross-workspace registry or other infrastructure is
+implemented by this decision.
+
+## Task 016 Stage 3 closing verification record
+
+Recorded December 10, 2026 for the approved local development checkpoint. Stage 3
+implements Discover displacement only: A1-C1/C2/C3 and the integrated concept explanation,
+following Movement. It includes D016-12 continuous flow, D016-13 mathematical feedback
+animation, D016-14 integrated concept explanations and Explore-to-Math continuity,
+D016-15 textbook prose/typography, and D016-16 adaptive SVG label placement. D016-09,
+D016-10, revised D016-11, and T016-01/02/03/05/06 are preserved. No new interpretation of
+the educational specification is introduced. The project owner reports Department 02
+confirmation that D016-16 is consistent with that specification; E016-01 through E016-08
+remain unchanged and no additional educational changes are required.
+
+Owner-reported manual verification (overlapping rounds; do not sum them):
+
+| Verification | Passed | Failed | Pending |
+| --- | ---: | ---: | ---: |
+| Initial Stage 3 manual verification | 21 | 0 | 2 |
+| Final D016-15 targeted verification | 11 | 0 | 0 |
+| D016-16 final targeted verification | 12 | 0 | 0 |
+
+D016-15 resolved the earlier pending notation-readability and mouse/touchscreen
+interaction checks. The owner subsequently identified the vertical A-label overlap;
+D016-16 corrected it. The owner reports that the final D016-16 checks confirmed correct
+geometry and notation, satisfactory label readability, stable animation, satisfactory
+responsive behavior, and unchanged interactions/progression. These are owner-reported
+browser results, not browser tests independently performed by Codex. They do not establish
+universal collision-free rendering or formal accessibility compliance.
+
+Final Codex engineering verification: **933 automated tests passed across 45 files**;
+`npm run build` passed (four pages plus the existing /learn/ redirect); `git diff --check`
+and separate whitespace checks of all ten untracked files passed before staging. The
+complete source/test review found no new blocking defect, unrelated scope change,
+dependency change, diagnostic code or generated artifact. Approved A1 inputs remain
+(1,2)→(5,2), (3,1)→(3,4), (1,1)→(4,3), giving exact displacements (4,0), (0,3), (3,2).
+Movement, the mathematical engine, coordinate/pointer foundations, playback controller
+and adapter remain unchanged. The build is not a standalone TypeScript type-check;
+no separate type-check command or new tooling is claimed.
+
+The checkpoint includes source, tests and existing documentation only. Progress stops
+at 2/5 without exposing the next interface or marking the lesson complete. Outstanding:
+
+- T016-04, T016-07 (including touch-only non-dragging alternatives and the final supported
+  viewport specification), and T016-08 remain pending.
+- Formal accessibility, VoiceOver and forced-colors verification remain unestablished;
+  actual React DOM/Strict Mode and broader browser-based integration coverage remain debt.
+- The complete five-activity learner-facing experience is unfinished. Describe
+  displacement, path comparison and return-journey interfaces remain unimplemented;
+  full progression/restart tests use fixtures for those later activities.
+- Math and Transformer remain intentionally empty. AI tutor functionality is outside
+  Task 016; no shared explanation registry or speculative infrastructure is introduced.
+- Label placement uses conservative text/geometry envelopes and deterministic fallbacks
+  for crowded or oversized cases. Retained unpublished visualization consumers still
+  need scene-specific integration and physical-browser checks.
+- The previously documented unrelated Safari Console SyntaxError remains unresolved.
+
+These previously deferred requirements do not imply complete Task 016 acceptance and
+are not reclassified as new checkpoint blockers. Stage 4 is not started. The owner has
+authorized a local commit only; this closing work performs no remote Git operations.
 
 ## Engineering boundaries
 

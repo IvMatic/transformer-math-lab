@@ -12,7 +12,7 @@ Long-term objectives include university-level mathematical education, interactiv
 - Do not inspect, recover, merge or copy historical backup directories unless explicitly requested.
 - Preserve the existing Astro, React, TypeScript, MDX, CSS and KaTeX architecture.
 - Do not introduce dependencies, frameworks or major architectural changes without approval.
-- Approved hierarchy: Homepage → Subject → Topic → Lesson → Explore / Math / Transformer. The lesson has three entry buttons; each opens a dedicated workspace with a close control returning to the lesson. Explore currently contains only Activity 01 — Movement; Math and Transformer remain empty. See [Learning architecture](src/docs/learning-architecture.md).
+- Approved hierarchy: Homepage → Subject → Topic → Lesson → Explore / Math / Transformer. The lesson has three entry buttons; each opens a dedicated workspace with a close control returning to the lesson. Explore currently contains Movement followed by Discover displacement (three challenges and an integrated visual concept explanation); the other three displacement interfaces, Math and Transformer remain unimplemented. See [Learning architecture](src/docs/learning-architecture.md).
 
 ## Engineering standards
 
@@ -55,6 +55,9 @@ Long-term objectives include university-level mathematical education, interactiv
 Visual-first mathematics is permanent across all learning environments. Prioritize original, mathematically accurate visual communication wherever meaningful. Visual simplicity must never compromise mathematical correctness.
 
 - Explore is a sequential workspace: one mathematical idea and meaningful activity at a time, with contextual controls and feedback when authored. Do not invent activities to fill an empty workspace.
+- D016-12: present Explore as one continuous lesson; internal activity boundaries do not need separate introductions or summaries. Integrate explanations into correct feedback and require explicit Continue for usable forward transitions.
+- D016-13: use validated, mathematical animation for authored feedback. Answer correctness and lesson progress remain independent of playback; respect reduced motion and visibility interruptions.
+- D016-14: integrated Explore concept explanations establish the foundation and logical order for future Math sections. Math develops these through precise definitions, notation, derivations, illustrations, worked examples and appropriate proofs; do not implement shared registries or Math content without approval.
 - Math is a scrollable visual mathematical reference providing comprehensive university-level definitions, assumptions, illustrated constructions, derivations, proofs, variations, special cases, limitations and generalizations.
 - Transformer is a scrollable reference connecting mathematics to Transformer computations, representations and interpretability through accurate visuals and eventually reproducible experiments. Distinguish teaching examples from model measurements.
 - Animation is a fundamental educational mechanism. Provide learner-controlled playback/repetition where appropriate and support reduced motion and accessible alternatives.

@@ -56,6 +56,15 @@ describe("PointMarker", () => {
     expect(render({ radius: 10, label: "P" }))
       .toContain('x="220" y="123" text-anchor="middle">P</text>');
   });
+  it("accepts a presentation-only SVG label baseline without moving the mathematical point", () => {
+    const html = render({ label: "A", labelPosition: { u: 245, v: 150 } });
+    expect(html).toContain('cx="220" cy="145" r="3"');
+    expect(html).toContain('x="245" y="150" text-anchor="middle">A</text>');
+  });
+  it.each([NaN, Infinity, -Infinity])("rejects nonfinite SVG label positions %s", value => {
+    expect(() => render({ label: "A", labelPosition: { u: value, v: 0 } })).toThrow(RangeError);
+    expect(() => render({ labelPosition: { u: 0, v: value } })).toThrow(RangeError);
+  });
 
   it.each(["vector", "horizontal", "vertical", "result", "transform"] as VectorColor[])("uses the %s color token", (color) => {
     expect(render({ color })).toContain(`style="color:var(--math-${color})"`);

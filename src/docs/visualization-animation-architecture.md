@@ -1,8 +1,12 @@
 # Visualization and animation architecture
 
 Status: reusable mathematical/animation foundation retained through the clean structural
-reset. Explore Movement reuses PointMarker, coordinate transformations and the pointer
-hook, plus activity-scoped keyboard handling. Reusable directional controls remain available but are not rendered in Movement after D016-10. No animation is published; Math and Transformer remain empty. See
+reset. Explore Movement reuses PointMarker; Discover displacement also composes
+CartesianPlane and VectorArrow. Both reuse coordinate transformations and the pointer
+hook, plus activity-scoped keyboard handling. Discover's D016-13 correct-answer feedback
+also uses displacementReveal and useAnimationPlayback for a 700 ms linear arrow reveal,
+with a static final scene for reduced motion or interruptions. Reusable directional
+controls remain available but are not rendered in Movement after D016-10. Math and Transformer remain empty. See
 [learning architecture](learning-architecture.md).
 
 ## Retained stack and capabilities
@@ -44,6 +48,70 @@ mathematical state merely to hide a rendering failure. A nonzero vector whose sc
 endpoints coincide is not a zero vector. Labels, dashed geometry and accessible
 representations must complement mathematical colors.
 
+## D016-16 — adaptive mathematical point labels
+
+Labels are presentation geometry. Keep them associated with their objects, clear of
+markers, vector shafts, arrowheads and other labels, and inside the available SVG area.
+Never change mathematical positions, direction, magnitude or equal-axis scaling to fix
+a text collision. Preserve existing positions when they are suitable.
+
+`src/lib/visualization/labelPlacement.ts` is a pure, deterministic, bounded-candidate
+helper. `placePointLabels(requests, { bounds, points, arrows, clearance })` accepts only
+SVG user coordinates/dimensions, not mathematical coordinates or browser client pixels.
+Requests provide a marker center/radius and conservative text width/ascent/descent for
+a middle-anchor baseline. Results contain the baseline, full text box and a fallback
+flag. Input order supplies label priority; IDs must be unique. Invalid dimensions,
+nonfinite inputs and overflowing presentation geometry throw RangeError.
+
+The ordered candidates are the existing above-marker baseline, right, left, below,
+then four corners. Baselines are adjusted to fit viewport bounds where possible.
+Collision checks use complete label boxes, circular marker envelopes, stroked line
+segments and triangular arrowheads. Zero arrows use their directionless point envelope;
+short arrows retain their full rendered arrowhead size. Earlier labels are reserved
+before placing later ones. If every candidate conflicts, the first least-collision
+candidate wins deterministically and is flagged. Oversized text cannot be guaranteed to
+fit. This is a small local placement policy, not a general layout/physics framework.
+
+PointMarker's optional `labelPosition` is a baseline override in SVG user units. Its
+default position, rendering, mathematical transform and interaction responsibilities
+are unchanged. `displacementLabelPlacement.ts` adapts the published A/B/O scenes using
+mathToSvg, the existing 420×360 viewBox with a four-unit label inset, and conservative
+20×26 text envelopes for the existing 20-unit semibold labels (21 ascent, 5 descent).
+Marker outlines and the blue point's largest focus envelope are included. Arrow
+obstacles match VectorArrow's 3.5-unit shaft and 17.5-unit head length/width. These
+presentation envelopes must stay aligned with the actual font and SVG styling.
+
+Discover uses the intended complete A→B arrow, not the current reveal frame. Its layout
+is memoized by challenge, movement phase and mathematical point, so ordinary playback
+frames do not recompute or move labels. The vertical initial A label moves to the side
+of the shaft. Dragging may update placement when the moving point obstructs a label;
+the reveal's endpoint and existing 700 ms/reduced-motion lifecycle stay unchanged.
+The concept explanation memoizes the same placement per selected example. Unlabeled
+answer/illustration tiles are unchanged.
+
+Inspection: Movement has no labels; published displacement planes hide axis/numerical
+labels. CartesianPlane uses fixed tick/axis offsets; VectorArrow uses a fixed endpoint
+label offset. Retained, unmounted DraggableVector, VectorLaboratory, VectorConstruction
+and HigherDimensionalVectorLaboratory use these or explicit component-label positions.
+They can have other context-specific overlaps (for example an above-end label on a
+downward shaft or coincident basis/result labels). They are not migrated automatically:
+their axes, projections, longer text and independent views need scene-specific obstacle
+and dimension inputs at educational integration. No currently published scene is added.
+
+For future Explore/Math diagrams, transform objects once into SVG user space, supply
+actual/conservative text and visible geometry envelopes, and pass returned baselines to
+PointMarker. Include all relevant nearby objects and use the final geometry for an
+animated reveal. Do not mix client pixels with SVG units or use a mathematical domain
+as viewport bounds. The helper does not measure fonts, model arbitrary curved paths,
+move mathematical objects, add leader lines or guarantee a collision-free solution in
+crowded scenes. Conservative rectangles may move some labels more than necessary.
+Geometry/SSR/mock tests do not establish physical-browser readability. The owner reports
+12 passed, zero failed and zero pending D016-16 final targeted checks covering geometry,
+notation, label readability, animation stability, responsiveness and existing interactions.
+See the [Stage 3 closing record](learning-architecture.md#task-016-stage-3-closing-verification-record)
+for the separate earlier rounds and educational confirmation. Font fallback, broader
+browser/device coverage and assistive-technology review are not certified by these checks.
+
 ## Playback and interaction contract
 
 - Play/resume advance from the current position; pause freezes it. Play at completion
@@ -60,6 +128,11 @@ representations must complement mathematical colors.
   visible re-entry never automatically resumes. Hidden time does not advance scenes.
 - Dynamic reduced-motion preferences pause and suppress continuous playback while
   retaining manual seeking, stepping and static scenes. CSS alone cannot stop a JS loop.
+- D016-13 automatic feedback composes this adapter without adding playback controls:
+  a correct submitted answer starts once, while hidden/closed/inert or reduced-motion
+  interruptions seek to the final mathematical scene. This local authored policy leaves
+  the generic pause/preserve/no-auto-resume contract unchanged. Mathematical correctness
+  and lesson completion never depend on playback. See [Stage 3 feedback](learning-architecture.md#d016-13--animation-driven-mathematical-feedback).
 - Pointer state tracks one active pointer, captures/releases safely, cancels interrupted
   interactions and re-reads the screen transform for responsive SVG resizing. Experiments
   retain their snapping/clamping policies outside coordinate transformations.

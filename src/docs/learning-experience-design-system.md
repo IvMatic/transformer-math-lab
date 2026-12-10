@@ -2,7 +2,7 @@
 
 The owner's approved handwritten design is the product reference. Use **Think → Design
 → Build → Verify** and the [learning architecture](learning-architecture.md). The current
-website contains only the approved first Movement activity in Explore. Math and
+website contains Movement and Discover displacement, including its visual concept explanation, in Explore. Math and
 Transformer remain empty; further educational content requires separate approval.
 
 ## Three dedicated learning environments
@@ -14,8 +14,14 @@ content into these workspaces.
 
 - Explore is sequential: one screen, one mathematical idea, one meaningful activity.
   A horizontal progress bar, central activity and activity-specific controls support
-  contextual Check/Continue and bottom-left Previous activity navigation when content
-  is authored. Do not fabricate activities to populate an empty frame.
+  contextual Check/Continue. D016-12 keeps the lesson continuous across internal activity
+  boundaries, without separate introductions, summary screens, Previous controls or
+  activity menus. Integrate explanations into successful-answer feedback. A correct Check
+  becomes Continue; an incorrect Check keeps the current step open for revision.
+  Continue advances one educational step and never opens an unfinished interface.
+  D016-14 includes concept explanations directly in the sequence; they require no
+  answer validation or completion of all illustrative tiles.
+  Do not fabricate activities to populate an empty frame.
 - Math is a scrollable visual mathematical reference. Future content should provide
   complete definitions, assumptions, derivations, proofs, limitations and generalizations,
   supported by meaningful original visualizations and animations.
@@ -25,6 +31,14 @@ content into these workspaces.
 
 Math and Transformer include Back controls. Close and Back return to the lesson page;
 they do not depend on unrelated browser-history entries.
+
+Explore's visual concept explanations establish the foundation and logical order for
+future Math sections. Math revisits those concepts through precise definitions,
+progressive notation, step-by-step derivations, interactive illustrations, worked
+examples and formal reasoning/proofs where appropriate. It remains a scrolling
+interactive mathematical textbook, while Explore remains a single-screen sequence.
+Reuse existing mathematical and visualization foundations without introducing shared
+explanation schemas or registries before a separately approved implementation.
 
 ## Permanent principles
 
@@ -58,14 +72,44 @@ Directional buttons use a compact arrow-key arrangement, flat rectangular surfac
 native accessible names and at least 44 × 44 CSS pixel targets. Keep physical arrows
 activity-scoped and preserve native navigation, other control semantics and focus.
 
+## D016-15 — mathematical textbook writing identity
+
+Explore and Math share left-aligned mathematical prose, a clear visual hierarchy,
+readable paragraphs, selective emphasis and notation integrated naturally into
+explanations. Center mathematical illustrations and display equations within a
+constrained, centered reading column. Do not confuse endpoint separation (displacement
+arrow length in the Euclidean illustrations) with distance travelled along a path.
+
+Explore keeps these explanations concise and intuitive in its single-screen sequence.
+Future Math develops the same concepts through detailed definitions, derivations,
+worked examples and proofs in a scrolling interactive textbook. Math remains unimplemented;
+this decision introduces no typography framework or shared content infrastructure.
+
+The displacement concept applies this locally: the existing Geist body sizes (17 px
+above 768 px; 16 px at or below 768 px), 1.6 paragraph line height, a reading column
+capped at 65ch and the existing 760 px reading-width token, and 8 px (`--space-xs`)
+before each paragraph at the default root size. The heading keeps its existing
+responsive size and becomes left-aligned. Only “displacement vector” is emphasized in
+the introduction. Existing diagram/tile sizing, centered placement, equation centering,
+focus treatment and natural overflow scrolling are preserved. No fixed content height
+or clipping is added to force a viewport fit. Source/content tests and production build
+do not establish native browser alignment, readable notation or cross-device fit.
+The owner's scoped D016-15/D016-16 results are recorded in the
+[Stage 3 closing record](learning-architecture.md#task-016-stage-3-closing-verification-record);
+they do not establish comprehensive accessibility compliance.
+
 ## Verification
 
 Empty-state text is interface information, not educational content. Without JavaScript,
 normal navigation and in-page workspace/return links remain available. Native dialog
 focus, Escape, focus return, responsive scrolling, physical touch, assistive technology
 and actual hydration need browser verification; mocked tests do not establish compliance.
-The owner reports 62/62 scoped manual checks passed for the current implementation;
+The owner reports 62/62 scoped manual checks passed for the Task 015.3 Movement baseline;
 see the [Task 015.3 record](learning-architecture.md#task-0153-verification-record).
+The [Stage 3 closing record](learning-architecture.md#task-016-stage-3-closing-verification-record)
+preserves subsequent manual verification rounds separately, including resolved notation
+readability and mouse/touch checks. Do not combine overlapping rounds into a cumulative
+acceptance result. T016-04/07/08 and the touch-only non-dragging alternative remain pending.
 VoiceOver is owner-deferred, and formal contrast measurements/comprehensive WCAG 2.2 AA
 verification remain outstanding. Unpublished retained laboratories require their own
 physical browser checks at educational integration.

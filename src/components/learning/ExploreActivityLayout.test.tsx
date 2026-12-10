@@ -15,6 +15,12 @@ function buttons(tree: ReactNode): any[] {
 }
 
 describe("Explore activity layout", () => {
+  it("omits primary navigation when a finished activity has no available successor", () => {
+    const html = renderToStaticMarkup(<ExploreActivityLayout instruction="From start to finish" controls={<button>Start over</button>}
+      feedback={{ status: "correct", message: "Displacement joins the initial and final positions." }}><svg /></ExploreActivityLayout>);
+    expect(html).toContain('data-status="correct"'); expect(html).toContain("Start over");
+    expect(html).not.toContain("explore-activity-navigation"); expect(html).not.toContain("Continue");
+  });
   it.each(["Check", "Continue"] as const)("uses the same navigation area for %s without feedback gating", label => {
     vi.mocked(useId).mockReturnValue("layout-test");
     const onClick = vi.fn();

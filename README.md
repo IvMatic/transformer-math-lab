@@ -14,7 +14,16 @@ to the lesson, and Math/Transformer also have Back controls. Explore contains Ac
 move a blue point to an orange destination, Check, or Start over. Physical arrow keys
 provide the non-dragging alternative; Tab can focus the blue point directly. Both
 methods share the same position. There is no on-screen directional panel, Previous,
-next activity or connected completion screen. Math and Transformer remain empty; no old lesson passages are published.
+activity-selection menu or lesson-completion screen. A successful Movement check enables
+explicit Continue into three displacement challenges in one continuous lesson.
+Each destination Check gives correctness feedback; a successful Check becomes Continue
+to the arrow question. Tiles select an answer; Check validates it. A correct submission
+reveals the growing displacement arrow and explanation on the same screen, with a static
+final scene for reduced motion or interrupted playback.
+The last correct answer remains visible until Continue opens “What is displacement?”,
+an integrated concept explanation with three selectable visual examples. It retains 2/5
+progress and has no Continue into the still-unimplemented next activity.
+Math and Transformer remain empty; no old lesson passages are published.
 
 | Page | Local URL |
 | --- | --- |
@@ -58,3 +67,8 @@ including physical iPhone/iPad tests without diagnostic scripts or Web Inspector
 See the [verification record and remaining limitations](src/docs/learning-architecture.md#task-0153-verification-record).
 The [Task 016 Stage 2 verification history](src/docs/learning-architecture.md#task-016-stage-2-verification-record)
 records separate owner-reported results, including the final 10/10 targeted checks, and outstanding limitations.
+The [Stage 3 closing record](src/docs/learning-architecture.md#task-016-stage-3-closing-verification-record)
+records 933 passing automated tests across 45 files, a passing production build and
+whitespace checks, and the separate owner-reported manual rounds (21/0/2, 11/0/0 and
+12/0/0 passed/failed/pending). Stage 3 is an intermediate development checkpoint;
+Task 016 acceptance, later activities and formal accessibility verification remain incomplete.

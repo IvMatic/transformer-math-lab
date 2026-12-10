@@ -38,7 +38,7 @@ function keyboard(standalone = false) {
   vi.mocked(useRef).mockImplementation(((initial: unknown) => retained ??= { current: initial }) as typeof useRef);
   vi.mocked(useLayoutEffect).mockImplementation(callback => { callback(); });
   vi.mocked(useEffect).mockImplementation(callback => { if (!setup) { setup = callback; cleanup = callback(); } });
-  const render = (step = 0.1, callback = onMove) => useDirectionalKeyboard({ activityRef, keyboardTargetRef, step, onMove: callback });
+  const render = (step = 0.1, callback = onMove, enabled = true) => useDirectionalKeyboard({ activityRef, keyboardTargetRef, step, onMove: callback, enabled });
   render();
   return { root, dialog, scope, heading, onMove, render, keyboardTargetRef,
     key(key: string, target: Node = heading, extra = {}) {
@@ -68,6 +68,13 @@ describe("Activity-scoped directional keyboard — mocked lifecycle", () => {
     const h = keyboard(), next = vi.fn(); h.render(0.25, next); h.key("ArrowRight");
     expect(next).toHaveBeenCalledExactlyOnceWith({ x: 0.25, y: 0 });
     expect(h.onMove).not.toHaveBeenCalled(); expect(h.scope.addEventListener).toHaveBeenCalledOnce();
+  });
+  it("leaves native arrows untouched during a static explanation and restores movement without duplicate listeners", () => {
+    const h = keyboard(); h.render(0.1, h.onMove, false);
+    expect(h.key("ArrowDown").preventDefault).not.toHaveBeenCalled(); expect(h.onMove).not.toHaveBeenCalled();
+    h.render(0.1, h.onMove, true);
+    expect(h.key("ArrowUp").preventDefault).toHaveBeenCalledOnce(); expect(h.onMove).toHaveBeenCalledOnce();
+    expect(h.scope.addEventListener).toHaveBeenCalledOnce();
   });
   it.each(["input", "textarea", "select", "button", "summary", "link", "contenteditable", "ARIA slider", "custom tabindex"])("leaves %s interactions alone", kind => {
     const h = keyboard(), target = new Node(kind, h.root); target.interactive = true;

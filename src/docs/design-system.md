@@ -170,20 +170,22 @@ ring/shadow fallback is claimed or added against the revised design requirement.
 Breadcrumbs use shared global styling, neutral rectangular links, visible focus and
 wrapping. The current page is noninteractive with `aria-current="page"`. The lesson
 has Explore, Math and Transformer entry buttons. Workspace Close is top left; Explore
-has a horizontal progress bar, central activity area and bottom-left Previous activity
-control. Math and Transformer have scrollable content areas and Back controls. Explore shows only the controls of its current activity: Movement has Start over and
-Check, with dragging and physical arrow keys and no Previous control because no previous activity exists. The blue point is keyboard-focusable with a local focus indicator; the broad activity wrapper is not a focus target. D016-10 removes the permanent directional panel without adding a disclosure. Do not invent
+has a horizontal progress bar and central activity area without Previous controls or
+an activity-selection menu. Math and Transformer have scrollable content areas and Back controls. Explore shows only the controls of its current question: Start over,
+Check or an available Continue, with dragging and physical arrow keys where relevant. The blue point is keyboard-focusable with a local focus indicator; the broad activity wrapper is not a focus target. D016-10 removes the permanent directional panel without adding a disclosure. Do not invent
 subsequent activities or a score.
 
 ### Explore composition
 
 **One screen, one activity:** normally show the heading, progress, concise instruction,
 central visualization, relevant controls, feedback and bottom action without vertical
-scrolling. Keep Check (challenge) or Continue (short visual explanation) horizontally
-centered; Previous belongs at bottom left only when applicable. Both activity types
-use the same lesson progress. Short visual explanations can connect interactions;
-detailed explanations belong in Math. No new activities or sequence controller are
-introduced by this presentation refinement.
+scrolling. Keep Check or Continue horizontally centered. Under D016-12, a valid Check
+always shows explicit correct/incorrect feedback; success becomes Continue and includes
+the relevant explanation. Preserve approved arrow-selection tiles. D016-13 separates
+selection from Check; feedback is immediate on submission, with a mathematical arrow
+reveal on success and a static alternative for reduced motion. Use one continuous lesson rather than separate activity introductions
+or summaries. All steps use the same lesson progress. Detailed explanations belong in
+Math. Internal activity boundaries do not add learner-facing screens.
 
 Use a responsive visualization height budget and preserve its aspect ratio; never
 stretch mathematical geometry. Reduce spacing before sacrificing readable controls.
