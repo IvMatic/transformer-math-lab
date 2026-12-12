@@ -1,95 +1,96 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { isValidElement, useId, useMemo, useState, type ReactNode } from "react";
+import { isValidElement, useEffect, useId, useMemo, useState, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { DISCOVER_CHALLENGES } from "../../../lib/activities/discoverDisplacement";
+import { useAnimationPlayback } from "../../../hooks/useAnimationPlayback";
 import ExploreActivityLayout from "../../learning/ExploreActivityLayout";
 import VectorArrow from "../../visualization/VectorArrow";
 import PointMarker from "../../visualization/PointMarker";
 import DisplacementConceptExplanation from "./DisplacementConceptExplanation";
-
 vi.mock("react", async original => {
   const actual = await original<typeof import("react")>();
-  return { ...actual, useId: vi.fn(actual.useId), useState: vi.fn(actual.useState), useMemo: vi.fn(actual.useMemo) };
+  return { ...actual, useEffect: vi.fn(actual.useEffect), useId: vi.fn(actual.useId), useMemo: vi.fn(actual.useMemo), useState: vi.fn(actual.useState) };
 });
-afterEach(() => { vi.mocked(useId).mockReset(); vi.mocked(useState).mockReset(); vi.mocked(useMemo).mockReset(); });
-const coordinates = { originX: 97.5, originY: 270, scale: 45 };
+vi.mock("../../../hooks/useAnimationPlayback", async original => {
+  const actual = await original<typeof import("../../../hooks/useAnimationPlayback")>();
+  return { ...actual, useAnimationPlayback: vi.fn(actual.useAnimationPlayback) };
+});
+afterEach(() => { for (const hook of [useEffect, useId, useMemo, useState, useAnimationPlayback]) vi.mocked(hook).mockReset(); vi.unstubAllGlobals(); });
 function nodes(tree: ReactNode, type: unknown): any[] {
   if (Array.isArray(tree)) return tree.flatMap(item => nodes(item, type));
   if (!isValidElement<{ children?: ReactNode }>(tree)) return [];
   if (tree.type === ExploreActivityLayout) return nodes(ExploreActivityLayout(tree.props as Parameters<typeof ExploreActivityLayout>[0]), type);
   return [...(tree.type === type ? [tree.props] : []), ...nodes(tree.props.children, type)];
 }
-// Controlled local state/handler tests and SSR, not an actual React DOM mount.
-function illustration(onContinue?: () => void) {
-  let selected = 0, active = true;
-  const onReset = vi.fn();
-  vi.mocked(useId).mockReturnValue("concept-test");
-  vi.mocked(useMemo).mockImplementation(factory => factory());
-  vi.mocked(useState).mockImplementation((() => [selected, (value: number) => { selected = value; }]) as typeof useState);
-  const tree = () => DisplacementConceptExplanation({ coordinates, canInteract: () => active, onReset, onContinue });
-  return { tree, onReset,
-    html: () => renderToStaticMarkup(tree()),
-    choose(index: number) { nodes(tree(), "button").filter(button => button["aria-pressed"] !== undefined)[index].onClick(); },
-    close() { active = false; }, reopen() { active = true; },
+// Controlled hook/SSR contracts, not actual React DOM, browser scheduling or AT.
+function illustration() {
+  let position = 0, status: "paused" | "playing" | "completed" = "paused", active = true, reduced = false;
+  let effect: () => void | (() => void) = () => {}, cleanup: void | (() => void);
+  const onContinue = vi.fn();
+  const player = { containerRef: vi.fn(), play: vi.fn(() => { status = "playing"; }), pause: vi.fn(() => { status = "paused"; }),
+    replay: vi.fn(() => { position = 0; status = "playing"; }), resume: vi.fn(), reset: vi.fn(),
+    seek: vi.fn((u: number) => { position = u; status = u === 1 ? "completed" : "paused"; }) };
+  vi.mocked(useAnimationPlayback).mockImplementation(() => ({ ...player, position, status }));
+  vi.mocked(useId).mockReturnValue("concept-test"); vi.mocked(useMemo).mockImplementation(factory => factory());
+  vi.mocked(useEffect).mockImplementation(fn => { effect = fn; });
+  vi.mocked(useState).mockImplementation((() => [reduced, (value: boolean) => { reduced = value; }]) as typeof useState);
+  const tree = () => DisplacementConceptExplanation({ canInteract: () => active, onContinue });
+  return { tree, player, onContinue, html: () => renderToStaticMarkup(tree()),
+    choose(index: number) { nodes(tree(), "button").filter(b => b["aria-pressed"] !== undefined)[index].onClick(); },
+    click(label: string) { nodes(tree(), "button").find(b => b.children === label).onClick(); },
+    frame(u: number) { position = u; status = "playing"; }, close() { active = false; }, reopen() { active = true; },
+    commitMotion() { tree(); if (typeof cleanup === "function") cleanup(); cleanup = effect(); },
+    unmount() { if (typeof cleanup === "function") cleanup(); },
   };
 }
-
-describe("Displacement concept explanation", () => {
-  it("server-renders the approved explanation and valid notation without assessment or unfinished navigation", () => {
-    const html = renderToStaticMarkup(<DisplacementConceptExplanation coordinates={coordinates} canInteract={() => true} onReset={() => {}} />);
-    for (const text of ["What is displacement?", "When an object moves from an initial position (A) to a final position (B), we describe its overall change in position using a <strong>displacement vector</strong>.",
-      "The arrow starts at (A) and points toward (B). Its direction tells us the direction of the change, and its length tells us how far apart the two positions are.", "We write this displacement as",
-      "\\vec d=\\overrightarrow{AB}.", 'class="katex"', '<math', '>A</text>', '>B</text>']) expect(html).toContain(text);
-    expect(html).toContain('<mover accent="true"><mi>d</mi><mo>⃗</mo></mover>');
-    expect(html).toContain('<mover accent="true"><mrow><mi>A</mi><mi>B</mi></mrow><mo stretchy="true">→</mo></mover>');
-    for (const absent of ["katex-error", ">Check</button>", ">Continue</button>", "Correct.", "Incorrect.", "Previous", "Explore complete", 'type="number"']) expect(html).not.toContain(absent);
-    expect(html).toContain('data-status="none"'); expect(html).toContain("Start over");
+function blue(a: ReturnType<typeof illustration>) { return nodes(nodes(a.tree(), "svg")[0].children, VectorArrow).find(arrow => arrow.color !== "inherit"); }
+describe("Understanding displacement", () => {
+  it("server-renders a complete first illustration, accessible notation and concise prose", () => {
+    const html = renderToStaticMarkup(<DisplacementConceptExplanation canInteract={() => true} />);
+    expect(html).toContain("Understanding displacement"); expect(html).toContain("displacement vector");
+    expect(html).toContain('viewBox="0 0 440 440"'); expect(html).toContain("cartesian-plane-axis-arrowhead");
+    for (const text of ['>A</text>', '>B</text>', '>O</text>', 'class="katex"', '<math', '\\vec d=\\overrightarrow{AB}.']) expect(html).toContain(text);
+    for (const text of ["katex-error", ">Check</button>", "Correct.", "Incorrect.", 'type="number"']) expect(html).not.toContain(text);
   });
   it.each([
-    [0, "Horizontal displacement", { x: 1, y: 2 }, { x: 5, y: 2 }, { x: 4, y: 0 }, "In this example, the displacement points to the right."],
-    [1, "Vertical displacement", { x: 3, y: 1 }, { x: 3, y: 4 }, { x: 0, y: 3 }, "In this example, the displacement points upward."],
-    [2, "Combined horizontal and vertical displacement", { x: 1, y: 1 }, { x: 4, y: 3 }, { x: 3, y: 2 }, "In this example, the displacement points to the right and upward."],
-  ] as const)("uses approved geometry for illustration %s without answering a question", (index, name, start, end, vector, description) => {
+    [0, { x: 1, y: 2 }, { x: 4, y: 0 }, "to the right"],
+    [1, { x: -2, y: -2 }, { x: 0, y: 5 }, "crosses the x-axis"],
+    [2, { x: -2, y: 2 }, { x: 4, y: -3 }, "crosses both axes"],
+    [3, { x: 2, y: -1 }, { x: -4, y: 3 }, "Return from B to A"],
+  ] as const)("reuses journey %s in one central plane without assessment", (index, start, vector, text) => {
     const a = illustration(); a.choose(index);
-    const svg = nodes(a.tree(), "svg")[0], arrow = nodes(svg.children, VectorArrow)[0], points = nodes(svg.children, PointMarker);
-    expect(arrow.start).toBe(DISCOVER_CHALLENGES[index].start); expect(arrow.start).toEqual(start);
-    expect(arrow.vector).toEqual(vector); expect(arrow.coordinates).toBe(coordinates);
-    expect(points.find(point => point.label === "B").position).toBe(DISCOVER_CHALLENGES[index].end);
-    expect(points.find(point => point.label === "B").position).toEqual(end);
-    expect(svg).toMatchObject({ role: "img", viewBox: "0 0 420 360", preserveAspectRatio: "xMidYMid meet" });
-    expect(svg["aria-label"]).toContain(name);
-    expect(a.html()).toContain(description); expect(a.html()).not.toContain(">Check</button>");
+    expect(nodes(a.tree(), "svg")).toHaveLength(1);
+    expect(blue(a)).toMatchObject({ start, vector, coordinates: { originX: 220, originY: 220, scale: 30 } });
+    expect(a.html()).toContain(text);
+    expect(nodes(a.tree(), "button").filter(b => b["aria-pressed"] === true)).toHaveLength(1);
   });
-  it("provides three native, distinctly named visual tiles with a single selected state", () => {
-    const a = illustration(), options = nodes(a.tree(), "button").filter(button => button["aria-pressed"] !== undefined);
-    expect(options.map(option => option["aria-label"])).toEqual(["Horizontal displacement", "Vertical displacement", "Combined horizontal and vertical displacement"]);
-    expect(options.map(option => option["aria-pressed"])).toEqual([true, false, false]);
-    expect(options.every(option => option.type === "button" && option.disabled === undefined)).toBe(true);
-    expect(nodes(a.tree(), "svg")).toHaveLength(4); // One main diagram and three miniature visual tiles.
-    a.choose(2); expect(nodes(a.tree(), "button").filter(button => button["aria-pressed"] !== undefined).map(option => option["aria-pressed"])).toEqual([false, false, true]);
-    expect(a.html()).toContain('aria-live="polite"');
+  it("progressively reveals labels/notation and uses the existing playback adapter", () => {
+    const a = illustration(); expect(a.html()).toContain("katex"); a.click("Play");
+    a.frame(0); expect(blue(a).vector).toEqual({ x: 0, y: 0 }); expect(a.html()).not.toContain('>B</text>');
+    expect(a.html()).not.toContain("katex"); a.frame(0.1); expect(a.html()).toContain('>B</text>');
+    a.frame(0.125); expect(blue(a).vector).toEqual({ x: 4, y: 0 }); expect(a.html()).toContain("katex");
+    a.click("Pause"); expect(a.player.pause).toHaveBeenCalledOnce(); a.click("Replay all"); expect(a.player.replay).toHaveBeenCalledOnce();
+    expect(vi.mocked(useAnimationPlayback).mock.calls.at(-1)![0]).toEqual({ durationMs: 8000, maxFrameMs: 100 });
+    expect(nodes(a.tree(), "div")[0].ref).toBe(a.player.containerRef);
   });
-  it("moves vertical A away from the shaft while preserving safe horizontal labels and all mathematical positions", () => {
-    const a = illustration();
-    let points = nodes(nodes(a.tree(), "svg")[0].children, PointMarker);
-    expect(points.find(point => point.label === "A").labelPosition).toEqual({ u: 142.5, v: 161 });
-    expect(points.find(point => point.label === "B").labelPosition).toEqual({ u: 322.5, v: 154 });
-    a.choose(1); points = nodes(nodes(a.tree(), "svg")[0].children, PointMarker);
-    expect(points.find(point => point.label === "A")).toMatchObject({ position: { x: 3, y: 1 }, labelPosition: { u: 255.5, v: 233 } });
-    expect(points.find(point => point.label === "B").position).toEqual({ x: 3, y: 4 });
-    const arrow = nodes(nodes(a.tree(), "svg")[0].children, VectorArrow)[0];
-    expect(arrow.start).toEqual({ x: 3, y: 1 }); expect(arrow.vector).toEqual({ x: 0, y: 3 });
+  it("shows the outward reference, swapped destination and BA notation for the return", () => {
+    const a = illustration(); a.choose(3); const html = a.html();
+    expect(html).toContain("discover-reference"); expect(html).toContain('\\overrightarrow{BA}');
+    const points = nodes(a.tree(), PointMarker);
+    expect(points.find(p => p.label === "A")).toMatchObject({ color: "horizontal", radius: 14 });
+    expect(points.find(p => p.label === "B")).toMatchObject({ color: "inherit", radius: 7 });
   });
-  it("preserves the current illustration across close/reopen and rejects hidden tile input", () => {
-    const a = illustration(); a.choose(2); const before = a.html(); a.close(); a.choose(0);
-    expect(a.html()).toBe(before); a.reopen(); expect(a.html()).toBe(before);
-    a.choose(1); expect(nodes(a.tree(), "svg")[0]["aria-label"]).toContain("Vertical displacement");
+  it("preserves manual state across close/reopen and blocks hidden controls and Continue", () => {
+    const a = illustration(); a.choose(2); const before = a.html(); a.close(); a.choose(0); a.click("Play"); a.click("Continue");
+    expect(a.html()).toBe(before); expect(a.player.play).not.toHaveBeenCalled(); expect(a.onContinue).not.toHaveBeenCalled();
+    a.reopen(); a.click("Continue"); expect(a.onContinue).toHaveBeenCalledOnce();
   });
-  it("preserves activity-wide reset and exposes Continue only when the host supplies a usable action", () => {
-    const next = vi.fn(), a = illustration(next);
-    a.choose(2); const actions = nodes(a.tree(), "button").filter(button => button["aria-pressed"] === undefined);
-    actions.find(button => button.children === "Continue").onClick(); expect(next).toHaveBeenCalledOnce();
-    actions.find(button => button.children === "Start over").onClick(); expect(a.onReset).toHaveBeenCalledOnce();
-    a.close(); for (const action of actions) action.onClick(); expect(next).toHaveBeenCalledOnce(); expect(a.onReset).toHaveBeenCalledOnce();
+  it("settles reduced motion to a complete current scene, preserves manual examples and cleans up", () => {
+    const listeners = new Set<() => void>(); const motion = { matches: true, addEventListener: (_: string, fn: () => void) => listeners.add(fn), removeEventListener: (_: string, fn: () => void) => listeners.delete(fn) };
+    vi.stubGlobal("window", { matchMedia: () => motion });
+    const a = illustration(); a.frame(0.3); a.commitMotion();
+    expect(blue(a).vector).toEqual({ x: 0, y: 5 }); expect(a.html()).not.toContain('aria-label="Explanation playback"');
+    a.choose(3); expect(blue(a).vector).toEqual({ x: -4, y: 3 });
+    motion.matches = false; for (const fn of listeners) fn(); expect(a.player.play).not.toHaveBeenCalled();
+    const late = [...listeners][0]; a.unmount(); expect(listeners.size).toBe(0); a.player.seek.mockClear(); late(); expect(a.player.seek).not.toHaveBeenCalled();
   });
 });

@@ -13,6 +13,8 @@ export type DisplacementChallenge =
       readonly kind: "endpoints";
       readonly start: Readonly<Vector2>;
       readonly end: Readonly<Vector2>;
+      /** Predict the return B→A rather than repeat the outward journey A→B. */
+      readonly reverseJourney?: boolean;
     }
   | {
       readonly id: string;
@@ -49,8 +51,9 @@ export const vectorDisplacementActivities: readonly VectorDisplacementActivity[]
     id: "A1", title: "Discover displacement", learningObjectiveIds: ["LO-01", "LO-02"],
     challenges: [
       { id: "A1-C1", kind: "endpoints", start: { x: 1, y: 2 }, end: { x: 5, y: 2 } },
-      { id: "A1-C2", kind: "endpoints", start: { x: 3, y: 1 }, end: { x: 3, y: 4 } },
-      { id: "A1-C3", kind: "endpoints", start: { x: 1, y: 1 }, end: { x: 4, y: 3 } },
+      { id: "A1-C2", kind: "endpoints", start: { x: -2, y: -2 }, end: { x: -2, y: 3 } },
+      { id: "A1-C3", kind: "endpoints", start: { x: -2, y: 2 }, end: { x: 2, y: -1 } },
+      { id: "A1-C4", kind: "endpoints", start: { x: -2, y: 2 }, end: { x: 2, y: -1 }, reverseJourney: true },
     ],
   },
   {

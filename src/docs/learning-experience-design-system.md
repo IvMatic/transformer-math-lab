@@ -1,5 +1,23 @@
 # Learning experience design system
 
+Current Group 1 implementation (December 11, 2026): preserve the Stage 3 palette and
+Geist typography. Movement is followed by horizontal, vertical, diagonal and return
+predictions. Check precedes the animation of the actual submitted geometry, including
+incorrect answers; evaluation follows the reveal. One central animated explanation
+connects the group, with optional playback and static manual examples. It introduces
+no component calculations or additional assessment. The older phase/activity records
+below are historical where they differ from the consolidated handover.
+
+Group 1 uses centered vertical composition, a 460px maximum plane and centered 200px
+primary actions at the default root size. The reset is a subtle flat text-and-arrow
+control near the answer controls; Close is a named minimal icon with a 44px target.
+Use modest question typography, compact rectangular answer tiles and consistent spacing.
+The Brilliant reference informs proportions only: preserve the original palette and
+avoid shadows, gradients, pills, decorative cards and unnecessary borders. Natural scrolling, original
+feedback colors and keyboard controls remain available. Math reuse is future work;
+no Math content or new activity framework is implemented. Current device/AT verification
+is pending; automated and prior owner-reported checks must remain distinguished.
+
 The owner's approved handwritten design is the product reference. Use **Think → Design
 → Build → Verify** and the [learning architecture](learning-architecture.md). The current
 website contains Movement and Discover displacement, including its visual concept explanation, in Explore. Math and

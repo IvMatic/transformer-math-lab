@@ -1,5 +1,62 @@
 # Learning architecture
 
+Status: Group 1 implementation prepared for owner browser review on December 11, 2026.
+
+## Current Group 1 implementation
+
+This section supersedes the older Stage 2/3 implementation descriptions below. Those
+sections remain checkpoint history, including their original verification records.
+The December 11 consolidated handover and the owner's original-palette correction
+govern current development. No rejected Stage 4 implementation was restored.
+
+Explore now connects five experiences: unchanged Movement; horizontal displacement
+(1,2)→(5,2); vertical displacement (−2,−2)→(−2,3); diagonal displacement
+(−2,2)→(2,−1); and returning along that diagonal from B to A. These cover all four
+quadrants and movement across both axes. Group 1 asks for geometric recognition,
+not numerical component calculations. Legacy A2/A3/A4 mathematical banks remain
+preserved with tests but are not registered or the current curriculum specification.
+
+Two existing mounted owners implement this sequence: Movement and Discover displacement.
+The latter owns four journeys and its concept stage. Check freezes the selected arrow
+and its evaluation. Both correct and incorrect arrows reveal their own ordered endpoints
+for nominally 700 ms, then present feedback. Incorrect geometry remains until explicit
+Try again; the selection is retained. Challenge, run, stage and attempt guards reject
+obsolete actions. Reset restarts the four displacement journeys while retaining Movement;
+closing/reopening retains mounted state. Reduced motion or reveal interruption settles
+to the same submitted final geometry, without resuming automatically.
+
+The shared Cartesian plane has fixed bounds [−6,6] on both axes, equal scaling, unit
+squares/ticks and numerical labels every two units to avoid origin-label collisions.
+The canvas is at most 28.75rem (460px at the default root size). Primary actions share
+12.5rem width (200px), including Movement. The flat Start over text-and-arrow control
+sits near the answer controls, and a named minimal Close icon has a 44px target.
+Question typography is a restrained 16–18px; answer tiles are compact and rectangular. Original colors, Geist typography, natural scrolling,
+keyboard alternatives and the existing scientific identity are retained.
+
+Understanding displacement follows the fifth experience. One central scene reuses
+all four journeys, including reversal; a pure timeline-to-scene function drives labels,
+a moving point and arrows. Playback is optional, with Play/Pause/Replay and four native
+manual example controls. Reduced motion presents complete static examples. Hidden-panel
+and document interruptions use the retained adapter's pause-without-auto-resume policy.
+The mathematical scene and illustrations can later support Math without introducing a
+content registry or implementing Math now.
+
+Progress counts assessed experiences against the approved 13-experience lesson:
+Movement contributes one and the four journeys contribute four. Concept exploration
+adds no extra assessment. Its final Continue closes Explore through the native dialog,
+restores lesson-entry focus via the existing workspace lifecycle, and preserves 5/13.
+It does not mark the lesson complete or expose Group 2. Math/Transformer remain empty.
+
+Automated verification after the flat visual refinement: 992 tests across 46 files and production build passed. Tests
+combine pure mathematics, SSR and mocked hook/lifecycle contracts; they are not actual
+browser, native touch, focus, Strict Mode or assistive-technology certification.
+Current browser automation is unavailable. Desktop/iPad/iPhone layout, label readability,
+keyboard/touch interaction, reset/interruption, reduced motion and final return/focus
+need owner review. Existing VoiceOver, formal contrast/WCAG and touch-only non-dragging
+alternative limitations remain open; historical browser results do not verify this change.
+
+## Historical Stage 3 baseline
+
 Status: Task 016 Stage 3 implemented and reviewed for a local development checkpoint.
 The structural reset and lesson entry remain implemented. Explore contains Movement and
 Discover displacement (three challenges followed by an integrated visual concept explanation).

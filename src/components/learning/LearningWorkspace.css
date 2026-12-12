@@ -43,6 +43,9 @@ dialog.learning-workspace {
   gap: clamp(0.5rem, 1.25vh, 1rem); gap: clamp(0.5rem, 1.25dvh, 1rem);
 }
 [data-workspace="explore"] .learning-workspace-empty { margin: auto; }
+[data-workspace="explore"][data-has-activities="true"] .learning-workspace-header h2 { font-size: 1rem; font-weight: 500; }
+body [data-has-activities="true"] .learning-workspace-close { display: inline-flex; align-items: center; justify-content: center; width: var(--touch-target); height: var(--touch-target); padding: 0; border-radius: 0; background: transparent; color: var(--color-muted); }
+body [data-has-activities="true"] .learning-workspace-close:hover { background: var(--color-control); color: var(--color-text); }
 .learning-workspace-empty { color: var(--color-muted); }
 .learning-workspace-navigation { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-sm); }
 .learning-workspace[data-enhanced="false"] { position: static; width: 100%; height: auto; margin-block: var(--space-xl); overflow: visible; }

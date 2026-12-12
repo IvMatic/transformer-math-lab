@@ -1,5 +1,16 @@
 # Design system
 
+Group 1 flat workspace direction (December 11, 2026): use the existing exact palette
+and Geist typography. The supplied Brilliant reference informs layout/proportions only;
+its dark theme, rounded containers, shadows and reward UI are not adopted. Use modest
+16–18px question headings, a prominent 28.75rem canvas and centered 12.5rem primary
+actions (460px/200px with a 16px root). Answer tiles and all interface controls remain
+flat and rectangular. A subtle Start over text-and-arrow control sits near the answers;
+the minimal Close icon retains a 44px target and an accessible name. No new numerical
+activities are introduced. Natural scrolling and the existing keyboard focus cues are
+preserved. Current physical-browser review remains outstanding; implementation and
+automated tests do not establish accessibility compliance.
+
 Current architecture: lesson entry buttons open dedicated Explore, Math and Transformer
 workspaces. Explore contains Activity 01 — Movement; Math and Transformer are empty. The owner's approved handwritten
 design governs layout; see [learning architecture](learning-architecture.md). Existing

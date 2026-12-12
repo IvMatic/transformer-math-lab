@@ -1,1 +1,11 @@
 .vector-explore-sequence { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+/* Group 1 presentation only: shared proportions without changing activity logic. */
+.vector-explore-sequence .explore-activity-layout { gap: var(--space-lg); padding-block: var(--space-md); }
+.vector-explore-sequence .explore-activity-main { max-width: 40rem; gap: var(--space-sm); justify-content: flex-start; }
+.vector-explore-sequence .explore-activity-main > h3 { max-width: 38rem; font-size: clamp(1rem, 1.5vw, 1.125rem); font-weight: 500; line-height: 1.5; letter-spacing: 0; }
+.vector-explore-sequence .displacement-concept .explore-activity-main > h3 { font-weight: 600; }
+.vector-explore-sequence .explore-activity-primary { grid-column: 1 / -1; width: 12.5rem; }
+.vector-explore-sequence .explore-activity-controls { justify-content: flex-end; max-width: 26rem; margin-inline: auto; }
+.vector-explore-sequence :is(.movement-help, .discover-caption) { margin-block: var(--space-xs); color: var(--color-muted); font-size: 0.875rem; line-height: 1.5; }
+body .vector-explore-sequence button:is(.movement-reset, .discover-reset) { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); min-height: var(--touch-target); padding: var(--space-xs); border-radius: 0; background: transparent; color: var(--color-muted); font-size: 0.875rem; line-height: 1.5; }
+body .vector-explore-sequence button:is(.movement-reset, .discover-reset):hover { background: var(--color-control); color: var(--color-text); }

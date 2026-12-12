@@ -14,8 +14,12 @@ export interface CartesianPlaneProps {
   domain: CartesianDomain;
   coordinates: CartesianConfig;
   gridInterval?: number;
+  /** Numerical labels may be sparser than the grid/ticks for small viewports. */
+  labelInterval?: number;
   showGrid?: boolean;
   showAxes?: boolean;
+  /** Conventional positive-x/positive-y arrowheads, opt-in for existing consumers. */
+  showAxisArrowheads?: boolean;
   showTicks?: boolean;
   showLabels?: boolean;
   axisLabels?: { x: string; y: string };
@@ -32,13 +36,15 @@ export interface CartesianPlaneProps {
  * The caller supplies the enclosing SVG's accessible name and enough label margin.
  */
 export default function CartesianPlane({
-  domain, coordinates, gridInterval = 1,
-  showGrid = true, showAxes = true, showTicks = true, showLabels = true,
+  domain, coordinates, gridInterval = 1, labelInterval = gridInterval,
+  showGrid = true, showAxes = true, showAxisArrowheads = false, showTicks = true, showLabels = true,
   axisLabels = { x: "x", y: "y" }, axisExtension = 0, labelInset = 0,
 }: CartesianPlaneProps) {
   const { xMin, xMax, yMin, yMax } = domain;
   const xTicks = generateTicks(xMin, xMax, gridInterval);
   const yTicks = generateTicks(yMin, yMax, gridInterval);
+  const xLabels = new Set(labelInterval === gridInterval ? xTicks : generateTicks(xMin, xMax, labelInterval));
+  const yLabels = new Set(labelInterval === gridInterval ? yTicks : generateTicks(yMin, yMax, labelInterval));
   if (!Number.isFinite(axisExtension) || axisExtension < 0 ||
       !Number.isFinite(labelInset) || labelInset < 0) {
     throw new RangeError("Axis extension and label inset must be finite and nonnegative.");
@@ -70,11 +76,15 @@ export default function CartesianPlane({
       </g>}
       {xAxis && <line className="cartesian-plane-axis" x1={left} y1={origin.v} x2={right} y2={origin.v} />}
       {yAxis && <line className="cartesian-plane-axis" x1={origin.u} y1={top} x2={origin.u} y2={bottom} />}
+      {xAxis && showAxisArrowheads && <path className="cartesian-plane-axis cartesian-plane-axis-arrowhead"
+        d={`M ${right - 8} ${origin.v - 4} L ${right} ${origin.v} L ${right - 8} ${origin.v + 4}`} />}
+      {yAxis && showAxisArrowheads && <path className="cartesian-plane-axis cartesian-plane-axis-arrowhead"
+        d={`M ${origin.u - 4} ${top + 8} L ${origin.u} ${top} L ${origin.u + 4} ${top + 8}`} />}
       {xAxis && xTicks.filter((x) => x !== 0).map((x) => {
         const { u } = mathToSvg({ x, y: 0 }, coordinates);
         return <g key={x}>
           {showTicks && <line className="cartesian-plane-axis" x1={u} y1={origin.v - 3} x2={u} y2={origin.v + 3} />}
-          {showLabels && x >= xMin + labelInset && x <= xMax - labelInset &&
+          {showLabels && xLabels.has(x) && x >= xMin + labelInset && x <= xMax - labelInset &&
             <text className="cartesian-plane-label" x={u} y={origin.v + 15} textAnchor="middle">{x}</text>}
         </g>;
       })}
@@ -82,7 +92,7 @@ export default function CartesianPlane({
         const { v } = mathToSvg({ x: 0, y }, coordinates);
         return <g key={y}>
           {showTicks && <line className="cartesian-plane-axis" x1={origin.u - 3} y1={v} x2={origin.u + 3} y2={v} />}
-          {showLabels && y >= yMin + labelInset && y <= yMax - labelInset &&
+          {showLabels && yLabels.has(y) && y >= yMin + labelInset && y <= yMax - labelInset &&
             <text className="cartesian-plane-label" x={origin.u - 10} y={v + 4} textAnchor="end">{y}</text>}
         </g>;
       })}

@@ -78,7 +78,7 @@ function workspace(supported = true, props: Parameters<typeof LearningWorkspace>
     click(label: string) {
       const index = WORKSPACES.findIndex(item => item.title === label);
       const root = index >= 0 ? flush() : nodes(flush(), "dialog").find(props => props['data-workspace'] === states[0])?.children;
-      const button = nodes(root, "button").find(props => index >= 0 ? props['data-open-workspace'] === WORKSPACES[index].id : props.children === label);
+      const button = nodes(root, "button").find(props => index >= 0 ? props['data-open-workspace'] === WORKSPACES[index].id : (props["aria-label"] ?? props.children) === label);
       if (button && !button.disabled) button.onClick?.(); flush();
     },
     escape() { const preventDefault = vi.fn(); nodes(flush(), "dialog").find(props => props['data-workspace'] === states[0]).onCancel({ preventDefault }); flush(); return preventDefault; },
@@ -169,6 +169,25 @@ describe("Empty learning workspace structure", () => {
       const frame = (html: string) => html.split(`data-workspace="${id}"`)[1].split('</dialog>')[0];
       expect(frame(supplied)).toBe(frame(empty));
     }
+  });
+  it('uses a named native Close icon only for the active-learning Explore frame', () => {
+    const w = workspace(true, { explore: <p>Current Group 1 activity</p> }); w.click('Explore');
+    const frames = nodes(w.tree(), 'dialog');
+    const close = nodes(frames[0].children, 'button').find(button => button['aria-label'] === 'Close');
+    expect(close).toMatchObject({ type: 'button', className: 'learning-workspace-close', title: 'Close' });
+    expect(nodes(close.children, 'svg')[0]).toMatchObject({ 'aria-hidden': 'true', focusable: 'false' });
+    expect(frames[0]['data-has-activities']).toBe(true);
+    for (const frame of frames.slice(1)) {
+      expect(frame['data-has-activities']).toBeUndefined();
+      expect(nodes(frame.children, 'button').some(button => button.children === 'Close')).toBe(true);
+    }
+    w.click('Close'); expect(w.active).toBeNull(); expect(w.entries[0].focus).toHaveBeenCalled();
+  });
+  it('keeps the Close icon as an accessible return link without dialog support', () => {
+    const w = workspace(false, { explore: <p>Current Group 1 activity</p> });
+    const frame = nodes(w.tree(), 'dialog')[0], close = nodes(frame.children, 'a').find(link => link['aria-label'] === 'Close');
+    expect(close.href).toMatch(/-entries$/); expect(close.className).toBe('learning-workspace-close');
+    expect(nodes(close.children, 'svg')[0]['aria-hidden']).toBe('true');
   });
   it('retains the supplied Explore body and lesson progress across Close and re-entry', () => {
     const explore = <div data-test-activity="retained">Current activity state</div>;

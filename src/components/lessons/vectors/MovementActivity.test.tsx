@@ -44,7 +44,7 @@ function activity(props: Parameters<typeof MovementActivity>[0] = {}) {
   return { tree, state: () => state, root, cancel, down, svgRef, effect: () => effect,
     html: () => renderToStaticMarkup(tree()),
     reportCompletion() { tree(); effects[0](); },
-    click(label: string) { nodes(tree(), "button").find(node => node.children === label).onClick(); },
+    click(label: string) { nodes(tree(), "button").find(node => node["aria-label"] === label || node.children === label).onClick(); },
     keyboard(key: string) {
       tree(); const options = vi.mocked(useDirectionalKeyboard).mock.calls.at(-1)![0];
       options.onMove(directionalDisplacement(directionForKey(key)!, options.step!));
@@ -84,7 +84,7 @@ describe("Movement activity", () => {
     expect((html.match(/class="point-marker-dot"/g) ?? [])).toHaveLength(2);
     expect(html).toContain('class="movement-destination-ring"');
     expect(html).toContain('viewBox="0 0 600 360" preserveAspectRatio="xMidYMid meet"');
-    expect(html).toContain('>Start over</button>'); expect(html).toContain('>Check</button>');
+    expect(html).toContain('aria-label="Start over"'); expect(html).toContain('>Start over</span>'); expect(html).toContain('>Check</button>');
     for (const absent of ['cartesian-plane', 'vector-arrow', '<marker', '<text', 'katex', 'Previous', 'Continue', 'correct', 'You moved from']) expect(html).not.toContain(absent);
     expect(html).toContain('data-status="none" role="status" aria-live="polite" aria-atomic="true"></div>');
   });
@@ -106,7 +106,7 @@ describe("Movement activity", () => {
   it("shows only Start over and Check, with dragging and physical arrow-key instructions", () => {
     const a = activity(), html = a.html();
     expect(html).toContain("Drag the point or use the arrow keys.");
-    expect(nodes(a.tree(), "button").map(button => button.children)).toEqual(["Start over", "Check"]);
+    expect(nodes(a.tree(), "button").map(button => button["aria-label"] ?? button.children)).toEqual(["Start over", "Check"]);
     expect(html).not.toContain("data-directional-controls"); expect(html).not.toContain("data-direction=");
     expect(html).not.toContain('type="range"'); expect(html).not.toContain("<details");
     expect(html).toContain("The orange destination is to the right and above the blue point.");

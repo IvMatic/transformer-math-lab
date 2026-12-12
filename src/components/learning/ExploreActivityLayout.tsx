@@ -7,7 +7,7 @@ export interface ExploreActivityLayoutProps {
   children: ReactNode;
   controls?: ReactNode;
   feedback?: ActivityFeedbackValue | null;
-  primaryAction?: Readonly<{ label: "Check" | "Continue"; onClick: () => void }>;
+  primaryAction?: Readonly<{ label: "Check" | "Continue" | "Try again"; onClick: () => void; disabled?: boolean }>;
   onPrevious?: () => void;
 }
 
@@ -25,7 +25,7 @@ export default function ExploreActivityLayout({ instruction, children, controls,
     </div>
     {(primaryAction || onPrevious) && <footer className="explore-activity-navigation">
       {onPrevious && <button className="explore-activity-previous" type="button" onClick={onPrevious}>Previous activity</button>}
-      {primaryAction && <button className="explore-activity-primary" type="button" onClick={primaryAction.onClick}>{primaryAction.label}</button>}
+      {primaryAction && <button className="explore-activity-primary" type="button" disabled={primaryAction.disabled} onClick={primaryAction.onClick}>{primaryAction.label}</button>}
     </footer>}
   </section>;
 }

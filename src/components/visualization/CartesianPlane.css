@@ -8,6 +8,10 @@
   stroke-width: 1.3;
 }
 
+.cartesian-plane-axis-arrowhead {
+  fill: none;
+}
+
 .cartesian-plane-label {
   fill: var(--math-axis);
   font-size: 10px;

@@ -1,13 +1,36 @@
 # Visualization and animation architecture
 
-Status: reusable mathematical/animation foundation retained through the clean structural
-reset. Explore Movement reuses PointMarker; Discover displacement also composes
-CartesianPlane and VectorArrow. Both reuse coordinate transformations and the pointer
-hook, plus activity-scoped keyboard handling. Discover's D016-13 correct-answer feedback
-also uses displacementReveal and useAnimationPlayback for a 700 ms linear arrow reveal,
-with a static final scene for reduced motion or interruptions. Reusable directional
-controls remain available but are not rendered in Movement after D016-10. Math and Transformer remain empty. See
-[learning architecture](learning-architecture.md).
+Status: Group 1 implementation prepared for owner browser review. The retained
+mathematical/animation foundation now supports all four displacement predictions and
+one central explanatory scene, alongside unchanged Movement. Correct and incorrect
+submissions use the same validated reveal lifecycle. Math and Transformer remain empty.
+See [learning architecture](learning-architecture.md) for current scope and verification.
+
+## Current Group 1 integration — December 11, 2026
+
+The four displacement challenges now share immutable selected-arrow submission and
+700ms reveal behavior for correct and incorrect answers. Evaluation is shown only
+after the submitted scene is observable. Incorrect arrows keep their actual endpoints;
+return predictions validate B→A. Reset/hidden/reduced-motion safeguards and generation
+identities remain local to the activity; the shared playback engine is unchanged.
+
+`displacementConceptScene` supplies pure mathematical scenes for four recognizable
+examples on an optional 8000ms explanatory timeline. Each quarter reveals then holds
+one example; exact quarter boundaries show the preceding complete example for manual
+selection. Discrete example changes do not depict a journey between different examples.
+The React explanation provides manual selection, playback and progressive labels.
+Reduced motion uses complete static examples; normal visibility interruptions pause.
+
+`displacementPlane.ts` shares fixed [−6,6] domains, origin (220,220), uniform scale 30,
+a 440×440 viewBox and two-unit numerical-label spacing over a unit grid. CartesianPlane's
+axis arrowheads and independent label interval are opt-in and retain existing defaults.
+Adaptive A/B/O placement reserves full submitted arrow geometry, the outward reference
+when returning, axes and conservative envelopes for 18-unit axis text. Original palette
+and typography are unchanged. The older 420×360 placement default remains compatible.
+
+The older Stage 3 descriptions below record the prior correct-only reveal and layout.
+They do not describe the current Group 1 curriculum. Actual browser/device and AT
+verification of this integration remains outstanding; mocked tests do not establish it.
 
 ## Retained stack and capabilities
 

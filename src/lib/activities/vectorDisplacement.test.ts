@@ -19,9 +19,9 @@ function positions(challenge: DisplacementChallenge): readonly Readonly<Vector2>
 }
 
 describe("Task 016 lesson-local displacement definitions", () => {
-  it("keeps four activities in the approved order with the 3 + 4 + 2 + 2 distribution", () => {
+  it("keeps four activities in the approved order with the 4 + 4 + 2 + 2 distribution", () => {
     expect(vectorDisplacementActivities.map(activity => [activity.id, activity.title, activity.challenges.length])).toEqual([
-      ["A1", "Discover displacement", 3], ["A2", "Describe displacement", 4],
+      ["A1", "Discover displacement", 4], ["A2", "Describe displacement", 4],
       ["A3", "Different paths, same displacement", 2], ["A4", "Back to the beginning", 2],
     ]);
   });
@@ -30,13 +30,13 @@ describe("Task 016 lesson-local displacement definitions", () => {
       ["LO-01", "LO-02"], ["LO-03", "LO-04"], ["LO-05", "LO-06"], ["LO-07"],
     ]);
   });
-  it("has exactly eleven unique stable challenge identifiers in order", () => {
+  it("has exactly twelve unique stable challenge identifiers in order", () => {
     const ids = challenges.map(challenge => challenge.id);
     expect(ids).toEqual([
-      "A1-C1", "A1-C2", "A1-C3", "A2-C1", "A2-C2", "A2-C3", "A2-C4",
+      "A1-C1", "A1-C2", "A1-C3", "A1-C4", "A2-C1", "A2-C2", "A2-C3", "A2-C4",
       "A3-C1", "A3-C2", "A4-C1", "A4-C2",
     ]);
-    expect(new Set(ids).size).toBe(11);
+    expect(new Set(ids).size).toBe(12);
   });
   it("uses integer mathematical coordinates throughout", () => {
     for (const point of challenges.flatMap(positions)) {
@@ -56,8 +56,8 @@ describe("Task 016 lesson-local displacement definitions", () => {
   // definitions under test. All coordinates here are small exact integers.
   it.each([
     ["A1-C1", { x: 1, y: 2 }, { x: 5, y: 2 }, { x: 4, y: 0 }],
-    ["A1-C2", { x: 3, y: 1 }, { x: 3, y: 4 }, { x: 0, y: 3 }],
-    ["A1-C3", { x: 1, y: 1 }, { x: 4, y: 3 }, { x: 3, y: 2 }],
+    ["A1-C2", { x: -2, y: -2 }, { x: -2, y: 3 }, { x: 0, y: 5 }],
+    ["A1-C3", { x: -2, y: 2 }, { x: 2, y: -1 }, { x: 4, y: -3 }],
     ["A2-C1", { x: 1, y: 1 }, { x: 5, y: 3 }, { x: 4, y: 2 }],
     ["A2-C2", { x: 6, y: 1 }, { x: 2, y: 4 }, { x: -4, y: 3 }],
     ["A2-C3", { x: 3, y: 5 }, { x: 3, y: 2 }, { x: 0, y: -3 }],
@@ -69,6 +69,9 @@ describe("Task 016 lesson-local displacement definitions", () => {
     expect(displacementBetween(challenge.start, challenge.end)).toEqual(expected);
   });
 
+  it("reuses the diagonal endpoints for a return prediction, without inventing a second journey", () => {
+    expect(challengeWithId("A1-C4")).toEqual({ id: "A1-C4", kind: "endpoints", start: { x: -2, y: 2 }, end: { x: 2, y: -1 }, reverseJourney: true });
+  });
   it("preserves both A3-C1 paths and derives the same displacement from their endpoints", () => {
     const challenge = challengeWithId("A3-C1");
     expect(challenge).toEqual({

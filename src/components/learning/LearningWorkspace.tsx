@@ -82,15 +82,19 @@ export default function LearningWorkspace({ backLink, explore, exploreProgress =
       })}
     </div>
     {backLink && <a className="learning-workspace-back" href={backLink.href}>Back to {backLink.title}</a>}
-    {WORKSPACES.map((workspace, index) => <dialog key={workspace.id} id={`${id}-${workspace.id}`} className="learning-workspace"
+    {WORKSPACES.map((workspace, index) => {
+      const activityWorkspace = workspace.id === "explore" && !!explore;
+      const closeContent = activityWorkspace ? <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" /></svg> : "Close";
+      return <dialog key={workspace.id} id={`${id}-${workspace.id}`} className="learning-workspace"
       ref={node => { dialogs.current[index] = node; }} data-workspace={workspace.id} data-enhanced={enhanced}
       open={!enhanced || undefined} hidden={enhanced && active !== workspace.id}
-      aria-labelledby={`${id}-${workspace.id}-heading`}
+      aria-labelledby={`${id}-${workspace.id}-heading`} data-has-activities={activityWorkspace || undefined}
       onCancel={event => { event.preventDefault(); close(); }}
       onClose={event => { if (!event.currentTarget.open) setActive(current => current === workspace.id ? null : current); }}>
       <div className="learning-workspace-inner">
         <header className="learning-workspace-header">
-          {enhanced ? <button type="button" onClick={close}>Close</button> : <a href={`#${id}-entries`}>Close</a>}
+          {enhanced ? <button className={activityWorkspace ? "learning-workspace-close" : undefined} type="button" aria-label={activityWorkspace ? "Close" : undefined} title={activityWorkspace ? "Close" : undefined} onClick={close}>{closeContent}</button>
+            : <a className={activityWorkspace ? "learning-workspace-close" : undefined} aria-label={activityWorkspace ? "Close" : undefined} title={activityWorkspace ? "Close" : undefined} href={`#${id}-entries`}>{closeContent}</a>}
           <h2 id={`${id}-${workspace.id}-heading`} tabIndex={-1} ref={node => { headings.current[index] = node; }}>{workspace.title}</h2>
         </header>
         {workspace.id === "explore" && <progress className="learning-workspace-progress" value={exploreProgress.value} max={exploreProgress.max} aria-label="Activity progress" aria-describedby={explore ? undefined : `${id}-explore-empty`} />}
@@ -104,6 +108,6 @@ export default function LearningWorkspace({ backLink, explore, exploreProgress =
           </> : enhanced ? <button type="button" onClick={close}>Back</button> : <a href={`#${id}-entries`}>Back</a>}
         </footer>}
       </div>
-    </dialog>)}
+    </dialog>; })}
   </div>;
 }
