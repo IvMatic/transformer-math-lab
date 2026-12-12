@@ -1,32 +1,32 @@
 ---
+import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { curriculumSections, subjectPaths } from "../lib/curriculum";
+import { ArrowIcon, SubjectGlyph } from "../components/platform/PlatformIcons";
+import { curriculumSections, subjectPaths, subjectDescriptions, sortLessons } from "../lib/curriculum";
+const lessons = sortLessons(await getCollection("lessons"));
+const first = lessons[0];
 ---
 
-<BaseLayout title="Home">
+<BaseLayout title="Home" pageType="home">
   <div class="homepage">
-    <div class="homepage-heading">
-      <h1>Transformer Math Lab</h1>
-      <p class="product-tagline">Learn for fun.</p>
-    </div>
+    <h1>Learn the math<br />behind transformers.</h1>
+    <p class="homepage-introduction">Small interactive exercises, from a single vector to a full transformer block.</p>
+    {first && <a class="continue-learning" href={`/learn/${first.id}/`}>
+      <div><p class="continue-learning-label">Continue · {first.data.section}</p><p class="continue-learning-title">{first.data.title}</p></div>
+      <ArrowIcon />
+    </a>}
     <section class="homepage-subjects" aria-labelledby="subjects-heading">
       <h2 id="subjects-heading">Subjects</h2>
-      <ul class="subject-grid">
-        {curriculumSections.map(subject => <li><a class="subject-card" href={subjectPaths[subject]}>{subject}</a></li>)}
+      <ul class="platform-subject-grid">
+        {curriculumSections.map(subject => {
+          const count = lessons.filter(lesson => lesson.data.section === subject).length;
+          return <li><a class="platform-subject-card" href={subjectPaths[subject]}>
+            <div class="platform-subject-top"><SubjectGlyph /><span class="platform-subject-availability">{count} {count === 1 ? "lesson" : "lessons"}</span></div>
+            <div><p class="platform-subject-title">{subject}</p><p class="platform-subject-summary">{subjectDescriptions[subject]}</p></div>
+            <div class="platform-availability-bar" aria-hidden="true"><span style={`width: ${count ? 100 : 0}%`}></span></div>
+          </a></li>;
+        })}
       </ul>
     </section>
   </div>
 </BaseLayout>
-
-<style>
-  /* Override shared top padding only when this homepage is the main content. */
-  :global(.site-main:has(> .homepage)) { padding-top: var(--space-2xl); }
-  .homepage { display: grid; gap: var(--space-2xl); }
-  .homepage-heading { display: grid; gap: calc(var(--space-xs) / 2); }
-  .homepage-subjects { display: grid; gap: var(--space-md); }
-  .homepage h1, .homepage h2, .product-tagline { margin: 0; }
-  .product-tagline { color: var(--color-muted); }
-  .subject-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-lg); padding: 0; margin: 0; list-style: none; }
-  .subject-grid li { min-width: 0; margin: 0; }
-  .subject-card { display: block; padding: var(--space-lg); font-weight: 600; overflow-wrap: break-word; }
-</style>

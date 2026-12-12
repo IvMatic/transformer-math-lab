@@ -1,22 +1,19 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "../../../../../layouts/BaseLayout.astro";
-const lessons = await getCollection("lessons", lesson => lesson.id === "linear-algebra/vectors");
+import { ArrowIcon, SubjectGlyph } from "../../../../../components/platform/PlatformIcons";
+import { sortLessons } from "../../../../../lib/curriculum";
+const lessons = sortLessons(await getCollection("lessons", lesson => lesson.id === "linear-algebra/vectors"));
 ---
 
 <BaseLayout title="Vectors">
-  <nav aria-label="Breadcrumb"><ol>
-    <li><a href="/">Home</a></li><li><span aria-hidden="true">/</span><a href="/learn/linear-algebra/">Linear Algebra</a></li>
-    <li><span aria-hidden="true">/</span><span aria-current="page">Vectors</span></li>
-  </ol></nav>
-  <h1>Vectors</h1>
-  <section aria-labelledby="lessons-heading">
-    <h2 id="lessons-heading">Lessons</h2>
-    <ol class="lesson-list">{lessons.map(lesson => <li><a class="lesson-row" href={`/learn/${lesson.id}/`}>{lesson.data.title}</a></li>)}</ol>
-  </section>
+  <a class="platform-back" href="/learn/linear-algebra/"><ArrowIcon direction="left" />Linear Algebra</a>
+  <div class="course-heading"><SubjectGlyph /><h1>Vectors</h1></div>
+  <p class="course-summary">Choose a lesson to explore vectors.</p>
+  <ol class="course-map" aria-label="Lessons">
+    {lessons.map(lesson => <li><a class="course-row" href={`/learn/${lesson.id}/`}>
+      <div class="course-row-copy"><p class="course-row-title">{lesson.data.title}</p><p class="course-row-summary">{lesson.data.description}</p></div>
+      <ArrowIcon />
+    </a></li>)}
+  </ol>
 </BaseLayout>
-
-<style>
-  .lesson-list { max-width: var(--reading-width); }
-  .lesson-row { display: block; padding: var(--space-md); font-weight: 600; }
-</style>

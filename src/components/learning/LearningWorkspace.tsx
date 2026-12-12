@@ -1,10 +1,11 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowIcon, WorkspaceGlyph } from "../platform/PlatformIcons";
 import "./LearningWorkspace.css";
 
 export const WORKSPACES = [
-  { id: "explore", title: "Explore", description: "Build intuition through interactive challenges and visual discoveries." },
-  { id: "math", title: "Math", description: "Understand definitions, mathematical properties and derivations." },
-  { id: "transformer", title: "Transformer", description: "Discover how vectors are used inside Transformers." },
+  { id: "explore", title: "Explore", verb: "Discover", description: "Build intuition through interactive challenges and visual discoveries." },
+  { id: "math", title: "Math", verb: "Understand", description: "Understand definitions, mathematical properties and derivations." },
+  { id: "transformer", title: "Transformer", verb: "Investigate", description: "Discover how vectors are used inside Transformers." },
 ] as const;
 type WorkspaceId = typeof WORKSPACES[number]["id"];
 
@@ -63,24 +64,31 @@ export default function LearningWorkspace({ backLink, explore, exploreProgress =
 
   const close = () => setActive(null);
   return <div className="learning-workspace-host" ref={hostRef}>
-    <div id={`${id}-entries`} className="learning-workspace-entries" role="group" aria-label="Learning workspaces">
+    <ol id={`${id}-entries`} className="learning-workspace-entries" aria-label="Learning workspaces">
       {WORKSPACES.map((workspace, index) => {
         const titleId = `${id}-${workspace.id}-entry-title`;
         const descriptionId = `${id}-${workspace.id}-entry-description`;
         const content = <>
-          <span className="workspace-entry-title" id={titleId}>{workspace.title}</span>
-          <span className="workspace-entry-description" id={descriptionId}>{workspace.description}</span>
-          <span className="workspace-entry-open" aria-hidden="true">Open <span>→</span></span>
+          <WorkspaceGlyph id={workspace.id} />
+          <span className="workspace-entry-copy">
+            <span className="workspace-entry-heading">
+              <span className="workspace-entry-number" aria-hidden="true">0{index + 1}</span>
+              <span className="workspace-entry-title" id={titleId}>{workspace.title}</span>
+              <span className="workspace-entry-verb" aria-hidden="true">· {workspace.verb}</span>
+            </span>
+            <span className="workspace-entry-description" id={descriptionId}>{workspace.description}</span>
+          </span>
+          <span className="workspace-entry-open" aria-hidden="true"><ArrowIcon /></span>
         </>;
-        return enhanced
-          ? <button key={workspace.id} ref={node => { entries.current[index] = node; }} type="button"
+        return <li key={workspace.id}>{enhanced
+          ? <button ref={node => { entries.current[index] = node; }} type="button"
               className="workspace-entry-tile" aria-labelledby={titleId} aria-describedby={descriptionId}
               data-open-workspace={workspace.id} aria-haspopup="dialog" aria-controls={`${id}-${workspace.id}`}
               onClick={() => setActive(workspace.id)}>{content}</button>
-          : <a key={workspace.id} className="workspace-entry-tile" href={`#${id}-${workspace.id}`}
-              aria-labelledby={titleId} aria-describedby={descriptionId}>{content}</a>;
+          : <a className="workspace-entry-tile" href={`#${id}-${workspace.id}`}
+              aria-labelledby={titleId} aria-describedby={descriptionId}>{content}</a>}</li>;
       })}
-    </div>
+    </ol>
     {backLink && <a className="learning-workspace-back" href={backLink.href}>Back to {backLink.title}</a>}
     {WORKSPACES.map((workspace, index) => {
       const activityWorkspace = workspace.id === "explore" && !!explore;

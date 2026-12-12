@@ -8,7 +8,7 @@ const { title, description, section, lessonId } = Astro.props;
 const topic = lessonTopics[lessonId];
 ---
 
-<BaseLayout title={title} description={description}>
+<BaseLayout title={title} description={description} pageType="lesson">
   <article class="lesson-entry">
     <nav aria-label="Breadcrumb"><ol>
       <li><a href="/">Home</a></li>
@@ -23,8 +23,3 @@ const topic = lessonTopics[lessonId];
       : <LearningWorkspace backLink={topic} client:load />}
   </article>
 </BaseLayout>
-
-<style>
-  .lesson-entry { width: 100%; max-width: var(--site-width); min-width: 0; margin: 0 auto; }
-  .lesson-introduction { max-width: var(--reading-width); margin-bottom: var(--space-xl); }
-</style>

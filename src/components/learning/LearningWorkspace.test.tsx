@@ -98,10 +98,25 @@ describe("Empty learning workspace structure", () => {
       expect(html).toContain(description);
     }
     expect((html.match(/class="workspace-entry-open"/g) ?? [])).toHaveLength(3);
+    expect(html).toContain('<ol'); expect(html).toContain('aria-label="Learning workspaces"');
+    expect((html.match(/class="platform-glyph"/g) ?? [])).toHaveLength(3);
+    expect((html.match(/class="platform-arrow"/g) ?? [])).toHaveLength(3);
     expect(html).toContain('No activities yet.'); expect(html).toContain('No content yet.');
-    for (const absent of ['<svg', 'katex', 'data-phase', 'data-learning-activity', 'Activity 1']) expect(html).not.toContain(absent);
+    for (const absent of ['katex', 'data-phase', 'data-learning-activity', 'Activity 1']) expect(html).not.toContain(absent);
     const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+  it('presents the three workspace rows in order with decorative artwork and no invented durations', () => {
+    const w = workspace();
+    const list = nodes(w.tree(), 'ol').find(props => props['aria-label'] === 'Learning workspaces');
+    const rows = nodes(list.children, 'button');
+    expect(rows.map(row => row['data-open-workspace'])).toEqual(['explore', 'math', 'transformer']);
+    expect(rows.every(row => row.type === 'button')).toBe(true);
+    const html = renderToStaticMarkup(<LearningWorkspace />);
+    expect((html.match(/class="workspace-entry-number" aria-hidden="true">0/g) ?? [])).toHaveLength(3);
+    for (const { verb } of WORKSPACES) expect(html).toContain(`· ${verb}`);
+    expect(html).not.toMatch(/\d+ min/); expect(html).not.toContain('rounded-full');
+    expect((html.match(/aria-hidden="true" focusable="false"/g) ?? []).length).toBeGreaterThanOrEqual(6);
   });
   it.each(WORKSPACES)("opens $title alone and focuses its heading", ({ id, title }) => {
     const w = workspace(), index = WORKSPACES.findIndex(item => item.id === id);

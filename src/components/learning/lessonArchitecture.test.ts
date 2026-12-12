@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync, existsSync } from "node:fs";
+import { curriculumSections, subjectPaths, lessonTopics } from "../../lib/curriculum";
 const read = (file: string) => readFileSync(file, "utf8");
 describe("Lesson navigation and workspace composition", () => {
   it("keeps metadata for the dynamic lesson route and publishes no MDX body", () => {
@@ -12,9 +13,12 @@ describe("Lesson navigation and workspace composition", () => {
     expect(read('src/content.config.ts')).toContain('base: "./src/content/lessons"');
   });
   it("keeps the approved navigation chain and the learn redirect", () => {
-    expect(read('src/pages/index.astro')).toContain('<h1>Transformer Math Lab</h1>');
-    expect(read('src/lib/curriculum.ts')).toContain('/learn/linear-algebra/');
-    expect(read('src/pages/learn/linear-algebra/index.astro')).toContain('/learn/linear-algebra/topics/vectors/');
+    expect(curriculumSections).toEqual(['Linear Algebra']);
+    expect(subjectPaths['Linear Algebra']).toBe('/learn/linear-algebra/');
+    expect(lessonTopics['linear-algebra/vectors']).toEqual({ title: 'Vectors', href: '/learn/linear-algebra/topics/vectors/' });
+    expect(read('src/pages/index.astro')).toContain('href={subjectPaths[subject]}');
+    expect(read('src/pages/index.astro')).toContain('href={`/learn/${first.id}/`}');
+    expect(read('src/pages/learn/linear-algebra/index.astro')).toContain('href={topic.href}');
     expect(read('src/pages/learn/linear-algebra/topics/vectors/index.astro')).toContain('href={`/learn/${lesson.id}/`}');
     expect(read('astro.config.mjs')).toContain("'/learn/': '/'");
     expect(read('src/layouts/LessonLayout.astro')).toContain('<LearningWorkspace backLink={topic} client:load />');

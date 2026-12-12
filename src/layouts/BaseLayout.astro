@@ -1,17 +1,15 @@
-
 ---
 import "katex/dist/katex.min.css";
 import "../styles/global.css";
+import "../styles/platform.css";
+import { Logo } from "../components/platform/PlatformIcons";
 
 interface Props {
   title: string;
   description?: string;
+  pageType?: "home" | "course" | "lesson";
 }
-
-const {
-  title,
-  description = "Learn the mathematics behind Transformers."
-} = Astro.props;
+const { title, description = "Learn the mathematics behind Transformers.", pageType = "course" } = Astro.props;
 ---
 
 <!doctype html>
@@ -20,135 +18,21 @@ const {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
-
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" />
     <title>{title} | Transformer Math Lab</title>
   </head>
-
   <body>
     <header class="site-header">
       <div class="header-inner">
-       <a href="/" class="site-logo">
-         Transformer Math Lab
-       </a>
-
-       <nav class="site-nav" aria-label="Main navigation">
-         <a href="/">Home</a>
-       </nav>
-     </div>
-   </header>
-
-    <main class="site-main">
-      <slot />
-    </main>
-
-    <footer class="site-footer">
-      <div class="footer-inner">
-        <p>
-          Transformer Math Lab — Learn mathematics from first principles.
-        </p>
+        <a href="/" class="site-logo" aria-label="Transformer Math Lab — Home"><Logo /></a>
+        <span class="platform-xp" aria-label="0 experience points; XP tracking is not enabled">0 XP</span>
       </div>
-    </footer>
+    </header>
+    <main class:list={["site-main", `site-main--${pageType}`]}><slot /></main>
+    {pageType === "home" && <footer class="site-footer"><div class="footer-inner">
+      <p>Transformer Math Lab — Learn mathematics from first principles.</p>
+    </div></footer>}
   </body>
 </html>
-
-
-
-<style>
-  body {
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-    min-height: 100dvh;
-  }
-
-  .site-header {
-    width: 100%;
-    background: var(--color-background);
-  }
-
-  .header-inner {
-    width: 100%;
-    max-width: var(--site-width);
-    margin: 0 auto;
-    padding: 1.25rem var(--space-lg);
-
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-xl);
-  }
-
-  .site-logo {
-    color: var(--color-heading);
-    font-size: 1.2rem;
-    font-weight: 700;
-    text-decoration: none;
-  }
-
-  .site-header a.site-logo:hover:not(:focus-visible) {
-    color: var(--color-heading);
-    background: transparent;
-    text-decoration: none;
-  }
-
-  .site-nav {
-    display: flex;
-    align-items: center;
-    gap: var(--space-xl);
-  }
-
-  .site-nav a {
-    color: var(--color-text);
-    font-size: 0.95rem;
-    font-weight: 500;
-    text-decoration: none;
-  }
-
-  .site-nav a:hover {
-    color: var(--color-on-primary);
-  }
-
-  .site-main {
-    flex: 1 0 auto;
-    width: 100%;
-    max-width: var(--site-width);
-    margin: 0 auto;
-    padding: 2.5rem var(--space-lg);
-  }
-
-  .site-footer {
-    flex-shrink: 0;
-    margin-top: 4rem;
-  }
-
-  .footer-inner {
-    max-width: var(--site-width);
-    margin: 0 auto;
-    padding: var(--space-xl) var(--space-lg);
-  }
-
-  .footer-inner p {
-    color: var(--color-muted);
-    font-size: 0.85rem;
-    margin: 0;
-  }
-
-  @media (max-width: 768px) {
-    .header-inner {
-      padding: var(--space-md);
-      gap: var(--space-md);
-    }
-
-    .site-logo {
-      font-size: 1rem;
-    }
-
-    .site-nav {
-      gap: var(--space-md);
-    }
-
-    .site-main {
-      padding: var(--space-lg) var(--space-md);
-    }
-  }
-</style>

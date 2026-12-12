@@ -1,17 +1,20 @@
 ---
+import { getCollection } from "astro:content";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { ArrowIcon, SubjectGlyph } from "../../../components/platform/PlatformIcons";
+import { lessonTopics, subjectDescriptions } from "../../../lib/curriculum";
+const topic = lessonTopics["linear-algebra/vectors"];
+const lessons = await getCollection("lessons", lesson => lesson.data.section === "Linear Algebra");
 ---
 
 <BaseLayout title="Linear Algebra">
-  <nav aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><span aria-hidden="true">/</span><span aria-current="page">Linear Algebra</span></li></ol></nav>
-  <h1>Linear Algebra</h1>
-  <section aria-labelledby="topics-heading">
-    <h2 id="topics-heading">Topics</h2>
-    <ul class="topic-list"><li><a class="topic-card" href="/learn/linear-algebra/topics/vectors/">Vectors</a></li></ul>
-  </section>
+  <a class="platform-back" href="/"><ArrowIcon direction="left" />All subjects</a>
+  <div class="course-heading"><SubjectGlyph /><h1>Linear Algebra</h1></div>
+  <p class="course-summary">{subjectDescriptions["Linear Algebra"]}</p>
+  <ol class="course-map" aria-label="Topics">
+    <li><a class="course-row" href={topic.href}>
+      <div class="course-row-copy"><p class="course-row-title">{topic.title}</p><p class="course-row-summary">{lessons.map(lesson => lesson.data.title).join(" · ")}</p></div>
+      <span class="course-row-meta">{lessons.length} {lessons.length === 1 ? "lesson" : "lessons"}</span>
+    </a></li>
+  </ol>
 </BaseLayout>
-
-<style>
-  .topic-list { list-style: none; padding: 0; max-width: var(--reading-width); }
-  .topic-card { display: block; padding: var(--space-lg); font-weight: 600; }
-</style>

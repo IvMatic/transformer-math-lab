@@ -1,5 +1,161 @@
 # Design system
 
+## Current direction — Lovable migration
+
+Approved visual reference: `lovable-design` commit
+`56279b4885ca392578db5875b97988efc2115a1e`. The implementation remains Astro,
+React, TypeScript, MDX and KaTeX. The December 12 migration direction supersedes
+the historical Geist/palette/square-corner/no-outline requirements below. Existing
+curriculum, routing, workspace behavior and mathematical engineering are retained.
+
+### Stage 2 — platform layouts
+
+The platform now translates the actual reference route structures, not only its
+colors: the 768px shell with 24px gutters; 28px logo with 10px wordmark gap; 16px
+header padding; 48px homepage hero; 40px separation before Continue; 56px before
+Subjects; two-column cards above 640px with 8px gaps and 20px internal padding.
+Course pages use 40px top padding, 36px headings and 20px course rows. The lesson
+overview uses 32px top padding, inline breadcrumbs, a 36/48px heading, 18px summary
+and a bordered list of three icon/copy/arrow rows separated by 1px dividers.
+Plain 01/02/03 labels match the reference; there are no circular lesson numbers.
+
+`PlatformIcons.tsx` preserves the reference logo, Linear Algebra and workspace glyph
+geometry. The two inline Lucide arrows retain their ISC/MIT license in
+`public/licenses/lucide.txt`; no icon library or runtime dependency is introduced.
+The logo's larger link hit area preserves the reference visible header height.
+Workspace row descriptions retain the existing authored descriptions, with the
+reference verbs Discover / Understand / Investigate. Unsupported duration estimates
+are omitted. Native buttons and pre-hydration anchor links retain the same names,
+IDs, focus restoration and dialog controls. Dialog content and lifecycle are unchanged.
+
+Navigation differences are intentional: keep Home → Linear Algebra → Vectors →
+What Is a Vector?, including all existing deep links and the `/learn/` redirect.
+The reference skips the Topic level; our extra topic page uses its same course-map
+layout. Current curriculum has one subject and one published lesson, so the homepage
+does not invent the reference's other subjects, upcoming lessons, totals or dot-product
+lesson. The thin subject bar denotes published availability, never learner mastery.
+Continue mirrors the reference's first-lesson link; it does not restore personal
+progress. The reference's static `0 XP` header is display-only, explicitly identified
+as such in its accessible label; no XP scoring, storage or account system is added.
+
+The homepage has the reference footer; course and lesson pages omit it as in the
+reference. Workspace entry remains a native modal rather than navigating to separate
+workspace URLs. Math/Transformer content remains empty. Complete workspace-interior
+design migration, activity-specific styles, rendered-browser comparison, physical
+touch and assistive-technology verification remain separate work.
+
+Stage 2 verification: 993 tests across 46 files passed, production build and tracked/
+untracked whitespace checks passed. Built HTML checks preserved the four page routes,
+the `/learn/` redirect, all local links/fragment targets and unique IDs. Logo/glyph
+paths and layout values were compared directly with the pinned reference source.
+The workspace hook/lifecycle and complete dialog-rendering blocks remain byte-identical
+to the checkpoint; mathematical/animation/interaction modules are unchanged. Browser
+access is unavailable, so no rendered side-by-side or pixel-parity claim is made.
+
+### Shared source values
+
+`src/styles/global.css` owns the following light-theme values, copied from the
+reference's `src/styles.css`. Existing token names are retained as aliases where
+they already express the same role; mathematical blue is independent of UI primary ink.
+
+| Site token | Reference role | Exact value |
+| --- | --- | --- |
+| `--color-background` | background | `oklch(0.985 0.002 247)` |
+| `--color-text`, heading/primary/button aliases | foreground / primary | `oklch(0.18 0.02 260)` |
+| `--color-surface`, control alias | card / secondary | `oklch(0.965 0.005 250)` |
+| `--color-popover` | popover | `oklch(1 0 0)` |
+| `--color-muted-surface` | muted | `oklch(0.955 0.006 250)` |
+| `--color-muted` | muted foreground | `oklch(0.45 0.02 257)` |
+| `--color-accent` | accent / neutral hover | `oklch(0.94 0.008 250)` |
+| `--color-border`, input token alias | border / input | `oklch(0.91 0.008 255)` |
+| `--color-learner`, vector/focus aliases | learner / ring | `oklch(0.55 0.21 262)` |
+| `--color-target`, component aliases | target | `oklch(0.55 0.19 55)` |
+| `--color-success` | success | `oklch(0.62 0.15 152)` |
+| `--color-destructive` | destructive | `oklch(0.52 0.21 15)` |
+| `--color-feedback-correct-background` | success soft | `oklch(0.95 0.05 152)` |
+| `--color-feedback-incorrect-background` | danger soft | `oklch(0.95 0.04 15)` |
+
+Primary actions use foreground ink and background-colored text; hover uses 90%
+primary opacity, following `bg-primary/90`. Secondary controls use card and accent
+surfaces. Disabled primary Explore actions use 40% opacity; other disabled controls
+use 50%. ActivityFeedback retains its authored messages and polite status semantics,
+with dark text on the reference green/red surfaces. Correctness is also stated in text.
+No shadows, gradients, pill buttons or circular lesson-number badges are introduced.
+
+### Typography, proportions and controls
+
+- Inter: 400 body, 500 controls, 600 subheadings, 700 major headings. JetBrains Mono:
+  400/500 for numerical controls, coordinate-axis labels and code. KaTeX retains its
+  mathematical fonts and MathML. Base body is 16px / 1.5; shared headings use 36/40px
+  below 640px and 48/48px above it, then 24/32px and 20/28px. Heading tracking is
+  −0.025em. Existing activity-specific heading rules are retained.
+- BaseLayout loads the exact Google Fonts stylesheet used by the reference with
+  `display=swap`. The local Geist file remains a fallback, not the primary identity.
+  Inter and JetBrains Mono require network access; offline appearance may differ.
+- Spacing retains the compatible 8/12/16/24/32/48px scale. Site width is 48rem (768px),
+  reading width 40rem (640px), and workspace maximum 64rem (1024px), matching reference
+  `max-w-3xl`, 640px text and `max-w-5xl` containers.
+- Reference experiment/diagram widths are named as 28.75rem / 22.5rem (460 / 360px).
+  Existing canvas sizes, aspect ratios, SVG viewBoxes and coordinate scaling are **not**
+  migrated in Stage 1. Existing grids continue to wrap and natural scrolling remains.
+- The reference base radius is 0.375rem (6px). Its derived `rounded-sm` / `rounded-md`
+  / `rounded-lg` values are 2 / 4 / 6px. Shared buttons, fields, links presented as
+  tiles and workspace entry tiles use 4px; full-viewport dialogs remain square.
+- Primary shared actions have a 48px minimum height. Other touch controls retain
+  their existing minimum 44px targets. Input boundaries remain darker than the
+  reference input token where needed to identify existing native fields.
+- Color transitions use the reference Tailwind defaults: 150ms and
+  `cubic-bezier(0.4, 0, 0.2, 1)`. Reduced-motion CSS still overrides their duration;
+  no geometry, mathematical timeline or playback controller is changed.
+- The active reference uses Lucide Close, reset and arrow icons, generally 16–20px
+  with 2px strokes. Existing workspace-interior inline SVG controls retain their
+  accessible names and hidden decorative paths. Stage 2 ports the platform logo and
+  glyphs as described above; no icon runtime dependency is introduced.
+- Native ranges keep their existing rectangular tracks/thumbs and mathematical
+  values. Their color is learner blue; no Radix slider or duplicated interaction state
+  is imported. The reference's unused UI-kit shadows and rounded slider widgets are
+  not part of this migration.
+
+### Focus, motion and verification boundaries
+
+Keyboard-focused native controls use the exact reference ring color, expressed as a
+2px outline with a 3px offset for visibility, plus existing text cues. This deliberately
+supersedes D016-11's old outline prohibition and is thicker than the UI kit's 1px ring.
+Pointer-only focus does not add a ring. Programmatically focused headings stay plain;
+mathematical objects retain their local keyboard focus cues. Forced colors use system
+Highlight and automatic color adjustment. No tabindex, event handler, capture policy,
+dialog lifecycle, reset or validation code changes accompany the styling.
+
+Reduced-motion CSS and the tested playback/interaction infrastructure remain unchanged.
+Preliminary source-level contrast calculations for in-gamut colors give approximately
+18.02:1 for foreground on background, 6.72:1 for muted text on card and 4.57:1 for learner
+blue on card. These do not certify rendered controls or WCAG compliance. Orange and
+danger-soft contain out-of-sRGB values; actual browser gamut mapping and all graphical
+contrast, forced-colors rendering, font loading, zoom, touch and VoiceOver need review.
+
+Stage 1 migrated shared tokens, body/heading/code typography, control surfaces,
+feedback colors, hover/disabled/focus presentation and shared container maxima.
+At the end of Stage 1, header/brand composition, homepage
+cards, lesson entry rows, breadcrumbs, workspace interior composition, activity-local
+selected styles and retained laboratories' hardcoded colors/fonts await scoped design
+migration; the platform items are now covered by Stage 2 above. Neither stage claims
+rendered pixel parity. Math/Transformer content, XP functionality and new experiments remain unimplemented.
+Browser automation is unavailable for this increment; inspect the four existing routes
+and all three workspaces in a real browser before visual approval.
+
+Stage 1 automated verification: 992 tests across 46 files passed, production build
+and whitespace checks passed. Nineteen reference color/alias comparisons passed;
+all four existing page routes returned HTTP 200 with font links present, and the
+lesson retained its three workspace frames. These are source/HTML checks, not
+rendered-browser, physical-device or assistive-technology verification.
+
+## Historical pre-migration reference
+
+The following is retained decision history. Palette, typography, radius, contrast and
+focus rules describe the old design and are superseded by Stage 1 above. Historical
+manual results do not verify the new theme. Behavioral requirements remain applicable
+unless separately superseded by the current learning architecture.
+
 Group 1 flat workspace direction (December 11, 2026): use the existing exact palette
 and Geist typography. The supplied Brilliant reference informs layout/proportions only;
 its dark theme, rounded containers, shadows and reward UI are not adopted. Use modest

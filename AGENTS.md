@@ -12,7 +12,7 @@ Long-term objectives include university-level mathematical education, interactiv
 - Do not inspect, recover, merge or copy historical backup directories unless explicitly requested.
 - Preserve the existing Astro, React, TypeScript, MDX, CSS and KaTeX architecture.
 - Do not introduce dependencies, frameworks or major architectural changes without approval.
-- Approved hierarchy: Homepage → Subject → Topic → Lesson → Explore / Math / Transformer. The lesson has three entry buttons; each opens a dedicated workspace with a close control returning to the lesson. Explore currently delivers Group 1: Movement, horizontal, vertical, diagonal and return displacement, followed by one animated concept explanation. Groups 2–3, Math and Transformer remain unimplemented. See [Learning architecture](src/docs/learning-architecture.md).
+- Approved hierarchy: Homepage → Subject → Topic → Lesson → Explore / Math / Transformer. The lesson has three workspace entry rows; each opens a dedicated workspace with a close control returning to the lesson. Explore currently delivers Group 1: Movement, horizontal, vertical, diagonal and return displacement, followed by one animated concept explanation. Groups 2–3, Math and Transformer remain unimplemented. See [Learning architecture](src/docs/learning-architecture.md).
 
 ## Engineering standards
 
@@ -43,6 +43,7 @@ Long-term objectives include university-level mathematical education, interactiv
 ## Design and accessibility standards
 
 - Preserve the current modern, geometric and minimal visual direction; use existing design tokens where appropriate.
+- The approved Lovable implementation at `../lovable-design`, revision `56279b4885ca392578db5875b97988efc2115a1e`, is the visual authority. Reuse its actual layouts and artwork while retaining the existing curriculum routes and engineering. Workspace interiors await their separately scoped visual migration.
 - Prefer clean rectangular controls, contemporary typography and clear mathematical diagrams.
 - Avoid unnecessary decoration and generic dashboard aesthetics.
 - Use mathematical colors consistently and provide alternatives to color-only meaning.
@@ -80,8 +81,9 @@ Detailed standards: [Learning Experience Design System](src/docs/learning-experi
 
 Permanent workflow: **Think → Design → Build → Verify.**
 
-The owner's approved handwritten design guides the product architecture. Do not
-independently invent layouts, features or educational content.
+The approved Lovable reference guides the visual design; preserve the existing
+navigation hierarchy and three workspaces. Do not independently invent layouts,
+features or educational content.
 
 1. Think: inspect relevant active files and dependencies; state assumptions.
 2. Design: follow the approved structure and identify the smallest implementation.
