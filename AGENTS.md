@@ -12,7 +12,10 @@ Long-term objectives include university-level mathematical education, interactiv
 - Do not inspect, recover, merge or copy historical backup directories unless explicitly requested.
 - Preserve the existing Astro, React, TypeScript, MDX, CSS and KaTeX architecture.
 - Do not introduce dependencies, frameworks or major architectural changes without approval.
-- Approved hierarchy: Homepage → Subject → Topic → Lesson → Explore / Math / Transformer. The lesson has three workspace entry rows; each opens a dedicated workspace with a close control returning to the lesson. Explore currently delivers Group 1: Movement, horizontal, vertical, diagonal and return displacement, followed by one animated concept explanation. Groups 2–3, Math and Transformer remain unimplemented. See [Learning architecture](src/docs/learning-architecture.md).
+- Approved hierarchy: Homepage → Subject → Topic → Lesson → Explore / Math / Transformer. The lesson has three workspace entry rows; each opens a dedicated workspace with a close control returning to the lesson. The saved Explore migration delivers Movement, horizontal, vertical, diagonal and return displacement, followed by one animated concept explanation. Its legacy progress ends at 5/13; this is not Curriculum v2.1 implementation. Math and Transformer remain empty. See [Learning architecture](src/docs/learning-architecture.md).
+- Lesson 01's primary authority is the [Consolidated UX/UI & Engineering Handover v1.0](src/docs/ux-ui-engineering-handover-v1.0.md), dated December 14, 2026. Per the owner's explicit clarification, it takes precedence over conflicting chapter-level details, including Transformer datasets and heatmap dimensions. Its approved Curriculum v2.1 target is exactly eight Explore steps (six challenges and two animated conceptual discoveries), one continuous Math page (six sections and two shared visualization families originating in Explore), and one continuous Transformer page (three connected sections). These requirements are not implemented by the saved migration.
+- The [Chapter 01 curriculum v1.0](src/docs/chapter-01-vectors-curriculum-v1.0.md) is supporting educational context: chapter ordering and Lesson 01 v2.1 are approved; Lessons 02–10 are preliminary and not an implementation backlog. Complete and validate Lesson 01 across all three workspaces before developing Lesson 02. Course/Chapter terminology maps to the existing Subject/Topic hierarchy without route or architecture changes. See the [specification inventory](src/docs/learning-architecture.md#approved-specifications) for source status; do not reconstruct missing documents. Older sixteen-step, five-activity and 13-experience plans are historical.
+- The two approved shared visualization families are “A vector describes a displacement” and “Two numbers. One vector.” Extend them from Explore into Math rather than adding independent laboratories for each section. Lesson 01 excludes the later topics listed in consolidated §8; retained mathematical libraries are not authorization to teach those topics here. Transformer examples must use explicitly synthetic data with no unsupported meanings assigned to coordinates. Design approval is not implementation authorization.
 
 ## Engineering standards
 
@@ -43,7 +46,7 @@ Long-term objectives include university-level mathematical education, interactiv
 ## Design and accessibility standards
 
 - Preserve the current modern, geometric and minimal visual direction; use existing design tokens where appropriate.
-- The approved Lovable implementation at `../lovable-design`, revision `56279b4885ca392578db5875b97988efc2115a1e`, is the visual authority. Reuse its actual layouts and artwork while retaining the existing curriculum routes and engineering. Platform and Explore presentation are migrated for visual review; Math/Transformer interiors remain pending. XP is unassigned and the incomplete lesson must not show lesson completion.
+- The approved Lovable implementation at `../lovable-design`, revision `56279b4885ca392578db5875b97988efc2115a1e`, is the visual authority. Platform and Explore presentation are saved at checkpoint `3445d64704d7be3e41f61b3203e04301800b8c03`; this does not certify browser parity or complete lesson content. Reuse the approved design while retaining existing routes and tested engineering. Math/Transformer interiors remain pending. Explore XP is unassigned; the platform's static 0 XP is not tracking. The incomplete lesson must not show lesson completion.
 - Prefer clean rectangular controls, contemporary typography and clear mathematical diagrams.
 - Avoid unnecessary decoration and generic dashboard aesthetics.
 - Use mathematical colors consistently and provide alternatives to color-only meaning.
@@ -59,6 +62,7 @@ Visual-first mathematics is permanent across all learning environments. Prioriti
 - D016-12: present Explore as one continuous lesson; internal activity boundaries do not need separate introductions or summaries. Integrate explanations into correct feedback and require explicit Continue for usable forward transitions.
 - D016-13: use validated, mathematical animation for authored feedback. Answer correctness and lesson progress remain independent of playback; respect reduced motion and visibility interruptions.
 - D016-14: integrated Explore concept explanations establish the foundation and logical order for future Math sections. Math develops these through precise definitions, notation, derivations, illustrations, worked examples and appropriate proofs; do not implement shared registries or Math content without approval.
+- Retain these historical engineering principles where consistent with the primary handover; they do not override the approved eight-step content, interactions or completion requirements.
 - Math is a scrollable visual mathematical reference providing comprehensive university-level definitions, assumptions, illustrated constructions, derivations, proofs, variations, special cases, limitations and generalizations.
 - Transformer is a scrollable reference connecting mathematics to Transformer computations, representations and interpretability through accurate visuals and eventually reproducible experiments. Distinguish teaching examples from model measurements.
 - Animation is a fundamental educational mechanism. Provide learner-controlled playback/repetition where appropriate and support reduced motion and accessible alternatives.
@@ -79,17 +83,19 @@ Detailed standards: [Learning Experience Design System](src/docs/learning-experi
 
 ## Development workflow
 
-Permanent workflow: **Think → Design → Build → Verify.**
+Development lifecycle: **Plan → Design → Engineer → Build → Review → Test → Save.**
+The December 14 consolidated handover expands the earlier Think → Design → Build → Verify
+shorthand; retain its inspection, explicit approval and verification safeguards.
 
 The approved Lovable reference guides the visual design; preserve the existing
 navigation hierarchy and three workspaces. Do not independently invent layouts,
 features or educational content.
 
-1. Think: inspect relevant active files and dependencies; state assumptions.
+1. Plan: inspect relevant active files and dependencies; state assumptions and obtain approval for the implementation sequence.
 2. Design: follow the approved structure and identify the smallest implementation.
-3. Build: implement only the authorized scope, preserving reusable mathematics and engineering.
-4. Verify: run appropriate tests/build/checks and report actual results and limitations.
-5. Stop for review before further development. Obtain approval before expanding scope.
+3. Engineer and Build: implement only the authorized scope, preserving reusable mathematics and engineering.
+4. Review and Test: review the complete changes, run appropriate tests/build/checks and report actual results and limitations.
+5. Save only with explicit authorization. Stop for owner review before further development or scope expansion.
 
 Use existing validation commands where applicable:
 

@@ -1,10 +1,58 @@
 # Visualization and animation architecture
 
-Status: Group 1 implementation prepared for owner browser review. The retained
-mathematical/animation foundation now supports all four displacement predictions and
-one central explanatory scene, alongside unchanged Movement. Correct and incorrect
-submissions use the same validated reveal lifecycle. Math and Transformer remain empty.
+Status: documentation aligned December 14, 2026. Checkpoint
+`3445d64704d7be3e41f61b3203e04301800b8c03` saves the Lovable Explore migration using
+the retained mathematical/animation foundation. It supports four displacement predictions
+and one central explanatory scene, alongside Movement. Correct and incorrect submissions
+use the same validated reveal lifecycle. Math and Transformer remain empty.
 See [learning architecture](learning-architecture.md) for current scope and verification.
+
+## Approved target and implementation boundary
+
+Lesson 01 Curriculum v2.1 requires exactly eight Explore steps (six challenges and two
+animated conceptual discoveries), a continuous six-section Math page with two shared
+visualization families originating in Explore, and a continuous three-section Transformer
+page. These educational requirements are approved but not implemented at this checkpoint.
+The [complete consolidated handover v1.0](ux-ui-engineering-handover-v1.0.md) defines
+scenes, examples and acceptance criteria and is the owner's primary Lesson 01 authority.
+The [chapter curriculum v1.0](chapter-01-vectors-curriculum-v1.0.md) provides supporting
+context: approved chapter ordering and Lesson 01 v2.1, preliminary Lessons 02–10. Its
+long-term capability list is not an engineering backlog or a prescribed API/framework.
+The [source inventory](learning-architecture.md#approved-specifications) records the
+remaining external sources and owner-resolved chapter/consolidated differences.
+The older five-activity and 13-experience plans do not define the new curriculum.
+
+Preserve the Astro/React/TypeScript stack, pure mathematical scene functions, uniform
+coordinate transformations, SVG primitives, playback reducer/adapter, native pointer
+binding, scoped keyboard interactions and applicable tests. Share mathematical scene
+calculation and rendering across Explore and Math where suitable; keep prose, interaction
+and educational progression outside mathematical functions. The two approved families
+are “A vector describes a displacement” (A=(1,1), B=(5,4)) and “Two numbers. One vector.”
+((3,−2)); extend them from Explore into Math with progressive mathematical disclosure.
+Lovable remains the visual authority. No new scene registry, playback framework or
+application change is introduced by this alignment.
+
+Submitted-answer animation must demonstrate the captured operation, not a correction:
+Step 5 derives the predicted endpoint from the submitted components; Step 7 derives the
+submitted displacement from the chosen destination. Retain the required reference vector
+separately as authored context, not a second learner state. Evaluate mathematically from
+the immutable snapshot; present evaluation after its consequence is observable. Define
+zero-movement/static reduced-motion and interruption cases without arbitrary directional
+geometry. Bounds must not silently alter incorrect answers. Final animation timings and
+Step 5 range/visibility policy are engineering decisions pending review; do not import
+the rejected Stage 4 implementation or timing policies.
+
+For Transformer, reuse numerical vector utilities where appropriate, not a 2D arrow
+representation of high-dimensional embeddings. Consolidated §7 supplies the exact
+synthetic token examples; at six dimensions embedding, signed bars and heatmap must use
+the same values. Use its dimensions 6, 32, 128, 768 and its exact cat/dog/tree dataset;
+the chapter's illustrative alternatives do not supersede them. Higher-dimensional examples
+are independently defined deterministic synthetic data, not a simulated model expansion.
+Signed zero-baseline bars, indexed
+numerical inspection, a readable heatmap legend and keyboard/touch/noncolor alternatives
+are required. The heatmap's 2D arrangement does not define representation dimensionality.
+All three scientific sections remain unimplemented; no inference or model infrastructure
+is authorized.
 
 ## Lovable Explore presentation — December 12, 2026
 
@@ -45,7 +93,11 @@ tests are not native browser/Strict Mode certification. The 1,027 passing tests 
 49 files retain the mathematical and lifecycle regression suite; physical touch, browser
 layout/focus, VoiceOver and formal accessibility review remain outstanding for this stage.
 
-## Current Group 1 integration — December 11, 2026
+## Historical Group 1 integration — December 11, 2026
+
+The following describes the pre-Lovable presentation. Its optional manual concept
+controls, 440px viewBox and original palette are superseded by the saved migration
+above; the pure journey function remains retained, but is not the displayed concept.
 
 The four displacement challenges now share immutable selected-arrow submission and
 700ms reveal behavior for correct and incorrect answers. Evaluation is shown only
@@ -136,23 +188,29 @@ fit. This is a small local placement policy, not a general layout/physics framew
 
 PointMarker's optional `labelPosition` is a baseline override in SVG user units. Its
 default position, rendering, mathematical transform and interaction responsibilities
-are unchanged. `displacementLabelPlacement.ts` adapts the published A/B/O scenes using
-mathToSvg, the existing 420×360 viewBox with a four-unit label inset, and conservative
+are unchanged. The original Stage 3 `displacementLabelPlacement.ts` integration used
+mathToSvg, a 420×360 viewBox with a four-unit label inset, and conservative
 20×26 text envelopes for the existing 20-unit semibold labels (21 ascent, 5 descent).
 Marker outlines and the blue point's largest focus envelope are included. Arrow
 obstacles match VectorArrow's 3.5-unit shaft and 17.5-unit head length/width. These
 presentation envelopes must stay aligned with the actual font and SVG styling.
+The saved migration supplies the current `displacementPlane.ts` configuration
+(456×456, origin 228,228, scale 34) for published displacement challenges. The older
+defaults and description are retained engineering history, not current canvas sizing.
 
 Discover uses the intended complete A→B arrow, not the current reveal frame. Its layout
 is memoized by challenge, movement phase and mathematical point, so ordinary playback
 frames do not recompute or move labels. The vertical initial A label moves to the side
 of the shaft. Dragging may update placement when the moving point obstructs a label;
 the reveal's endpoint and existing 700 ms/reduced-motion lifecycle stay unchanged.
-The concept explanation memoizes the same placement per selected example. Unlabeled
-answer/illustration tiles are unchanged.
+The earlier journey concept memoized placement per selected example; the current
+free-vector concept has no point labels or example selectors. Unlabeled answer tiles
+retain their authored mathematical geometry.
 
-Inspection: Movement has no labels; published displacement planes hide axis/numerical
-labels. CartesianPlane uses fixed tick/axis offsets; VectorArrow uses a fixed endpoint
+Original Stage 3 inspection: Movement had no labels and displacement planes hid
+axis/numerical labels. Current displacement challenges show complete Cartesian planes;
+the free-vector concept uses reduced labeling matching Lovable. CartesianPlane uses
+fixed tick/axis offsets; VectorArrow uses a fixed endpoint
 label offset. Retained, unmounted DraggableVector, VectorLaboratory, VectorConstruction
 and HigherDimensionalVectorLaboratory use these or explicit component-label positions.
 They can have other context-specific overlaps (for example an above-end label on a
@@ -190,8 +248,8 @@ browser/device coverage and assistive-technology review are not certified by the
   visible re-entry never automatically resumes. Hidden time does not advance scenes.
 - Dynamic reduced-motion preferences pause and suppress continuous playback while
   retaining manual seeking, stepping and static scenes. CSS alone cannot stop a JS loop.
-- D016-13 automatic feedback composes this adapter without adding playback controls:
-  a correct submitted answer starts once, while hidden/closed/inert or reduced-motion
+- Automatic submitted-answer feedback composes this adapter without playback controls:
+  both correct and incorrect submitted arrows start once, while hidden/closed/inert or reduced-motion
   interruptions seek to the final mathematical scene. This local authored policy leaves
   the generic pause/preserve/no-auto-resume contract unchanged. Mathematical correctness
   and lesson completion never depend on playback. See [Stage 3 feedback](learning-architecture.md#d016-13--animation-driven-mathematical-feedback).
@@ -202,7 +260,8 @@ browser/device coverage and assistive-technology review are not certified by the
 The approved input methods are direct manipulation, physical keyboard controls,
 touchable directional controls and future numerical coordinate entry. The first three
 are available as shared capabilities; Movement currently composes direct manipulation
-and physical keys only. Numerical entry remains deferred to Task 017. Keyboard listeners
+and physical keys only. Numerical entry's earlier Task 017 schedule is historical;
+the consolidated handover now defines its lesson use, with implementation pending. Keyboard listeners
 belong to an activity/dialog, never a global manager, and must leave other controls and
 inactive workspaces alone. See the [learning architecture](learning-architecture.md).
 

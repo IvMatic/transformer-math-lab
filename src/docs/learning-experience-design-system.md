@@ -1,31 +1,81 @@
 # Learning experience design system
 
-Current Group 1 implementation (December 11, 2026): preserve the Stage 3 palette and
-Geist typography. Movement is followed by horizontal, vertical, diagonal and return
-predictions. Check precedes the animation of the actual submitted geometry, including
-incorrect answers; evaluation follows the reveal. One central animated explanation
-connects the group, with optional playback and static manual examples. It introduces
-no component calculations or additional assessment. The older phase/activity records
-below are historical where they differ from the consolidated handover.
+Status: aligned December 14, 2026. Use **Plan → Design → Engineer → Build → Review → Test → Save**, the approved
+Lovable visual reference and the [learning architecture](learning-architecture.md).
+The [specification inventory](learning-architecture.md#approved-specifications) lists
+the preserved [consolidated handover v1.0](ux-ui-engineering-handover-v1.0.md), the
+[chapter curriculum v1.0](chapter-01-vectors-curriculum-v1.0.md), and the external
+references/prototypes still missing. The consolidated handover is the owner's primary
+Lesson 01 authority and overrides conflicting chapter examples; Lovable remains the
+visual reference. Do not replace approved content with old activity plans or Lovable's sample curriculum.
 
-Group 1 uses centered vertical composition, a 460px maximum plane and centered 200px
-primary actions at the default root size. The reset is a subtle flat text-and-arrow
-control near the answer controls; Close is a named minimal icon with a 44px target.
-Use modest question typography, compact rectangular answer tiles and consistent spacing.
-The Brilliant reference informs proportions only: preserve the original palette and
-avoid shadows, gradients, pills, decorative cards and unnecessary borders. Natural scrolling, original
-feedback colors and keyboard controls remain available. Math reuse is future work;
-no Math content or new activity framework is implemented. Current device/AT verification
-is pending; automated and prior owner-reported checks must remain distinguished.
+## Approved target and saved implementation
 
-The owner's approved handwritten design is the product reference. Use **Think → Design
-→ Build → Verify** and the [learning architecture](learning-architecture.md). The current
-website contains Movement and Discover displacement, including its visual concept explanation, in Explore. Math and
-Transformer remain empty; further educational content requires separate approval.
+Lesson 01 Curriculum v2.1 requires exactly eight Explore steps: six challenges and two
+animated conceptual discoveries. Math is one continuous page with six sections and two
+shared visualization families originating in Explore. Transformer is one continuous
+scientific page with three connected sections. The complete consolidated handover now
+defines those steps, sections, examples and acceptance criteria. This structure and
+content are approved; implementation is pending. Chapter §5 also supplies the approved
+v2.1 curriculum; the separately titled earlier original remains a provenance gap.
+Chapter ordering is approved, while Lessons 02–10 are preliminary long-term context.
+Complete and validate Lesson 01 across all workspaces before developing Lesson 02.
+Do not impose Lesson 01's exact step count on every future concept.
+
+## Approved learning continuity
+
+Explore, Math and Transformer are three perspectives on one concept, not three
+independent courses: discover intuition, understand mathematics, explore application.
+Preserve discovery before definition, familiar objects/coordinates/notation, progressive
+disclosure, meaningful manipulation and mathematical rigor. The complete step wording,
+examples and section content live in the handover, not duplicated lesson drafts here.
+
+The two central visualization families originate in Explore's discoveries:
+
+- **A vector describes a displacement:** familiar A=(1,1), B=(5,4), movement, directed
+  arrow, notation and reversal; Math extends it with coordinate differences, endpoint
+  manipulation and coincident endpoints.
+- **Two numbers. One vector.** Familiar (3,−2), component guides, signs/zero, ordered
+  pair/column notation and translated arrows; Math extends it with equality, translation
+  invariance and numerical representations beyond two dimensions.
+
+Math's six sections share those families; do not make six independent laboratories.
+Use Observe → Interact → Understand → Formalize → Generalize, with essential narrative
+visible and optional guided variations/depth disclosures. These are investigations,
+not Explore assessments or required progression. Transformer follows the numerical
+representation into synthetic token embeddings, signed component bars and heatmaps.
+Keep the same six-dimensional examples across its sections, synchronize token selection,
+and clearly distinguish independently defined higher-dimensional examples from model
+expansion. Do not infer semantic meanings for individual coordinates.
+Use the consolidated handover's exact synthetic dataset and dimensions 6, 32, 128, 768,
+rather than the chapter's alternative illustrative examples. The owner's precedence
+clarification resolves that difference without rewriting either preserved source.
+
+Treat the lesson's tuple descriptions as real coordinate-vector representations;
+displacement is one interpretation, not a universal definition of all abstract vectors.
+Respect consolidated §8's exclusions. Retaining a mathematical library does not authorize
+publishing general operations, norm/scaling activities, similarity or attention here.
+
+Checkpoint `3445d64704d7be3e41f61b3203e04301800b8c03` saves the existing Lovable migration,
+not v2.1. Movement precedes four displacement predictions and a free-vector concept.
+Check captures immutable submitted geometry; both correct and incorrect selections
+animate before evaluation. The concept shows three equal translated vectors in one
+automatically animated Cartesian plane, with short prose and Continue. No concept
+selectors, reset or playback controls are displayed. Legacy progress stops at 5/13;
+Math and Transformer are empty. Prepared numerical controls and completion presentation
+are not mounted curriculum; XP is not tracked or awarded.
+
+Lovable revision `56279b4885ca392578db5875b97988efc2115a1e` is the visual authority.
+Use the [design system](design-system.md) for Inter/JetBrains Mono, exact color tokens,
+layout dimensions, compact controls and accessible focus. It supersedes the earlier
+handwritten/Brilliant proportions, Geist-primary identity, 460px challenge canvas and
+200px action specification. Natural scrolling, mathematical accuracy and existing
+keyboard/pointer/lifecycle safeguards remain required. Browser/device verification of
+the saved migration must remain distinct from historical manual acceptance.
 
 ## Three dedicated learning environments
 
-The lesson page exposes Explore, Math and Transformer as three simple entry buttons.
+The lesson page exposes Explore, Math and Transformer as three workspace entry rows.
 Each opens its own workspace with a top-left close control returning to the lesson.
 Do not reintroduce phase navigation, nested tabs, curriculum sidebars or old educational
 content into these workspaces.
@@ -33,12 +83,14 @@ content into these workspaces.
 - Explore is sequential: one screen, one mathematical idea, one meaningful activity.
   A horizontal progress bar, central activity and activity-specific controls support
   contextual Check/Continue. D016-12 keeps the lesson continuous across internal activity
-  boundaries, without separate introductions, summary screens, Previous controls or
-  activity menus. Integrate explanations into successful-answer feedback. A correct Check
-  becomes Continue; an incorrect Check keeps the current step open for revision.
+  boundaries. In the saved sequence there are no separate introductions, summary
+  screens, Previous controls or activity menus. After animation, a correct Check
+  becomes Continue; an incorrect result remains visible until Try again. Contextual
+  explanations are available through Why?. Future sequencing follows the supplied
+  v2.1 requirements rather than treating historical D016-12 details as a new specification.
   Continue advances one educational step and never opens an unfinished interface.
   D016-14 includes concept explanations directly in the sequence; they require no
-  answer validation or completion of all illustrative tiles.
+  answer validation; the saved concept has no illustrative selection tiles.
   Do not fabricate activities to populate an empty frame.
 - Math is a scrollable visual mathematical reference. Future content should provide
   complete definitions, assumptions, derivations, proofs, limitations and generalizations,
@@ -70,22 +122,27 @@ belongs in Math without imposing a short-text limit on definitions or proofs. Di
 observations from proofs, exact results from numerical approximations, mathematical
 objects from diagrams, and projections from their original higher-dimensional objects.
 
-Use Geist Sans, neutral surfaces, flat rectangular controls, semantic mathematical colors
+Use Inter with the documented fallbacks, neutral surfaces, compact controls, semantic mathematical colors
 and visible focus as specified in the [design system](design-system.md). Labels, geometry
 and line styles must support meaning beyond color. Allow natural scrolling instead of
 clipping content to force a single-screen ideal.
 
 Provide keyboard and equivalent nonvisual interaction, optional hints where appropriate,
-reduced-motion alternatives, manual animation controls and restrained live announcements.
+reduced-motion alternatives, manual animation controls where appropriate and restrained live announcements.
 Mounted state, visibility interruption and cleanup are engineering responsibilities.
-No scores, compulsory answer gates, AI integration or speculative activity framework is
-part of this structural reset. New educational content and interactions require approval.
+No scores, AI integration or speculative activity framework is introduced. The saved
+challenges require correct evaluation for their Continue action; the presentation shell
+does not validate answers. The approved target has six challenges and two unassessed
+discoveries, then accurate Explore completion after step eight. Do not infer XP,
+punishment or further progression mechanics. New implementation requires approval.
 
 ## Mathematical interaction methods
 
 Compose direct manipulation, physical keyboard controls and touchable directional
 controls around one mathematical state. Numerical coordinate entry is the approved
-fourth method, deferred to Task 017; no CoordinateInput is implemented yet.
+fourth method; no CoordinateInput is implemented yet. The earlier Task 017 schedule is
+historical. Consolidated §§5–7 now define numerical slots, multi-selection, destination
+selection and accessible equivalent controls; their activity-specific implementation is pending.
 Directional buttons use a compact arrow-key arrangement, flat rectangular surfaces,
 native accessible names and at least 44 × 44 CSS pixel targets. Keep physical arrows
 activity-scoped and preserve native navigation, other control semantics and focus.
@@ -103,7 +160,7 @@ Future Math develops the same concepts through detailed definitions, derivations
 worked examples and proofs in a scrolling interactive textbook. Math remains unimplemented;
 this decision introduces no typography framework or shared content infrastructure.
 
-The displacement concept applies this locally: the existing Geist body sizes (17 px
+Historical Stage 3 application, superseded in presentation by Lovable: Geist body sizes (17 px
 above 768 px; 16 px at or below 768 px), 1.6 paragraph line height, a reading column
 capped at 65ch and the existing 760 px reading-width token, and 8 px (`--space-xs`)
 before each paragraph at the default root size. The heading keeps its existing
@@ -117,6 +174,10 @@ The owner's scoped D016-15/D016-16 results are recorded in the
 they do not establish comprehensive accessibility compliance.
 
 ## Verification
+
+The saved migration baseline is 1,027 passing tests across 49 files, with passing
+production build and whitespace checks. This documentation-only alignment does not
+rerun or extend those results, and it does not establish v2.1 acceptance.
 
 Empty-state text is interface information, not educational content. Without JavaScript,
 normal navigation and in-page workspace/return links remain available. Native dialog

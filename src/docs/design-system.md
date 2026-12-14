@@ -2,6 +2,81 @@
 
 ## Current direction — Lovable migration
 
+Documentation aligned December 14, 2026. Shared, platform and Explore styles are saved
+at checkpoint `3445d64704d7be3e41f61b3203e04301800b8c03`. The source-derived values below
+describe implemented presentation, not completion of Lesson 01 Curriculum v2.1 or
+certification of browser parity. Math and Transformer content/layout migration is pending.
+
+### Specification authority
+
+Lovable revision `56279b4885ca392578db5875b97988efc2115a1e` remains the authoritative
+visual design. The owner designates the [consolidated handover v1.0](ux-ui-engineering-handover-v1.0.md)
+as the primary Lesson 01 specification, including when chapter-level examples differ.
+Its approved Curriculum v2.1 structure contains eight Explore steps, one continuous
+six-section Math page with two shared visualization families, and one continuous
+three-section Transformer page. Use this visual language without importing Lovable's
+sample curriculum or replacing the tested mathematical engine.
+
+The [complete approved consolidated handover v1.0](ux-ui-engineering-handover-v1.0.md)
+is now preserved. Its §§3–4 confirm the existing Lovable tokens and standard Cartesian
+configuration; approved technical requirements are summarized below. The standalone
+“Codex — Visual Design System Specification v1.0” and Department 03 prototype artifacts
+remain unavailable. See the [source inventory](learning-architecture.md#approved-specifications).
+Do not treat the handover summary as a fabricated copy of either missing reference.
+The [chapter curriculum v1.0](chapter-01-vectors-curriculum-v1.0.md) is supporting
+educational context; its preliminary Lessons 02–10 do not authorize new layouts,
+interactions or a universal eight-step template. It does not change Lovable tokens,
+the current Astro/React architecture or the approved navigation hierarchy.
+
+The pre-Lovable palette, Geist-primary typography, 200px action widths and D016-11
+outline prohibition below are decision history. Current Inter/JetBrains Mono, Lovable
+color roles, control radii, visible keyboard focus and accessible lifecycle behavior
+take precedence. Historical verification remains scoped to its original checkpoint.
+
+### Approved technical visual requirements
+
+Consolidated §§3–4 are the source for this table. These are approved design requirements;
+the status column distinguishes saved presentation from content still awaiting implementation.
+Reuse the exact OKLCH tokens in [Shared source values](#shared-source-values); do not
+duplicate the palette or replace it with approximate hexadecimal colors.
+
+| Requirement | Approved value | Saved application status |
+| --- | --- | --- |
+| Platform content maximum | 768px | Implemented shared token/platform layout |
+| Explore content maximum | 640px | Implemented shared layout |
+| Experiment column / standard plane maximum | 460px / 360px | Implemented responsive Explore presentation; accessibility scrolling exceptions retained |
+| Math content maximum | 640px | Approved; continuous textbook layout/content pending |
+| Transformer content maximum | 720px | Approved; continuous scientific layout/content pending |
+| Body / numerical fonts | Inter / JetBrains Mono; accessible mathematical typesetting retained | Implemented font loading/fallbacks and KaTeX/MathML infrastructure |
+| Body size | Nominal 16px | Implemented shared body style |
+| Explore question / hint | 18px/28px, weight 500 / 14px/20px | Implemented shared Explore styles |
+| Math and Transformer section headings | 24px/32px, weight 600 | Approved; section content pending |
+| Primary action text / minimum height | 16px/24px, weight 500 / 48px | Implemented shared Explore action |
+| Control radius / progress thickness / breakpoint | 4px / 4px / 640px | Implemented shared presentation |
+| Standard Cartesian geometry | Domain [−6,6] on each axis; 456×456 viewBox; origin (228,228); scale 34 | Implemented local displacement configuration; Movement may remain grid-free |
+
+For that standard plane, `svgX = 228 + 34x` and `svgY = 228 − 34y`. Reuse the shared
+coordinate transformations; these equations document orientation, not a new computation
+path. Preserve equal scaling, unit grid spacing, primarily even numerical labels,
+stronger axes, exact arrow endpoints and stable adaptive labels. Zero vectors receive no
+arbitrary direction. Component guides depict coordinate differences, not traveled paths.
+
+Retain the compact player, left-aligned question and hint, central plane, relevant
+controls, Start over and full-width bottom feedback/action surface. Correct/incorrect
+surfaces use the existing soft green/red, explicit status, Why? disclosure and meaningful
+Continue/retry actions. Animate submitted mathematical consequences after Check and show
+evaluation once observable. Concept discoveries have one familiar central animation,
+concise prose and Continue, without assessment or numerical answer controls.
+
+Math uses one scrolling textbook with essential explanations visible and optional depth
+disclosures; Transformer uses one continuous scientific page with a visible illustrative-data
+label. These designs are approved, not built. No XP/reward/persistent-progress system is
+authorized. Preserve larger accessible targets, keyboard/alternative controls, reduced
+motion and responsive bottom clearance over exact prototype dimensions when necessary.
+Every selectable Step 5 endpoint must remain visible or explicitly represented, including
+wrong predictions outside the standard domain; do not clip, clamp or silently correct
+mathematical answers. The input range and display policy need resolution before that increment.
+
 Approved visual reference: `lovable-design` commit
 `56279b4885ca392578db5875b97988efc2115a1e`. The implementation remains Astro,
 React, TypeScript, MDX and KaTeX. The December 12 migration direction supersedes

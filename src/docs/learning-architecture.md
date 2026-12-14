@@ -1,12 +1,171 @@
 # Learning architecture
 
-Status: Group 1 with Lovable Explore presentation prepared for owner visual review,
-December 12, 2026.
+Status: documentation alignment, December 14, 2026. The Lovable Explore migration is
+saved at `3445d64704d7be3e41f61b3203e04301800b8c03`; Curriculum v2.1 implementation
+is pending. This document distinguishes the approved target from the saved application
+and historical checkpoints. It does not authorize implementation.
+
+## Approved specifications
+
+The complete [Consolidated UX/UI & Engineering Handover v1.0](ux-ui-engineering-handover-v1.0.md)
+is preserved from the owner's attachment, dated December 14, 2026. Its status is
+“Approved educational and visual design; ready for engineering planning.” It covers
+Explore, Math and Transformer; its prototypes are design references, not verified
+production implementations. No application implementation is authorized by this alignment.
+
+The complete [Chapter 01 — Vectors: Complete Curriculum & Learning Design Specification v1.0](chapter-01-vectors-curriculum-v1.0.md)
+is also preserved, dated December 14, 2026, from Department 02 — Mathematics & Curriculum.
+Its chapter structure/order and Lesson 01 curriculum v2.1 are approved. Lessons 02–10
+are explicitly preliminary; implementation requires separate authorization.
+
+Both copies retain their complete source wording. Markdown hard breaks use backslashes
+instead of trailing spaces; no requirements or examples in either source were rewritten.
+Original attachment SHA-256 values:
+
+- Consolidated handover: `5e87519a183d3fdbe47a2ed9fcdfc6e89d12f164baab43512adceff8955e929d`.
+- Chapter curriculum: `b00b0f80b0041ea5e43cb11b0fb6e4696435c2dd7b0808b36cdf71f47e9696e3`.
+
+| Reference | Source/approval verification | Location or status |
+| --- | --- | --- |
+| Linear Algebra Curriculum & Learning Design Framework v1.0 | Owner identifies it as approved; distinct full source still missing | Proposed: `linear-algebra-curriculum-v1.0.md`; no placeholder created |
+| Chapter 01 — Vectors: Complete Curriculum & Learning Design Specification v1.0 | Complete source inspected; approved chapter structure and Lesson 01; preliminary Lessons 02–10 | [Full chapter](chapter-01-vectors-curriculum-v1.0.md) |
+| Lesson 01 — What Is a Vector? Curriculum v2.1 | Approved content present in chapter §5; no duplicate curriculum file needed | [Chapter §5](chapter-01-vectors-curriculum-v1.0.md#5-lesson-01--what-is-a-vector), subject to primary consolidated handover |
+| Consolidated UX/UI & Engineering Handover v1.0 | Complete source inspected; explicitly approved for engineering planning | [Primary Lesson 01 reference](ux-ui-engineering-handover-v1.0.md) |
+
+The previously supplied directory `~/Projects/transformer-math-lab/approved-specifications/`
+is still absent when checked. Both available sources arrived as attachments and are
+preserved here. Do not infer that the chapter replaces the distinct Linear Algebra
+framework; do not reconstruct missing sources from its related content.
+
+The consolidated handover additionally references:
+
+- “Lesson 01 — Approved Curriculum & UX/UI Handover v2.1.” That separately titled
+  original remains unsupplied; the chapter now provides an explicitly approved v2.1
+  curriculum section. This is a source-provenance gap, not missing Lesson 01 content.
+- “Codex — Visual Design System Specification v1.0.” The standalone document remains
+  missing. Its approved technical values available in consolidated §§3–4 are incorporated
+  into the [design system](design-system.md#approved-technical-visual-requirements).
+- Department 03 approved Explore, Math and Transformer interactive prototypes. These
+  source artifacts remain unavailable; prototype parity is unverified.
+
+### Authority and scope
+
+The owner explicitly designates **Consolidated UX/UI & Engineering Handover v1.0 as
+Lesson 01's main authority**. It takes precedence over conflicting chapter-level details.
+The chapter is supporting educational context; it does not replace approved software
+architecture or visual identity. Curriculum v2.1 supersedes earlier conflicting educational
+plans. Lovable revision `56279b4885ca392578db5875b97988efc2115a1e` remains the authoritative
+visual reference, with approved Department 03 prototypes supplying interaction references
+when available. Mathematical correctness and accessibility remain engineering requirements.
+
+This resolves the chapter/consolidated example differences for implementation planning:
+
+| Difference | Primary Lesson 01 requirement |
+| --- | --- |
+| Chapter §5.3 offers cat ID 42 and alternative synthetic embeddings | Use the consolidated §7.2 dataset: cat/dog/tree IDs 12/18/25 and their exact authored embeddings, consistently across the scientific sections |
+| Chapter §5.3 offers illustrative dimensions 2, 4, 8, 16 | Use consolidated §7.4 dimensions 6, 32, 128, 768; preserve the six-dimensional dataset, with independently defined deterministic synthetic data at larger sizes |
+| Chapter uses Course → Chapter → Lesson → Workspace | Map Course to existing Subject and Chapter to Topic; preserve all existing routes and the three workspaces |
+
+The chapter's alternative illustrative examples remain intact in its source copy for
+traceability; they are not competing active requirements. No owner decision is still
+needed about which of these datasets/dimensionalities governs Lesson 01.
+
+Complete and validate What Is a Vector? across Explore, Math and Transformer before
+beginning detailed development of Lesson 02. The approved ten-lesson order is a chapter
+map, not authorization to implement the preliminary lesson details or all reusable
+capabilities listed in chapter §17. Challenge counts for later lessons depend on their
+educational purpose; Lesson 01's exact eight-step requirement is not a universal template.
+XP, rewards, persistent progress and mastery infrastructure remain separately authorized
+future product decisions, not current work.
+
+Older sixteen-step, five-activity/13-experience plans, handwritten/Brilliant layouts and
+Stage 3 palette requirements are superseded where incompatible. Preserve valid
+mathematical/lifecycle decisions, historical verification and the saved engineering.
+Neither design approval nor this documentation alignment authorizes application changes.
+
+## Approved Lesson 01 target — pending implementation
+
+| Workspace | Approved educational structure | Implementation status |
+| --- | --- | --- |
+| Explore | Exactly eight sequential steps: six challenges and two animated conceptual discoveries | Not implemented as Curriculum v2.1; the saved migration still uses the legacy sequence |
+| Math | One continuous mathematical page with six sections and two shared visualization families originating in Explore | Empty workspace; content and shared families pending |
+| Transformer | One continuous scientific learning page with three connected sections | Empty workspace; scientific content pending |
+
+Keep Homepage → Subject → Topic → Lesson → Explore / Math / Transformer. Math sections
+and Transformer sections are parts of continuous pages, not new tabs or routes.
+Reuse Astro, React, TypeScript, MDX, SVG and KaTeX and the tested mathematical,
+visualization, playback, interaction and exercise foundations. Visualizations originating
+in Explore should support deeper Math explanations without duplicating calculations.
+Do not introduce a registry or new framework to record this requirement.
+
+The eight steps, section definitions, familiar examples, two visualization families and
+scientific dataset are now specified in consolidated §§5–7. They are approved requirements,
+not missing content and not existing application behavior. Chapter §5 agrees on the
+main Explore/Math structure; the authority rules above resolve its illustrative Transformer
+differences. Remaining external sources are still needed for complete source/prototype
+verification. The current 5/13 counter must not be relabeled 5/8 without implementing
+and verifying the new step lifecycle. Both conceptual
+discoveries count as learning steps; the eighth completes Explore without a ninth lesson step.
+
+## Implementation gaps and proposed sequence
+
+The following is a planning recommendation for owner review, not implementation authorization.
+The saved migration remains intact. Full requirements live in the preserved handover;
+this table records the relevant engineering gaps without duplicating its lesson text.
+
+| Approved Explore step | Existing capability and remaining work |
+| --- | --- |
+| 1 — Movement | Reuse `MovementActivity`, pure movement reducer, pointer and keyboard hooks. Current endpoints (−2.5,−1)→(2.5,1) and bounds differ from approved (1,1)→(5,4); adapt parameters safely. Directional buttons are retained infrastructure, not currently mounted. |
+| 2 — Identify the displacement | Reuse immutable arrow submission and reveal lifecycle. Bind to the familiar A/B journey. The approved origin distractor is O→B; the saved origin option is a translated copy of the journey vector, so it cannot be reused unchanged. |
+| 3 — Reverse the movement | Reuse ordered-endpoint validation, reversal geometry and post-Check reveal; bind to the same familiar endpoints. |
+| 4 — A vector describes a displacement | Compose the first central animation from existing displacement/reversal geometry and adaptive labels. The saved three-translated-arrow concept is not this approved discovery. |
+| 5 — Horizontal and vertical components | Reuse prepared controlled number tiles/component slots. Add activity-owned draft/submitted values, exact predicted endpoint and horizontal/vertical consequence animation; this challenge is not currently mounted. |
+| 6 — Signed and zero components | New focused multi-selection behavior using shared arrows, primitives and native accessible controls; distinguish satisfying a directional condition from vector equality. |
+| 7 — Predict the destination | New direct destination selection with accessible controls; animate the selected destination's implied displacement, including wrong answers, separately from the required reference vector. |
+| 8 — Two numbers. One vector. | Compose the second central animation using existing component/displacement geometry and notation; do not add another assessment. |
+
+Reuse `LearningWorkspace`, `ExploreActivityLayout`, `ExploreActionBar`, controlled
+`ExploreInputs` and the prepared `ExploreCompletion`. The lesson-local coordinator
+must count eight steps, preserve appropriate activity state and verify completion only
+after the approved sequence; the shared shell should not own mathematical validation.
+Retain pure functions in `src/lib/math/`, SVG primitives, playback, coordinate dragging,
+scoped keys and applicable regression tests. Retained laboratories are capabilities,
+not permission to publish out-of-scope norm, scaling or other lesson content.
+
+Proposed incremental delivery order:
+
+1. Explore Group A, steps 1–4: approve the explicit eight-step lifecycle, adapt familiar
+   geometry and controls, then compose discovery 1. Preserve one mathematical state,
+   immutable submissions and interruption guards; verify before proceeding.
+2. Explore Group B, steps 5–8: numerical prediction, multi-selection, destination prediction
+   and discovery 2; connect accurate eight-step completion without XP infrastructure.
+3. Math: one continuous six-section page, extending the two Explore discovery families;
+   optional guided variations and depth disclosures are not assessed progression.
+4. Transformer: one continuous three-section page; synthetic token/ID/embedding examples,
+   synchronized component inspection and deterministic synthetic heatmaps as authored.
+5. Integrated verification: pure mathematical/validation tests, state/lifecycle regressions,
+   production build, whitespace, then browser/physical-device/keyboard/reduced-motion
+   and accessibility checks. Mocked tests do not establish native integration.
+
+Decisions still needed before the affected increment: the selectable Step 5 numerical
+range and how every resulting endpoint remains visible at equal scale; exact Step 1
+reach/Check/Continue semantics (the handover says complete on reaching, while current code
+checks explicitly); accessible directional controls versus the current minimal Movement
+interface; and prototype-specific behavior once the approved artifacts are available.
+Do not carry forward the rejected Stage 4 −6…6 selector/domain/timing policies by assumption.
+
+General vector addition/subtraction, scalar multiplication, linear combinations, formal
+norm calculations, path independence, unit-vector normalization, formal vector spaces,
+dot products, cosine similarity, matrix multiplication, attention and softmax remain
+outside Lesson 01 (consolidated §8). Introductory
+coordinate differences, reversal and the specified translation-invariance proof are
+permitted. Keep Transformer data explicitly synthetic, with no inferred coordinate meanings,
+real-model claims, inference, model downloads or research infrastructure.
 
 ## Current presentation — Lovable Explore migration
 
 The approved reference revision is `56279b4885ca392578db5875b97988efc2115a1e`.
-Stage 3 migrates presentation only: compact header, real 5/13 curriculum progress,
+The saved migration provides a compact header, legacy 5/13 progress,
 question/hint, centered canvas, reset/answer controls and fixed bottom feedback/actions.
 It supersedes the older typography, 460px canvas and 200px action sizing below.
 See [design system](design-system.md#stage-3--explore-presentation) for exact values.
@@ -31,18 +190,22 @@ activities, not mounted as substitute curriculum. Completion requires an explici
 count; the current final Continue still closes Explore at 5/13. XP is unassigned,
 shown as `— XP`; there are no awards, persistent progress or completion claims.
 
-1,027 automated tests across 49 files pass. Pure mathematics, SSR and mocked lifecycle
+At checkpoint `3445d64704d7be3e41f61b3203e04301800b8c03`, 1,027 automated tests across
+49 files passed, as did the production build and whitespace checks. These are the saved
+verification baseline, not a new test run for this documentation change. Pure mathematics, SSR and mocked lifecycle
 contracts do not verify native browser layout, disclosure, focus, touch, Strict Mode or
 assistive technology. Browser automation is unavailable; this migration awaits owner
 desktop/tablet/mobile, keyboard, reduced-motion and workspace lifecycle review. Existing
 accessibility limitations below remain open. No old manual results are reapplied here.
 
-## Current Group 1 implementation
+## Historical Group 1 implementation — December 11, 2026
 
-This section supersedes the older Stage 2/3 implementation descriptions below. Those
-sections remain checkpoint history, including their original verification records.
-The December 11 consolidated handover and the owner's original-palette correction
-govern current development. No rejected Stage 4 implementation was restored.
+This section records the pre-Lovable Group 1 checkpoint, including the then-approved
+December 11 handover and original-palette correction. Its palette, layout, manual concept
+controls and 13-experience target are superseded by the current presentation and approved
+v2.1 target above. The mathematical/lifecycle work is retained; no rejected Stage 4 code
+was restored. Historical descriptions and verification records below must not be read as
+current curriculum requirements or evidence that v2.1 is implemented.
 
 Explore now connects five experiences: unchanged Movement; horizontal displacement
 (1,2)→(5,2); vertical displacement (−2,−2)→(−2,3); diagonal displacement
@@ -106,7 +269,7 @@ Transformer Math Lab → Subject → Topic → Lesson → Explore / Math / Trans
 - `/`: Transformer Math Lab, linking to Linear Algebra.
 - `/learn/linear-algebra/`: subject, linking to Vectors.
 - `/learn/linear-algebra/topics/vectors/`: topic, linking to What Is a Vector?
-- `/learn/linear-algebra/vectors/`: lesson with three simple entry buttons.
+- `/learn/linear-algebra/vectors/`: lesson with three workspace entry rows.
 - `/learn/` remains a redirect to `/`.
 
 Minimal lesson frontmatter remains in the existing Astro content collection so the
@@ -121,15 +284,13 @@ to the appropriate entry button. Escape also closes the active frame. Other page
 content is inert while a native modal is open. Only one frame is open at a time;
 frames remain mounted behind hidden attributes. No persistent progress is implemented.
 
-- **Explore:** centered heading, thin horizontal progress bar, Movement and Discover displacement.
-  Drag the blue point to the orange point, use Check for feedback, or Start over.
-  Physical arrow keys provide an alternative to dragging. D016-12 keeps the lesson
-  forward-only without Previous controls. The Stage 2 lesson-local coordinator
-  measures progress against five approved activities: zero initially, one after a
-  successful Movement check, and zero again if that submission is invalidated.
-  Successful Movement enables explicit Continue into Discover displacement. Its three
-  challenges keep progress at 1/5 until the final correct arrow answer, when it reaches 2/5. The
-  remaining three displacement interfaces and final lesson completion are not connected.
+- **Explore:** compact header/progress, Movement and four displacement journeys,
+  then the automatically animated free-vector concept. Physical arrow keys provide
+  an alternative to dragging. The saved coordinator counts one Movement and four
+  displacement experiences against a legacy denominator of 13; the concept adds no
+  assessment count. Explicit Continue returns from the concept to the lesson at 5/13.
+  The shared layout supports Previous, but the current sequence does not supply it.
+  Curriculum v2.1's eight-step sequence and its progress semantics remain pending.
 - **Math:** heading, vertically scrollable area for future mathematical visualizations,
   explanations, formulas, derivations and animations, plus a Back control.
 - **Transformer:** heading, vertically scrollable area for future computational examples,
@@ -166,9 +327,11 @@ foundation below supplies progress without exposing the remaining unfinished act
 
 `ActivityFeedback.tsx` presents unanswered, correct and incorrect states. Activities
 own the contextual messages and validation; the component owns status wording, colors
-and a polite, atomic status region. It reserves a two-line feedback slot to reduce
-layout shifts, growing naturally for longer text. It never announces changing position
-values or moves focus. Both correctness states include visible words, not just color.
+and a polite, atomic status region. Explore uses compact status text in `ExploreActionBar`
+with authored contextual messages in an optional native Why? disclosure. The fixed bar's
+measured clearance keeps growing feedback reachable; the standalone feedback component
+retains its reserved space. Neither announces changing position values or moves focus.
+Both correctness states include visible words, not just color.
 
 ## Movement activity implementation
 
@@ -196,9 +359,10 @@ for the completed desktop, keyboard and visual checks and the approved limitatio
 
 Movement uses the shared activity layout. Its unchanged 600 × 360 SVG viewBox and
 coordinate transformation retain equal scaling. Presentation width is now limited
-by available width and a height budget of `clamp(11rem, 36dvh, 20rem)` (with a `vh`
-fallback), giving a desktop maximum width of about 533px at a 16px root size, instead
-of 600px. Start over sits directly below the field; D016-10 removes the permanent
+by available width, the 360px diagram maximum and `max(18rem, 40dvh)` (with a `vh`
+fallback). The square CSS viewport letterboxes the original geometry using
+`xMidYMid meet`, preserving equal scaling. Start over sits near the answer controls;
+D016-10 removes the permanent
 directional panel and its spacing. Short viewports may scroll naturally. The bounds,
 tolerance, pointer capture and hidden-workspace cancellation are retained.
 
@@ -209,12 +373,14 @@ Use four complementary methods across future mathematical activities:
 1. Direct manipulation with mouse, touch or pen.
 2. Physical keyboard controls scoped to the active activity.
 3. Touchable directional controls using native accessible buttons.
-4. Numerical coordinate entry, deferred to **Task 017 — Cartesian plane activities**.
+4. Numerical coordinate entry, available for future approved activity composition.
 
 Movement now uses direct manipulation and physical arrows only, as selected by the
 owner for D016-10; no disclosure or alternate button panel is added. Reusable
 DirectionalControls and its tests remain available for other environments. No
-CoordinateInput or new activity is introduced. All input methods update one authoritative mathematical state; rendering
+CoordinateInput or new activity is introduced. The earlier Task 017 scheduling is
+historical; v2.1 input requirements now come from the consolidated handover above. All input
+methods update one authoritative mathematical state; rendering
 and feedback derive from it. Numerical entry must eventually use the same validated
 updates rather than a second coordinate state.
 
@@ -247,6 +413,11 @@ Physical key repeat supplies repeated displacements. The destination's relative 
 remains available as non-live descriptive text for assistive technology.
 
 ## Task 016 Stage 2: lesson-local sequence foundation
+
+Historical checkpoint description: the five-owner sequence and denominator below
+precede the saved two-owner, 5/13 Group 1 implementation. Neither defines the approved
+v2.1 eight-step curriculum. Retain the separation of activity state and progression,
+guarded callbacks and lifecycle cleanup; do not infer new educational rules from it.
 
 `src/lib/activities/vectorExploreSequence.ts` defines the approved order: Movement,
 Discover displacement, Describe displacement, Different paths, same displacement,
@@ -581,7 +752,8 @@ replaced. Mocked lifecycle tests cover contracts, not actual native dialog focus
 hydration, event ordering, physical touch, VoiceOver or Strict Mode scheduling. The scoped
 manual results below complement those tests; they are not comprehensive browser or
 accessibility certification. New curriculum requires a separate approved
-Think → Design → Build → Verify cycle.
+Plan → Design → Engineer → Build → Review → Test → Save cycle, with owner approval
+before implementation or saving.
 
 ## Task 015.3 verification record
 
