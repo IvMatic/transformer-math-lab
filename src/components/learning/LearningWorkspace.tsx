@@ -92,7 +92,7 @@ export default function LearningWorkspace({ backLink, explore, exploreProgress =
     {backLink && <a className="learning-workspace-back" href={backLink.href}>Back to {backLink.title}</a>}
     {WORKSPACES.map((workspace, index) => {
       const activityWorkspace = workspace.id === "explore" && !!explore;
-      const closeContent = activityWorkspace ? <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" /></svg> : "Close";
+      const closeContent = activityWorkspace ? <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" /></svg> : "Close";
       return <dialog key={workspace.id} id={`${id}-${workspace.id}`} className="learning-workspace"
       ref={node => { dialogs.current[index] = node; }} data-workspace={workspace.id} data-enhanced={enhanced}
       open={!enhanced || undefined} hidden={enhanced && active !== workspace.id}
@@ -104,6 +104,7 @@ export default function LearningWorkspace({ backLink, explore, exploreProgress =
           {enhanced ? <button className={activityWorkspace ? "learning-workspace-close" : undefined} type="button" aria-label={activityWorkspace ? "Close" : undefined} title={activityWorkspace ? "Close" : undefined} onClick={close}>{closeContent}</button>
             : <a className={activityWorkspace ? "learning-workspace-close" : undefined} aria-label={activityWorkspace ? "Close" : undefined} title={activityWorkspace ? "Close" : undefined} href={`#${id}-entries`}>{closeContent}</a>}
           <h2 id={`${id}-${workspace.id}-heading`} tabIndex={-1} ref={node => { headings.current[index] = node; }}>{workspace.title}</h2>
+          {workspace.id === "explore" && <span className="learning-workspace-xp" aria-label="Experience points are not assigned">— XP</span>}
         </header>
         {workspace.id === "explore" && <progress className="learning-workspace-progress" value={exploreProgress.value} max={exploreProgress.max} aria-label="Activity progress" aria-describedby={explore ? undefined : `${id}-explore-empty`} />}
         <div className="learning-workspace-content">

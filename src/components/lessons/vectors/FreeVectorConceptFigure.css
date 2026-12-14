@@ -1,0 +1,8 @@
+/* Lovable ConceptStep/Grid: one 360px / 40vh plane in a 460px column. */
+.free-vector-concept-figure { display: block; width: min(360px, 40vh); max-width: 100%; aspect-ratio: 1; height: auto; flex-shrink: 0; }
+.free-vector-concept-figure .cartesian-plane-axis { stroke-width: 1.5; }
+.free-vector-concept-figure .cartesian-plane-label { font: 16px var(--font-mono); }
+.free-vector-concept-figure .vector-arrow-line { stroke-width: 2.5; }
+.free-vector-concept { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.free-vector-concept-content { display: flex; width: min(100%, var(--experiment-width)); flex-direction: column; align-items: center; gap: 1rem; }
+.free-vector-concept-content > p { align-self: stretch; margin: 0; color: var(--color-muted); font-size: 0.875rem; line-height: 1.625; text-align: left; }

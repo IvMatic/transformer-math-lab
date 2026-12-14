@@ -12,3 +12,10 @@
 .activity-feedback[data-status="incorrect"] {
   background: var(--color-feedback-incorrect-background); color: var(--color-feedback-incorrect-text);
 }
+.activity-feedback--compact { width: auto; min-height: 0; padding: 0; font-size: 0.875rem; line-height: 1.25rem; text-align: left; }
+.activity-feedback--compact p { display: flex; align-items: center; gap: 0.5rem; }
+.activity-feedback--compact strong { font-weight: 500; }
+.activity-feedback--compact[data-status] { color: var(--color-text); }
+.explore-status-icon { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
+.activity-feedback[data-status="correct"] .explore-status-icon { color: var(--color-success); }
+.activity-feedback[data-status="incorrect"] .explore-status-icon { color: var(--color-destructive); }

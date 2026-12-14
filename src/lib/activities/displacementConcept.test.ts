@@ -34,3 +34,39 @@ describe("Group 1 concept scene", () => {
     expect(displacementConceptScene(0.4)).toEqual(displacementConceptScene(0.4));
   });
 });
+
+// The Lovable representative scene supplements, rather than replaces, journey data.
+import { FREE_VECTOR_CONCEPT, FREE_VECTOR_CONCEPT_DURATION_MS, freeVectorConceptScene } from "./displacementConcept";
+describe("translated free-vector concept scene", () => {
+  it("ends at the three independent expected positions with identical displacement", () => {
+    const scene = freeVectorConceptScene(1);
+    expect(scene.map(a => a.start)).toEqual([{ x: -5, y: -5 }, { x: -2, y: -1 }, { x: 0, y: 2 }]);
+    expect(scene.map(a => a.end)).toEqual([{ x: 0, y: -2 }, { x: 3, y: 2 }, { x: 5, y: 5 }]);
+    for (const arrow of scene) { expect(arrow.vector).toEqual({ x: 5, y: 3 }); expect(arrow.progress).toBe(1); }
+    expect(FREE_VECTOR_CONCEPT_DURATION_MS).toBe(1500);
+  });
+  it("stagger-reveals at exact 0, 350, 700ms boundaries with 800ms draws", () => {
+    expect(freeVectorConceptScene(0).every(a => !a.visible)).toBe(true);
+    expect(freeVectorConceptScene(350 / 1500).map(a => a.visible)).toEqual([true, false, false]);
+    expect(freeVectorConceptScene(700 / 1500).map(a => a.visible)).toEqual([true, true, false]);
+    expect(freeVectorConceptScene(800 / 1500)[0].vector).toEqual({ x: 5, y: 3 });
+    expect(freeVectorConceptScene(1150 / 1500)[1].progress).toBe(1);
+  });
+  it("uses monotone ease-out while retaining straight mathematical geometry", () => {
+    const mid = freeVectorConceptScene(400 / 1500)[0];
+    expect(mid.progress).toBeGreaterThan(0.5); expect(mid.progress).toBeLessThan(1);
+    expect(mid.vector.x / 5).toBeCloseTo(mid.vector.y / 3, 14);
+    expect(mid.end).toEqual({ x: -5 + mid.vector.x, y: -5 + mid.vector.y });
+    let last = 0;
+    for (let ms = 0; ms <= 800; ms += 10) { const u = freeVectorConceptScene(ms / 1500)[0].progress; expect(u).toBeGreaterThanOrEqual(last); last = u; }
+  });
+  it("clamps finite positions, rejects nonfinite inputs and leaves frozen authored data unchanged", () => {
+    const before = JSON.stringify(FREE_VECTOR_CONCEPT);
+    expect(freeVectorConceptScene(-1)).toEqual(freeVectorConceptScene(0));
+    expect(freeVectorConceptScene(2)).toEqual(freeVectorConceptScene(1));
+    expect(freeVectorConceptScene(0.4)).toEqual(freeVectorConceptScene(0.4));
+    for (const value of [NaN, Infinity, -Infinity]) expect(() => freeVectorConceptScene(value)).toThrow(RangeError);
+    expect(JSON.stringify(FREE_VECTOR_CONCEPT)).toBe(before);
+    expect(Object.isFrozen(FREE_VECTOR_CONCEPT.starts) && FREE_VECTOR_CONCEPT.starts.every(Object.isFrozen)).toBe(true);
+  });
+});

@@ -1,7 +1,8 @@
 .movement-activity { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-/* Only presentation size changes; the 600 × 360 viewBox and equal scale stay fixed. */
+/* Square viewport, original viewBox letterboxed by xMidYMid meet: no distortion.
+ * A 288px floor avoids the reference's unreadably small short-landscape diagram. */
 .movement-field {
-  display: block; width: min(100%, calc(var(--explore-visual-height) * 5 / 3)); height: auto;
+  display: block; width: min(100%, var(--diagram-width), max(18rem, 40vh)); width: min(100%, var(--diagram-width), max(18rem, 40dvh)); height: auto; aspect-ratio: 1;
   touch-action: none; user-select: none; -webkit-user-select: none;
 }
 .movement-hit { fill: transparent; cursor: grab; }
@@ -9,5 +10,4 @@
 .movement-destination-ring { fill: none; stroke: var(--math-horizontal); stroke-width: 2; stroke-dasharray: 4 4; }
 /* Local non-outline focus cue; center, hit area and mathematical blue are unchanged. */
 .movement-field [data-movement-handle]:focus-visible .point-marker-dot { r: 17px; }
-.movement-help { margin: 0; text-align: center; font-size: 0.9rem; }
 .movement-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

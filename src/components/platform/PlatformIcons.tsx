@@ -36,3 +36,10 @@ export function WorkspaceGlyph({ id }: { id: "explore" | "math" | "transformer" 
     {id === "transformer" && <>{[12, 20, 28].map(y => <circle key={y} cx="11" cy={y} r="2.5" fill="var(--color-learner)" />)}{[16, 24].map(y => <circle key={y} cx="29" cy={y} r="2.5" fill="var(--color-target)" />)}{[12, 20, 28].flatMap(a => [16, 24].map(b => <line key={`${a}${b}`} x1="13" y1={a} x2="27" y2={b} strokeWidth="1" stroke="var(--color-muted)" />))}</>}
   </svg>;
 }
+
+/** Lucide status artwork used by the reference Explore feedback row. */
+export function StatusIcon({ status }: { status: "correct" | "incorrect" }) {
+  return <svg className="explore-status-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+    {status === "correct" ? <path d="M20 6 9 17l-5-5" /> : <><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></>}
+  </svg>;
+}

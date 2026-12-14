@@ -1,6 +1,41 @@
 # Learning architecture
 
-Status: Group 1 implementation prepared for owner browser review on December 11, 2026.
+Status: Group 1 with Lovable Explore presentation prepared for owner visual review,
+December 12, 2026.
+
+## Current presentation — Lovable Explore migration
+
+The approved reference revision is `56279b4885ca392578db5875b97988efc2115a1e`.
+Stage 3 migrates presentation only: compact header, real 5/13 curriculum progress,
+question/hint, centered canvas, reset/answer controls and fixed bottom feedback/actions.
+It supersedes the older typography, 460px canvas and 200px action sizing below.
+See [design system](design-system.md#stage-3--explore-presentation) for exact values.
+
+The existing sequence and authoritative mathematical state are unchanged. Check still
+captures immutable selected-arrow geometry; both correct and incorrect answers animate
+their own endpoints before evaluation. The optional native Why? disclosure contains
+the existing contextual explanation, not newly generated content. Retry/reset remove
+outdated feedback. Closing/reopening retains mounted activity and disclosure state.
+
+The owner corrected the concept design to match Lovable's “A vector is a move, not
+a place.” example: short heading/intro, one automatically drawn plane showing three
+equal translated vectors, a short conclusion and fixed Continue. No example selectors,
+reset or playback controls are displayed. `FreeVectorConceptFigure` separates the
+mathematical rendering from the Explore wrapper. The earlier journey data, scene
+function and `DisplacementConceptFigure` remain available for future curriculum work;
+they do not constrain this design-reference presentation. Math remains empty.
+
+`ExploreChoiceTile` and `ExploreResetButton` are used now. Controlled numerical tiles,
+column-vector slots and completion presentation are prepared for future authored
+activities, not mounted as substitute curriculum. Completion requires an explicit full
+count; the current final Continue still closes Explore at 5/13. XP is unassigned,
+shown as `— XP`; there are no awards, persistent progress or completion claims.
+
+1,027 automated tests across 49 files pass. Pure mathematics, SSR and mocked lifecycle
+contracts do not verify native browser layout, disclosure, focus, touch, Strict Mode or
+assistive technology. Browser automation is unavailable; this migration awaits owner
+desktop/tablet/mobile, keyboard, reduced-motion and workspace lifecycle review. Existing
+accessibility limitations below remain open. No old manual results are reapplied here.
 
 ## Current Group 1 implementation
 

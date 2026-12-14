@@ -1,0 +1,19 @@
+body button.explore-choice-tile { min-height: var(--touch-target); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text); box-shadow: inset 0 0 0 2px transparent; font-size: 0.875rem; font-weight: 400; }
+body button.explore-choice-tile:enabled:hover { background: var(--color-accent); }
+body button.explore-choice-tile[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--color-learner); }
+body button.explore-choice-tile:focus-visible { box-shadow: inset 0 0 0 2px var(--color-learner); }
+body button.explore-reset-control { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: var(--touch-target); padding: 0; border-radius: var(--radius-md); background: transparent; color: var(--color-muted); font-size: 0.875rem; font-weight: 400; }
+body button.explore-reset-control:enabled:hover { background: transparent; color: var(--color-text); }
+.explore-reset-control svg { flex-shrink: 0; }
+.explore-number-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); gap: 0.25rem; width: min(100%, 20.75rem); }
+.explore-number-tiles .explore-choice-tile { min-width: 44px; padding: 0.25rem; font-family: var(--font-mono); }
+.explore-component-slots { display: inline-flex; align-items: stretch; font-family: var(--font-mono); }
+.explore-vector-values { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.25rem; }
+.explore-vector-values .explore-choice-tile { min-width: 44px; padding: 0.25rem; color: var(--color-learner); font-family: var(--font-mono); }
+.explore-vector-values .explore-choice-tile[data-unanswered="true"] { color: var(--color-muted); }
+.explore-vector-bracket { width: 0.5rem; border-block: 2px solid var(--color-text); border-inline-start: 2px solid var(--color-text); }
+.explore-vector-bracket:last-child { border-inline-start: 0; border-inline-end: 2px solid var(--color-text); }
+@media (forced-colors: active) {
+  body button.explore-choice-tile { border: 1px solid ButtonText; }
+  body button.explore-choice-tile[aria-pressed="true"] { border: 2px solid Highlight; }
+}

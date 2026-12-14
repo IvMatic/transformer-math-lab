@@ -43,7 +43,7 @@ Long-term objectives include university-level mathematical education, interactiv
 ## Design and accessibility standards
 
 - Preserve the current modern, geometric and minimal visual direction; use existing design tokens where appropriate.
-- The approved Lovable implementation at `../lovable-design`, revision `56279b4885ca392578db5875b97988efc2115a1e`, is the visual authority. Reuse its actual layouts and artwork while retaining the existing curriculum routes and engineering. Workspace interiors await their separately scoped visual migration.
+- The approved Lovable implementation at `../lovable-design`, revision `56279b4885ca392578db5875b97988efc2115a1e`, is the visual authority. Reuse its actual layouts and artwork while retaining the existing curriculum routes and engineering. Platform and Explore presentation are migrated for visual review; Math/Transformer interiors remain pending. XP is unassigned and the incomplete lesson must not show lesson completion.
 - Prefer clean rectangular controls, contemporary typography and clear mathematical diagrams.
 - Avoid unnecessary decoration and generic dashboard aesthetics.
 - Use mathematical colors consistently and provide alternatives to color-only meaning.

@@ -6,6 +6,8 @@ import { directionForKey, directionalDisplacement } from "../../../lib/interacti
 import { useCoordinateDrag } from "../../../hooks/useCoordinateDrag";
 import { createMovementState, movementReducer, MOVEMENT_DESTINATION, type MovementAction } from "../../../lib/activities/movement";
 import ExploreActivityLayout from "../../learning/ExploreActivityLayout";
+import ExploreActionBar from "../../learning/ExploreActionBar";
+import { ExploreResetButton } from "../../learning/ExploreInputs";
 import MovementActivity from "./MovementActivity";
 
 vi.mock("react", async original => {
@@ -25,6 +27,8 @@ function nodes(tree: ReactNode, type: string): any[] {
   if (Array.isArray(tree)) return tree.flatMap(item => nodes(item, type));
   if (!isValidElement<{ children?: ReactNode }>(tree)) return [];
   if (tree.type === ExploreActivityLayout) return nodes(ExploreActivityLayout(tree.props as Parameters<typeof ExploreActivityLayout>[0]), type);
+  if (tree.type === ExploreActionBar) return nodes(ExploreActionBar(tree.props as Parameters<typeof ExploreActionBar>[0]), type);
+  if (tree.type === ExploreResetButton) return nodes(ExploreResetButton(tree.props as Parameters<typeof ExploreResetButton>[0]), type);
   return [...(tree.type === type ? [tree.props] : []), ...nodes(tree.props.children, type)];
 }
 // Retained state with mocked hook/DOM boundaries, not a browser mount or native
@@ -91,11 +95,13 @@ describe("Movement activity", () => {
   it("only checks on request and clears incorrect and correct feedback after any edit", () => {
     const a = activity(); a.click("Check");
     expect(a.html()).toContain('data-status="incorrect"');
-    expect(a.html()).toContain("<strong>Incorrect.</strong> Move the blue point closer to the orange point.");
+    expect(a.html()).toContain("<strong>Not quite — try again.</strong>");
+    expect(a.html()).toContain('<summary>Why?</summary><p>Move the blue point closer to the orange point.</p>');
     a.drag(MOVEMENT_DESTINATION.x, MOVEMENT_DESTINATION.y);
     expect(a.state().feedback).toBeNull();
     expect(a.html()).not.toContain("You moved from one position to another.");
-    a.click("Check"); expect(a.html()).toContain("<strong>Correct.</strong> You moved from one position to another.");
+    a.click("Check"); expect(a.html()).toContain("<strong>Correct</strong>");
+    expect(a.html()).toContain('<summary>Why?</summary><p>You moved from one position to another.</p>');
     expect(a.html()).toContain('data-status="correct"');
     for (let i = 0; i < 4; i++) a.keyboard("ArrowDown");
     expect(a.state().feedback).toBeNull();

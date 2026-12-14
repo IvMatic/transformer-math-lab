@@ -7,6 +7,7 @@ import { createMovementState, movementReducer, MOVEMENT_DESTINATION, MOVEMENT_ST
 import type { Vector2 } from "../../../lib/math/vectors";
 import type { VectorExploreActivityCallbacks } from "../../../lib/activities/vectorExploreSequence";
 import ExploreActivityLayout from "../../learning/ExploreActivityLayout";
+import { ExploreResetButton } from "../../learning/ExploreInputs";
 import type { ActivityFeedbackValue } from "../../learning/ActivityFeedback";
 import PointMarker from "../../visualization/PointMarker";
 import "./MovementActivity.css";
@@ -57,15 +58,11 @@ export default function MovementActivity({ onCompletionChange, onContinue }: Par
 
   return <div className="movement-activity" ref={rootRef}>
     <ExploreActivityLayout instruction="Move the blue point to the orange point." feedback={feedback}
+      hint={<span id={`${id}-keyboard-help`}>Drag the point or use the arrow keys.</span>}
       primaryAction={state.feedback === true && onContinue
         ? { label: "Continue", onClick: () => { cancel(); onContinue(); } }
         : { label: "Check", onClick: () => { cancel(); dispatch({ type: "check" }); } }}
-      controls={<button className="movement-reset" type="button" aria-label="Start over" onClick={() => { cancel(); dispatch({ type: "reset" }); }}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" focusable="false">
-          <path d="M3 11a9 9 0 1 1 2.6 6.4M3 4v7h7" />
-        </svg><span>Start over</span>
-      </button>}>
-      <p className="movement-help" id={`${id}-keyboard-help`}>Drag the point or use the arrow keys.</p>
+      controls={<ExploreResetButton className="movement-reset" onReset={() => { cancel(); dispatch({ type: "reset" }); }} />}>
       <p className="movement-sr-only" id={`${id}-destination-help`}>The orange destination is {remaining.x === 0 ? "horizontally aligned" : `to the ${remaining.x > 0 ? "right" : "left"}`} and {remaining.y === 0 ? "vertically aligned" : remaining.y > 0 ? "above" : "below"} the blue point.</p>
       <noscript><p>Enable JavaScript to move the point and use Check.</p></noscript>
       <svg ref={svgRef} className={dragging ? "movement-field is-dragging" : "movement-field"} viewBox="0 0 600 360" preserveAspectRatio="xMidYMid meet"

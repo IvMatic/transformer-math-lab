@@ -1,22 +1,26 @@
-.explore-activity-layout {
-  display: flex; flex-direction: column; flex: 1; min-width: 0; gap: var(--space-xs);
-  --explore-visual-height: clamp(11rem, 36vh, 20rem);
-  --explore-visual-height: clamp(11rem, 36dvh, 20rem);
-}
-.explore-activity-main {
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  flex: 1; width: 100%; max-width: 44rem; margin-inline: auto; gap: var(--space-xs);
-}
-.explore-activity-main h3 {
-  margin: 0; text-align: center; font-size: clamp(1.15rem, 3vw, 1.5rem);
-}
-.explore-activity-visual { display: flex; flex-direction: column; align-items: center; width: 100%; min-width: 0; }
-.explore-activity-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-xs) var(--space-md); width: 100%; }
-.explore-activity-navigation {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center;
-  gap: var(--space-xs); margin-top: auto;
-}
-.explore-activity-previous { grid-column: 1; justify-self: start; }
-.explore-activity-primary { grid-column: 2; justify-self: center; }
-body .explore-activity-primary:enabled { background: var(--color-button); color: var(--color-on-primary); }
-body .explore-activity-primary:enabled:hover { background: var(--color-primary-hover); }
+/* Lovable Explore wireframe: 640px text, 460px experiment/action column. */
+.explore-activity-layout { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.explore-activity-main { flex: 1; width: 100%; max-width: var(--reading-width); min-width: 0; margin-inline: auto; padding: 2rem 1.5rem 1.5rem; }
+.explore-activity-main > h3 { margin: 0; font-size: 1.125rem; font-weight: 500; line-height: 1.75rem; letter-spacing: 0; text-align: left; }
+.explore-activity-hint { margin: 0.5rem 0 0; color: var(--color-muted); font-size: 0.875rem; line-height: 1.25rem; }
+.explore-activity-visual { display: flex; flex-direction: column; align-items: center; gap: 1rem; width: 100%; min-width: 0; margin-top: 1.5rem; }
+.explore-activity-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.5rem; width: min(100%, var(--experiment-width)); margin: 0.75rem auto 0; }
+.explore-action-bar { width: 100%; margin-top: auto; border-top: 1px solid var(--color-border); background: var(--color-background); }
+.explore-action-bar[data-status="correct"] { border-color: transparent; background: var(--color-feedback-correct-background); }
+.explore-action-bar[data-status="incorrect"] { border-color: transparent; background: var(--color-feedback-incorrect-background); }
+.explore-action-bar-inner { display: flex; flex-direction: column; width: min(100%, var(--experiment-width)); margin-inline: auto; padding: 1.25rem 1.5rem; }
+.explore-result-row { position: relative; }
+.explore-action-bar:not([data-status="none"]) .explore-result-row { margin-bottom: 0.75rem; }
+.explore-result-row .activity-feedback--compact { margin-right: 3.5rem; }
+.explore-why summary { position: absolute; top: -0.75rem; right: 0; display: flex; align-items: center; justify-content: flex-end; min-width: 44px; min-height: 44px; cursor: pointer; list-style: none; color: var(--color-muted); font-size: 0.875rem; line-height: 1.25rem; }
+.explore-why summary::-webkit-details-marker { display: none; }
+.explore-why summary:hover { color: var(--color-text); text-decoration: underline; text-underline-offset: 0.25rem; }
+.explore-why > p { margin: 0.75rem 0 0; color: var(--color-muted); font-size: 0.875rem; line-height: 1.5; overflow-wrap: anywhere; }
+.explore-why:not([open]) > p { display: none; }
+body .explore-activity-primary { width: 100%; min-height: 3rem; padding: 0.75rem 1rem; border-radius: var(--radius-md); background: var(--color-button); color: var(--color-on-primary); font-size: 1rem; font-weight: 500; line-height: 1.5rem; }
+body .explore-activity-primary:enabled:hover { background: var(--color-primary-hover); color: var(--color-on-primary); }
+.explore-activity-previous { align-self: flex-start; margin-bottom: 0.75rem; }
+/* Fixed only in the enhanced modal. No-JS content keeps an ordinary flow footer. */
+[data-workspace="explore"][data-enhanced="true"] .explore-action-bar { position: fixed; inset-inline: 0; bottom: 0; z-index: 1; max-height: 70vh; max-height: 70dvh; overflow-y: auto; overscroll-behavior: contain; }
+[data-workspace="explore"][data-enhanced="true"] .explore-activity-main { padding-bottom: calc(var(--explore-action-height, 7.5rem) + 1.5rem); }
+@media (min-width: 640px) { .explore-action-bar-inner { padding-inline: 0; } }

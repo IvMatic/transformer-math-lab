@@ -15,6 +15,7 @@ import CartesianPlane from "../../visualization/CartesianPlane";
 import PointMarker from "../../visualization/PointMarker";
 import VectorArrow from "../../visualization/VectorArrow";
 import DisplacementConceptExplanation from "./DisplacementConceptExplanation";
+import { ExploreChoiceTile, ExploreResetButton } from "../../learning/ExploreInputs";
 import { displacementLabelPlacement } from "./displacementLabelPlacement";
 import { DISPLACEMENT_PLANE, RETURN_DISPLACEMENT_PLANE } from "./displacementPlane";
 import "./DiscoverDisplacementActivity.css";
@@ -143,18 +144,14 @@ export default function DiscoverDisplacementActivity({ onCompletionChange, onCon
     : stage === "review" ? { label: "Try again" as const, onClick: () => submit({ type: "retry" }, true) }
     : stage === "arrived" || stage === "explain" ? { label: "Continue" as const, onClick: () => submit({ type: "continue" }, true) } : undefined;
 
-  const resetControl = <button className="discover-reset" type="button" aria-label="Start over" title="Start over" onClick={() => submit({ type: "reset" }, true)}>
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" focusable="false">
-      <path d="M3 11a9 9 0 1 1 2.6 6.4M3 4v7h7" />
-    </svg><span>Start over</span>
-  </button>;
+  const resetControl = <ExploreResetButton className="discover-reset" onReset={() => submit({ type: "reset" }, true)} />;
   return <div className="discover-displacement discover-group-one" ref={setRoot} data-activity-id="EDU016-A1" data-challenge-id={stage === "concept" ? undefined : challenge.id}>
-    {stage === "concept" ? <DisplacementConceptExplanation canInteract={canInteractWithCurrentStep} onContinue={onContinue} resetControl={resetControl} /> : <ExploreActivityLayout instruction={moving ? challengeIndex === 0 ? "Now move the blue point from the marked start A to B." : "Move the blue point from the new start A to B."
+    {stage === "concept" ? <DisplacementConceptExplanation canInteract={canInteractWithCurrentStep} onContinue={onContinue} /> : <ExploreActivityLayout instruction={moving ? challengeIndex === 0 ? "Now move the blue point from the marked start A to B." : "Move the blue point from the new start A to B."
       : showingChoices ? returning ? "Which arrow takes you back from B to A?" : "Which arrow joins the actual start A to the actual finish B?" : "From the initial position to the final position"}
       primaryAction={action} controls={resetControl}
+      hint={<span id={`${id}-help`}>{moving ? "Drag the point or use the arrow keys." : returning ? "Dashed arrow: your outward journey A → B." : "A: initial position · B: final position"}</span>}
       feedback={feedback ? { status: feedback === "correct" || feedback === "arrived" ? "correct" : "incorrect",
         message: discoverFeedbackMessage(feedback, challenge) } : null}>
-      <p className="discover-caption" id={`${id}-help`}>{moving ? "Drag the point or use the arrow keys." : returning ? "Dashed arrow: your outward journey A → B." : "A: initial position · B: final position"}</p>
       <p className="discover-sr-only" id={`${id}-relative`}>B is {remaining.x === 0 ? "horizontally aligned" : `to the ${remaining.x > 0 ? "right" : "left"}`} and {remaining.y === 0 ? "vertically aligned" : remaining.y > 0 ? "above" : "below"} the blue point.</p>
       <svg ref={svgRef} className={`discover-field discover-cartesian-field${dragging ? " is-dragging" : ""}`}
         viewBox={`0 0 ${plane.size} ${plane.size}`} preserveAspectRatio="xMidYMid meet"
@@ -173,7 +170,7 @@ export default function DiscoverDisplacementActivity({ onCompletionChange, onCon
         {(stage === "revealing" || stage === "review" || stage === "explain") && <VectorArrow start={scene.start} vector={scene.vector} coordinates={coordinates} />}
       </svg>
       {showingChoices && <div className="discover-arrows" role="group" aria-label="Choose an arrow connecting the actual initial and final positions">
-        {arrows.map((arrow, index) => <button key={arrow.id} type="button" data-arrow-choice={arrow.id} aria-pressed={selectedArrow === arrow.id} disabled={stage !== "identify"}
+        {arrows.map((arrow, index) => <ExploreChoiceTile key={arrow.id} data-arrow-choice={arrow.id} selected={selectedArrow === arrow.id} disabled={stage !== "identify"}
           aria-label={`Arrow ${index + 1}: ${arrow.id === "forward" ? "from A to B" : arrow.id === "reverse" ? "from B to A" : "from the origin O, translated away from A and B"}`}
           onClick={() => { cancel(); send({ type: "choose", arrowId: arrow.id }); }}>
           <span>Arrow {index + 1}</span>
@@ -182,7 +179,7 @@ export default function DiscoverDisplacementActivity({ onCompletionChange, onCon
             <g className={returning ? "discover-initial" : "discover-destination"}><PointMarker position={challenge.end} coordinates={COORDINATES} color={returning ? "inherit" : "horizontal"} radius={returning ? 7 : 14} /></g>
             <VectorArrow start={arrow.start} vector={displacementBetween(arrow.start, arrow.end)} coordinates={COORDINATES} />
           </svg>
-        </button>)}
+        </ExploreChoiceTile>)}
       </div>}
     </ExploreActivityLayout>}
   </div>;

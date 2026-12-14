@@ -11,6 +11,8 @@ import {
 } from "../../../lib/activities/discoverDisplacement";
 import { createVectorExploreState, vectorExploreReducer, vectorExploreProgress } from "../../../lib/activities/vectorExploreSequence";
 import ExploreActivityLayout from "../../learning/ExploreActivityLayout";
+import ExploreActionBar from "../../learning/ExploreActionBar";
+import { ExploreResetButton, ExploreChoiceTile } from "../../learning/ExploreInputs";
 import VectorArrow from "../../visualization/VectorArrow";
 import PointMarker from "../../visualization/PointMarker";
 import CartesianPlane from "../../visualization/CartesianPlane";
@@ -48,6 +50,9 @@ function nodes(tree: ReactNode, type: unknown): any[] {
   if (Array.isArray(tree)) return tree.flatMap(item => nodes(item, type));
   if (!isValidElement<{ children?: ReactNode; resetControl?: ReactNode }>(tree)) return [];
   if (tree.type === ExploreActivityLayout) return nodes(ExploreActivityLayout(tree.props as Parameters<typeof ExploreActivityLayout>[0]), type);
+  if (tree.type === ExploreActionBar) return nodes(ExploreActionBar(tree.props as Parameters<typeof ExploreActionBar>[0]), type);
+  if (tree.type === ExploreResetButton) return nodes(ExploreResetButton(tree.props as Parameters<typeof ExploreResetButton>[0]), type);
+  if (tree.type === ExploreChoiceTile) return nodes(ExploreChoiceTile(tree.props as Parameters<typeof ExploreChoiceTile>[0]), type);
   return [...(tree.type === type ? [tree.props] : []), ...nodes(tree.props.children, type), ...nodes(tree.props.resetControl, type)];
 }
 
@@ -142,7 +147,7 @@ describe("Discover displacement activity", () => {
     expect(html).toContain('data-activity-id="EDU016-A1" data-challenge-id="A1-C1"');
     expect(html).toContain("Now move the blue point from the marked start A to B.");
     expect(html).not.toContain("How can we describe"); expect(html).not.toContain("Challenge 1 of 3");
-    expect(html).toContain('viewBox="0 0 440 440" preserveAspectRatio="xMidYMid meet"');
+    expect(html).toContain('viewBox="0 0 456 456" preserveAspectRatio="xMidYMid meet"');
     expect(html).toContain("cartesian-plane-grid"); expect(html).toContain('class="cartesian-plane-axis"');
     for (const label of ["A", "B", "O", "x", "y", "-6", "-2", "2", "6"]) expect(html).toContain(`>${label}</text>`);
     expect(html).not.toContain('>0</text>');
@@ -153,7 +158,7 @@ describe("Discover displacement activity", () => {
   it("places a named native reset near the answer controls with the existing reset action", () => {
     const a = activity(), controls = nodes(a.tree(), "div").find(node => node.className === "explore-activity-controls");
     const reset = nodes(controls.children, "button")[0];
-    expect(reset).toMatchObject({ type: "button", "aria-label": "Start over", title: "Start over", className: "discover-reset" });
+    expect(reset).toMatchObject({ type: "button", "aria-label": "Start over", title: "Start over", className: "explore-reset-control discover-reset" });
     expect(reset.tabIndex).toBeUndefined(); expect(reset.disabled).toBeUndefined();
     expect(nodes(reset.children, "svg")[0]).toMatchObject({ "aria-hidden": "true", focusable: "false" });
     expect(nodes(a.tree(), "button").filter(button => button["aria-label"] === "Start over")).toHaveLength(1);
@@ -169,16 +174,16 @@ describe("Discover displacement activity", () => {
   it("uses stable bounds, equal scale and conventional axis orientation in all four quadrants", () => {
     const a = activity(), svg = field(a), plane = nodes(svg.children, CartesianPlane)[0];
     expect(plane.domain).toEqual({ xMin: -6, xMax: 6, yMin: -6, yMax: 6 });
-    expect(plane.coordinates).toEqual({ originX: 220, originY: 220, scale: 30 });
+    expect(plane.coordinates).toEqual({ originX: 228, originY: 228, scale: 34 });
     expect(plane.showAxisArrowheads).toBe(true);
     expect(vi.mocked(useCoordinateDrag).mock.calls.at(-1)![0].coordinates).toBe(plane.coordinates);
     const html = renderToStaticMarkup(<CartesianPlane {...plane} />);
-    expect(html).toContain('class="cartesian-plane-axis" x1="30" y1="220" x2="410" y2="220"');
-    expect(html).toContain('class="cartesian-plane-axis" x1="220" y1="30" x2="220" y2="410"');
-    for (const [x, y, u, v] of [[1, 1, 250, 190], [-1, 1, 190, 190], [-1, -1, 190, 250], [1, -1, 250, 250]]) {
+    expect(html).toContain('class="cartesian-plane-axis" x1="24" y1="228" x2="432" y2="228"');
+    expect(html).toContain('class="cartesian-plane-axis" x1="228" y1="24" x2="228" y2="432"');
+    for (const [x, y, u, v] of [[1, 1, 262, 194], [-1, 1, 194, 194], [-1, -1, 194, 262], [1, -1, 262, 262]]) {
       expect(mathToSvg({ x, y }, plane.coordinates)).toEqual({ u, v });
-      expect(html).toContain(`x1="${u}" y1="40" x2="${u}" y2="400"`);
-      expect(html).toContain(`x1="40" y1="${v}" x2="400" y2="${v}"`);
+      expect(html).toContain(`x1="${u}" y1="24" x2="${u}" y2="432"`);
+      expect(html).toContain(`x1="24" y1="${v}" x2="432" y2="${v}"`);
     }
     a.identify(); a.choose("reverse"); a.click("Check"); a.frame(1); a.commitAnimation();
     expect(nodes(field(a).children, CartesianPlane)[0]).toEqual(plane);
@@ -193,15 +198,15 @@ describe("Discover displacement activity", () => {
     a.choose("forward"); a.click("Check"); a.frame(1); a.commitAnimation(); a.click("Continue");
     for (let index = 1; index < 4; index++) {
       const svg = field(a), plane = nodes(svg.children, CartesianPlane)[0];
-      expect(svg.viewBox).toBe("0 0 440 440"); expect(svg.className).toContain("discover-cartesian-field");
-      expect(plane).toMatchObject({ coordinates: { originX: 220, originY: 220, scale: 30 }, showAxisArrowheads: true });
+      expect(svg.viewBox).toBe("0 0 456 456"); expect(svg.className).toContain("discover-cartesian-field");
+      expect(plane).toMatchObject({ coordinates: { originX: 228, originY: 228, scale: 34 }, showAxisArrowheads: true });
       if (index < 3) a.solve();
     }
   });
   it.each([
-    ["forward", 250, 160, 370, 160],
-    ["reverse", 370, 160, 250, 160],
-    ["origin", 220, 220, 340, 220],
+    ["forward", 262, 160, 398, 160],
+    ["reverse", 398, 160, 262, 160],
+    ["origin", 228, 228, 364, 228],
   ] as const)("keeps %s animation endpoints inside the plane and point labels clear of axes and numbers", (arrowId, x1, y1, x2, y2) => {
     motionEnvironment(); const a = activity(); a.identify(); a.choose(arrowId); a.click("Check"); a.commitAnimation();
     const main = field(a), plane = nodes(main.children, CartesianPlane)[0];
@@ -217,7 +222,7 @@ describe("Discover displacement activity", () => {
     const overlaps = (a: typeof axisText[number], b: typeof axisText[number]) =>
       a.left <= b.right && a.right >= b.left && a.top <= b.bottom && a.bottom >= b.top;
     for (const [index, box] of axisText.entries()) {
-      expect(box.left >= 4 && box.right <= 436 && box.top >= 4 && box.bottom <= 436).toBe(true);
+      expect(box.left >= 4 && box.right <= 452 && box.top >= 4 && box.bottom <= 452).toBe(true);
       expect(axisText.slice(index + 1).some(other => overlaps(box, other))).toBe(false);
     }
     const markers = () => nodes(field(a).children, PointMarker).filter(point => point.label);
@@ -228,10 +233,10 @@ describe("Discover displacement activity", () => {
       for (const marker of markers()) {
         const { u, v } = marker.labelPosition;
         const box = { left: u - 10, right: u + 10, top: v - 21, bottom: v + 5 };
-        expect(box.left >= 4 && box.right <= 436 && box.top >= 4 && box.bottom <= 436).toBe(true);
+        expect(box.left >= 4 && box.right <= 452 && box.top >= 4 && box.bottom <= 452).toBe(true);
         expect(axisText.some(axis => overlaps(box, axis))).toBe(false);
-        expect(box.left <= 220 && box.right >= 220 && box.bottom >= 30 && box.top <= 410).toBe(false);
-        expect(box.top <= 220 && box.bottom >= 220 && box.right >= 30 && box.left <= 410).toBe(false);
+        expect(box.left <= 228 && box.right >= 228 && box.bottom >= 24 && box.top <= 432).toBe(false);
+        expect(box.top <= 228 && box.bottom >= 228 && box.right >= 24 && box.left <= 432).toBe(false);
       }
     }
     const arrow = renderToStaticMarkup(<VectorArrow {...feedbackArrow(a)} />);
@@ -265,7 +270,7 @@ describe("Discover displacement activity", () => {
     const a = activity(); a.drag(5.2, 2.1); a.click("Check");
     expect(a.state().position).toEqual({ x: 5, y: 2 });
     expect(a.state().education.stage).toBe("arrived");
-    expect(a.html()).toContain('data-status="correct"'); expect(a.html()).toContain("Correct.");
+    expect(a.html()).toContain('data-status="correct"'); expect(a.html()).toContain("<strong>Correct</strong>");
     expect(a.html()).toContain("A marks where you started");
     expect(a.html()).toContain(">Continue</button>"); expect(a.html()).not.toContain(">Check</button>");
     expect(a.html()).not.toContain("data-arrow-choice"); expect(a.html()).not.toContain("vector-arrow");
@@ -290,7 +295,7 @@ describe("Discover displacement activity", () => {
     const a = activity(); a.identify(); a.choose("reverse"); a.click("Check");
     a.frame(1); a.commitAnimation();
     expect(a.html()).toContain("This arrow points from B to A: the opposite displacement.");
-    expect(a.html()).toContain("Incorrect."); expect(a.html()).not.toContain(">Continue</button>");
+    expect(a.html()).toContain("Not quite — try again."); expect(a.html()).not.toContain(">Continue</button>");
     expect(nodes(a.tree(), "button").filter(button => button["data-arrow-choice"])).toHaveLength(3);
     expect(feedbackArrow(a)).toMatchObject({ start: { x: 5, y: 2 }, vector: { x: -4, y: 0 } });
     a.click("Try again"); a.choose("origin"); expect(a.state().education.feedback).toBeNull();
@@ -505,7 +510,7 @@ describe("Discover displacement activity", () => {
     expect(a.html()).toContain("Move the blue point from the new start A to B.");
     a.tree(); expect(a.point.focus).toHaveBeenCalledWith({ preventScroll: true });
   });
-  it("opens the concept only after four challenges and explicit Continue, preserving progress and reset semantics", () => {
+  it("opens the concise concept only after four challenges and explicit Continue, preserving progress", () => {
     let lesson = vectorExploreReducer(createVectorExploreState(), { type: "completion", activityId: "movement", run: 0, completed: true });
     lesson = vectorExploreReducer(lesson, { type: "advance", activityId: "movement", run: 0 });
     const a = activity({ onCompletionChange: (completed, completedExperiences) => { lesson = vectorExploreReducer(lesson, { type: "completion", activityId: "A1", run: 0, completed, completedExperiences }); } });
@@ -521,17 +526,14 @@ describe("Discover displacement activity", () => {
     a.click("Continue"); a.report();
     expect(a.state().education.stage).toBe("concept");
     expect(vi.mocked(useDirectionalKeyboard).mock.calls.at(-1)![0].enabled).toBe(false);
-    expect(a.html()).toContain("Understanding displacement");
+    expect(a.html()).toContain("A vector is a move, not a place.");
     expect(a.html()).not.toContain("data-arrow-choice");
     expect(a.html()).not.toContain(">Check</button>"); expect(a.html()).not.toContain(">Continue</button>");
     expect(vectorExploreProgress(lesson)).toEqual({ value: 5, max: 13 });
     expect(a.concept().onContinue).toBeUndefined();
     expect(lesson.activeIndex).toBe(1); // Not lesson completion.
-    const concept = a.concept(); a.click("Start over"); a.report();
-    expect(concept.canInteract()).toBe(false); // Obsolete illustration/action callbacks cannot act after reset.
-    expect(a.state().position).toEqual({ x: 1, y: 2 }); expect(a.state().education.stage).toBe("move");
-    expect(vi.mocked(useDirectionalKeyboard).mock.calls.at(-1)![0].enabled).toBe(true);
-    expect(vectorExploreProgress(lesson)).toEqual({ value: 1, max: 13 });
+    expect(a.html()).not.toContain("Start over"); // ConceptStep has only curriculum continuation.
+    expect(vectorExploreProgress(lesson)).toEqual({ value: 5, max: 13 });
   });
   it("cannot open the concept early or use a stale final Continue to skip it", () => {
     const a = activity();
@@ -542,7 +544,7 @@ describe("Discover displacement activity", () => {
     const proceed = nodes(a.tree(), "button").find(button => button.children === "Continue").onClick;
     proceed(); a.commitAnimation(); const saved = a.state(); proceed();
     expect(a.state()).toBe(saved); expect(a.concept()).toBeDefined();
-    a.close(); expect(a.concept().canInteract()).toBe(false); a.click("Start over"); expect(a.state()).toBe(saved);
+    a.close(); expect(a.concept().canInteract()).toBe(false); expect(a.state()).toBe(saved);
     a.reopen(); expect(a.concept().canInteract()).toBe(true); expect(a.state()).toBe(saved);
   });
   it("passes a future usable next-activity action only through the concept continuation", () => {
@@ -632,10 +634,10 @@ describe("Discover displacement activity", () => {
       for (const point of nodes(field(a).children, PointMarker).filter(p => p.label)) {
         const { u, v } = point.labelPosition;
         const box = { left: u - 10, right: u + 10, top: v - 21, bottom: v + 5 };
-        expect(box.left >= 4 && box.right <= 436 && box.top >= 4 && box.bottom <= 436).toBe(true);
+        expect(box.left >= 4 && box.right <= 452 && box.top >= 4 && box.bottom <= 452).toBe(true);
         expect(numbers.some(n => box.left <= n.right && box.right >= n.left && box.top <= n.bottom && box.bottom >= n.top)).toBe(false);
-        expect(box.left <= 220 && box.right >= 220 && box.bottom >= 30 && box.top <= 410).toBe(false);
-        expect(box.top <= 220 && box.bottom >= 220 && box.right >= 30 && box.left <= 410).toBe(false);
+        expect(box.left <= 228 && box.right >= 228 && box.bottom >= 24 && box.top <= 432).toBe(false);
+        expect(box.top <= 228 && box.bottom >= 228 && box.right >= 24 && box.left <= 432).toBe(false);
       }
       a.frame(0.5); a.commitAnimation();
       expect(feedbackArrow(a)).toMatchObject({ start, vector: { x: (end.x - start.x) / 2, y: (end.y - start.y) / 2 } });

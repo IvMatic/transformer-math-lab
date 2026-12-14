@@ -8,6 +8,62 @@ React, TypeScript, MDX and KaTeX. The December 12 migration direction supersedes
 the historical Geist/palette/square-corner/no-outline requirements below. Existing
 curriculum, routing, workspace behavior and mathematical engineering are retained.
 
+### Stage 3 — Explore presentation
+
+Implemented for visual review on December 12, 2026 using the pinned reference's
+`src/routes/learn/$lessonId.tsx` and `components/lab` sources. This supersedes the
+older workspace sizing below, without changing curriculum or mathematical behavior.
+
+- Compact header: 64px / flexible / 64px columns, 16px gaps, 24px gutters, 16px top
+  padding; 20px Close glyph in a 44px target. The 4px progress bar is at most 640px.
+- Main column: 640px including 24px gutters, 32px top padding, 18px/28px medium
+  question and 14px/20px muted hint. The centered canvas begins 24px below the hint.
+- Experiment/action column: 460px maximum. Canvas: 360px maximum and 40dvh, with
+  a 288px readability floor where width permits; constrained heights scroll naturally.
+  The displacement viewBox is 456 units, origin (228,228), equal scale 34. Complete
+  axes, arrowheads, O and adaptive labels remain, rather than copying the reference's
+  reduced labeling. Movement retains its original grid-free geometry.
+- Reset uses the reference's 16px Lucide RotateCcw and muted text. Answer tiles use
+  neutral surfaces, 4px corners and the blue inset selection indicator. Prepared
+  controlled numerical tiles and column-vector slots preserve null versus zero;
+  their 44px targets intentionally exceed the reference's 32px numerical tiles.
+- Enhanced Explore uses the reference's fixed bottom action surface: 460px inner
+  column, 20px vertical padding, 48px primary button, green/red feedback background,
+  status icon and optional native Why? disclosure. A measured bottom clearance keeps
+  expanded explanations reachable; the bar itself can scroll at restricted heights.
+  Pre-hydration/no-JavaScript content retains an ordinary flow footer.
+
+Existing contextual feedback is the Why? content, supplied by the activity only after
+evaluation. No scoring is introduced. Explore shows `— XP` (unassigned); platform
+header presentation from Stage 2 remains unchanged. Completion presentation is prepared
+but not mounted: the current curriculum ends at 5/13 and returns to the lesson.
+No numerical activity, unsupported XP award, Math or Transformer content was added.
+
+#### Concept presentation correction
+
+The owner's subsequent design correction replaces the old multi-example explanation
+UI with the actual Lovable `ConceptStep`: “A vector is a move, not a place.” A brief
+intro follows the left-aligned 18px heading; one 360px / 40vh Cartesian plane sits in
+a 460px column with a 16px gap before a 14px, 1.625-line-height muted conclusion.
+It uses the reference's three starting positions and common displacement (5,3).
+There are no illustration tiles, selectors, reset or playback controls. The shared
+fixed Continue remains the only activity action. Final curriculum writing is separate;
+existing journey definitions and their pure scene function remain available.
+
+The automatic drawing uses the existing playback adapter: 800ms ease-out draws,
+staggered at 0/350/700ms, total 1500ms. Mathematical endpoints are calculated by the
+shared vector/displacement utilities. Reduced motion, unsupported animation APIs and
+visibility interruption present the complete static scene without automatic resumption.
+This concept deliberately uses the reference's exact 40vh sizing, unlike the challenge
+readability floor above. Check compact landscape and zoom readability during review.
+
+Automated verification: 1,027 tests across 49 files pass. Regression coverage includes
+controlled inputs, completion guards, feedback presentation and mocked action-bar
+measurement/cleanup, alongside retained animation, pointer and curriculum tests.
+Browser access is unavailable: source-value comparison is not rendered parity.
+Desktop/iPad/mobile, zoom, native disclosure/focus, touch and reduced-motion review
+remain required; prior manual acceptance does not verify this visual migration.
+
 ### Stage 2 — platform layouts
 
 The platform now translates the actual reference route structures, not only its

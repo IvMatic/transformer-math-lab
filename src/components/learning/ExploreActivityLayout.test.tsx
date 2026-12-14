@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { isValidElement, useId, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ExploreActivityLayout from "./ExploreActivityLayout";
+import ExploreActionBar from "./ExploreActionBar";
 
 vi.mock("react", async original => {
   const actual = await original<typeof import("react")>();
@@ -11,6 +12,7 @@ afterEach(() => vi.mocked(useId).mockReset());
 function buttons(tree: ReactNode): any[] {
   if (Array.isArray(tree)) return tree.flatMap(buttons);
   if (!isValidElement<{ children?: ReactNode }>(tree)) return [];
+  if (tree.type === ExploreActionBar) return buttons(ExploreActionBar(tree.props as Parameters<typeof ExploreActionBar>[0]));
   return [...(tree.type === "button" ? [tree.props] : []), ...buttons(tree.props.children)];
 }
 
@@ -19,7 +21,8 @@ describe("Explore activity layout", () => {
     const html = renderToStaticMarkup(<ExploreActivityLayout instruction="From start to finish" controls={<button>Start over</button>}
       feedback={{ status: "correct", message: "Displacement joins the initial and final positions." }}><svg /></ExploreActivityLayout>);
     expect(html).toContain('data-status="correct"'); expect(html).toContain("Start over");
-    expect(html).not.toContain("explore-activity-navigation"); expect(html).not.toContain("Continue");
+    expect(html).toContain("explore-action-bar"); expect(html).toContain('<summary>Why?</summary>');
+    expect(html).not.toContain("explore-activity-primary"); expect(html).not.toContain("Continue");
   });
   it.each(["Check", "Continue"] as const)("uses the same navigation area for %s without feedback gating", label => {
     vi.mocked(useId).mockReturnValue("layout-test");
@@ -55,6 +58,6 @@ describe("Explore activity layout", () => {
     expect(new Set(ids).size).toBe(2);
     expect(html).toContain("Short visual explanation.");
     expect((html.match(/>Start over<\/button>/g) ?? [])).toHaveLength(2);
-    expect((html.match(/class="explore-activity-navigation"/g) ?? [])).toHaveLength(2);
+    expect((html.match(/class="explore-action-bar explore-activity-navigation"/g) ?? [])).toHaveLength(2);
   });
 });

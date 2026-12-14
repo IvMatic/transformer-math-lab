@@ -1,0 +1,9 @@
+.explore-completion { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem; width: min(100%, 28rem); min-height: 100%; margin-inline: auto; padding: 1.5rem; text-align: center; }
+.explore-completion > p, .explore-completion h3, .explore-completion-stats p { margin: 0; }
+.explore-completion-status { color: var(--color-success); font-size: 0.875rem; font-weight: 500; }
+.explore-completion h3 { font-size: 2.25rem; line-height: 2.5rem; font-weight: 700; }
+.explore-completion-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; width: 100%; }
+.explore-completion-stats > div { padding: 1rem; border-radius: var(--radius-md); background: var(--color-surface); }
+.explore-completion-stats p { font-size: 0.875rem; color: var(--color-muted); }
+.explore-completion-stats p.explore-completion-number { color: var(--color-learner); font: 600 1.875rem/2.25rem var(--font-mono); }
+body button.explore-completion-continue { width: 100%; min-height: 3rem; background: var(--color-primary); color: var(--color-on-primary); }

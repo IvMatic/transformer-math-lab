@@ -6,6 +6,45 @@ one central explanatory scene, alongside unchanged Movement. Correct and incorre
 submissions use the same validated reveal lifecycle. Math and Transformer remain empty.
 See [learning architecture](learning-architecture.md) for current scope and verification.
 
+## Lovable Explore presentation — December 12, 2026
+
+The animation controller, adapter, coordinate transformations, pointer controller and
+mathematical activity reducers remain unchanged. The Explore shell, answer controls
+and feedback presentation now follow the pinned Lovable reference. Immutable selected
+answers still reveal for nominally 700ms; feedback and Why? appear only after evaluation.
+Reset, retry, interruption and reduced-motion semantics are preserved.
+
+The local displacement presentation configuration now uses a 456×456 viewBox, origin
+(228,228) and uniform scale 34, matching the reference's coordinate spacing. Mathematical
+domains remain [−6,6] on both axes; every answer's mathematical endpoints are unchanged.
+Adaptive label placement uses this shared configuration. Movement retains its existing
+600×360 geometry inside a square, aspect-preserving responsive viewport.
+
+The owner's concept design correction now presents Lovable's three equal translated
+vectors instead of the earlier four manually selected journeys. `freeVectorConceptScene`
+is a pure additional scene function: (5,3) from (−5,−5), (−2,−1), (0,2); 800ms reveals
+staggered by 350ms on a 1500ms normalized timeline. A bounded inversion of the reference
+CSS ease-out curve supplies progress; existing `displacementReveal` and vector addition
+calculate geometry. `FreeVectorConceptFigure` renders it with the shared CartesianPlane,
+VectorArrow and coordinate configuration. No CSS animation, clock or duplicate playback
+state is introduced in the figure. The earlier journey scene/data and stateless
+`DisplacementConceptFigure` remain preserved for later educational composition.
+
+The Explore wrapper starts the existing adapter automatically once when visible.
+Reduced motion or hidden/document interruption settles to full static geometry, with
+no automatic resume and no permanently partial illustration. Effects remove visibility,
+media-query and mutation listeners on cleanup; stale callbacks are ignored. Continue
+pauses playback and uses the existing guarded curriculum action. There are no manual
+selectors, reset or playback controls in this reference design. Tests use controlled
+lifecycles and timestamps; actual browser/Strict Mode behavior still requires review.
+
+The new action-bar callback ref measures presentation height only. ResizeObserver,
+native disclosure toggle and resize handling update bottom clearance; cleanup removes
+observers/listeners, and hidden zero-height measurements are ignored. Mocked cleanup
+tests are not native browser/Strict Mode certification. The 1,027 passing tests across
+49 files retain the mathematical and lifecycle regression suite; physical touch, browser
+layout/focus, VoiceOver and formal accessibility review remain outstanding for this stage.
+
 ## Current Group 1 integration — December 11, 2026
 
 The four displacement challenges now share immutable selected-arrow submission and
