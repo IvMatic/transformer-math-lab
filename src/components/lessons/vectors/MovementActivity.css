@@ -1,5 +1,5 @@
 .movement-activity { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-/* Square viewport, original viewBox letterboxed by xMidYMid meet: no distortion.
+/* Square viewport and uniform mathematical scale: no distortion.
  * A 288px floor avoids the reference's unreadably small short-landscape diagram. */
 .movement-field {
   display: block; width: min(100%, var(--diagram-width), max(18rem, 40vh)); width: min(100%, var(--diagram-width), max(18rem, 40dvh)); height: auto; aspect-ratio: 1;

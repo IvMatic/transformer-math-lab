@@ -6,3 +6,7 @@
 .free-vector-concept { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .free-vector-concept-content { display: flex; width: min(100%, var(--experiment-width)); flex-direction: column; align-items: center; gap: 1rem; }
 .free-vector-concept-content > p { align-self: stretch; margin: 0; color: var(--color-muted); font-size: 0.875rem; line-height: 1.625; text-align: left; }
+
+.position-displacement-notation { min-height: 1.75rem; text-align: center; color: var(--color-text); }
+
+.free-vector-concept-figure .point-marker-label { font-size: 18px; }

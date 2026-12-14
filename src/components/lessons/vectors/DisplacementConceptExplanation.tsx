@@ -1,19 +1,25 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useAnimationPlayback } from "../../../hooks/useAnimationPlayback";
-import { FREE_VECTOR_CONCEPT, FREE_VECTOR_CONCEPT_DURATION_MS, freeVectorConceptScene } from "../../../lib/activities/displacementConcept";
+import { GROUP_A_START, GROUP_A_END } from "../../../lib/activities/displacementPrediction";
+import { positionDisplacementScene } from "../../../lib/math/positionDisplacementScene";
+import type { VectorExploreActivityCallbacks } from "../../../lib/activities/vectorExploreSequence";
 import ExploreActivityLayout from "../../learning/ExploreActivityLayout";
-import FreeVectorConceptFigure from "./FreeVectorConceptFigure";
+import PositionDisplacementFigure from "./PositionDisplacementFigure";
+
+export const DISPLACEMENT_DISCOVERY_DURATION_MS = 5200;
 
 /** Lovable's concise concept composition. The shared adapter owns all timing;
  * this wrapper starts once and settles interruptions to a complete static scene. */
-export default function DisplacementConceptExplanation({ canInteract, onContinue }: {
-  canInteract: () => boolean;
-  onContinue?: () => void;
-}) {
-  const playback = useAnimationPlayback({ durationMs: FREE_VECTOR_CONCEPT_DURATION_MS, maxFrameMs: 100 });
+export default function DisplacementConceptExplanation({ canInteract, onContinue, onCompletionChange }: Partial<VectorExploreActivityCallbacks> & { canInteract?: () => boolean } = {}) {
+  const playback = useAnimationPlayback({ durationMs: DISPLACEMENT_DISCOVERY_DURATION_MS, maxFrameMs: 100 });
   const root = useRef<HTMLDivElement | null>(null);
   const { containerRef, play, pause, seek } = playback;
   const setRoot = useCallback((node: HTMLDivElement | null) => { root.current = node; containerRef(node); }, [containerRef]);
+  useEffect(() => { onCompletionChange?.(true); }, [onCompletionChange]);
+  function active() {
+    const node = root.current, dialog = node?.closest("dialog");
+    return !!node && node.isConnected && !node.ownerDocument.hidden && !node.closest("[hidden], [inert]") && (!dialog || dialog.open) && (canInteract?.() ?? true);
+  }
   useEffect(() => {
     const node = root.current;
     if (!node) return;
@@ -21,7 +27,7 @@ export default function DisplacementConceptExplanation({ canInteract, onContinue
     const motion = win?.matchMedia?.("(prefers-reduced-motion: reduce)");
     let disposed = false;
     const blocked = () => !node.isConnected || doc.hidden || !!node.closest("[hidden], [inert]") ||
-      (node.closest("dialog") !== null && !node.closest("dialog")!.open) || !motion || motion.matches;
+      (node.closest("dialog") !== null && !node.closest("dialog")!.open) || !motion || motion.matches || typeof win?.requestAnimationFrame !== "function" || typeof win?.cancelAnimationFrame !== "function";
     const interrupt = () => { if (!disposed && blocked()) { pause(); seek(1); } };
     const observer = typeof MutationObserver === "function" ? new MutationObserver(interrupt) : null;
     for (let ancestor: HTMLElement | null = node; ancestor; ancestor = ancestor.parentElement) {
@@ -37,13 +43,13 @@ export default function DisplacementConceptExplanation({ canInteract, onContinue
     };
   }, [play, pause, seek]);
   // SSR, reduced motion and interrupted playback show the same complete geometry.
-  const scene = freeVectorConceptScene(playback.status === "playing" ? playback.position : 1);
+  const scene = positionDisplacementScene(GROUP_A_START, GROUP_A_END, playback.status === "playing" ? playback.position : 1);
   return <div className="free-vector-concept" ref={setRoot}>
-    <ExploreActivityLayout instruction={FREE_VECTOR_CONCEPT.title} hint={FREE_VECTOR_CONCEPT.introduction}
-      primaryAction={onContinue ? { label: "Continue", onClick: () => { if (canInteract()) { pause(); onContinue(); } } } : undefined}>
+    <ExploreActivityLayout instruction="A vector describes a displacement." hint="Watch the journey from A to B, then back."
+      primaryAction={onContinue ? { label: "Continue", onClick: () => { if (active()) { pause(); onContinue(); } } } : undefined}>
       <div className="free-vector-concept-content">
-        <FreeVectorConceptFigure scene={scene} />
-        <p>{FREE_VECTOR_CONCEPT.conclusion}</p>
+        <PositionDisplacementFigure scene={scene} />
+        <p>A displacement vector describes the change from an initial position to a final position. The arrow shows the direction of the change, and its length shows how far apart the positions are. Reversing the movement reverses the arrow.</p>
       </div>
     </ExploreActivityLayout>
   </div>;

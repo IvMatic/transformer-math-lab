@@ -27,11 +27,11 @@ describe("Explore activity layout", () => {
   it.each(["Check", "Continue"] as const)("uses the same navigation area for %s without feedback gating", label => {
     vi.mocked(useId).mockReturnValue("layout-test");
     const onClick = vi.fn();
-    const tree = ExploreActivityLayout({ instruction: "A single idea.", children: <svg aria-label="Activity visualization" />, primaryAction: { label, onClick } });
+    const tree = ExploreActivityLayout({ instruction: "A single idea.", children: <svg aria-label="Activity visualization" />, primaryAction: { label, onClick, disabled: false } });
     const actions = buttons(tree);
     expect(actions).toHaveLength(1);
     expect(actions[0]).toMatchObject({ type: "button", className: "explore-activity-primary", children: label });
-    expect(actions[0].disabled).toBeUndefined();
+    expect(actions[0].disabled).toBe(false);
     actions[0].onClick(); expect(onClick).toHaveBeenCalledOnce();
     const html = renderToStaticMarkup(tree);
     expect(html).toContain('aria-labelledby="explore-instruction-layout-test"');
@@ -45,7 +45,7 @@ describe("Explore activity layout", () => {
     const onPrevious = vi.fn();
     const tree = ExploreActivityLayout({ instruction: "Revisit an idea.", children: null,
       feedback: { status: "incorrect", message: "Try again." },
-      primaryAction: { label: "Check", onClick: vi.fn() }, onPrevious });
+      primaryAction: { label: "Check", onClick: vi.fn(), disabled: false }, onPrevious });
     const actions = buttons(tree);
     expect(actions.map(action => action.children)).toEqual(["Previous activity", "Check"]);
     actions[0].onClick(); expect(onPrevious).toHaveBeenCalledOnce();

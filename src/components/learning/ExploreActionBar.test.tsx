@@ -17,6 +17,20 @@ describe("Explore result/action presentation", () => {
     expect(html.match(/The submitted arrow joins these two endpoints\./g)).toHaveLength(1);
     expect(html).not.toContain('open=""'); expect(html).not.toContain('role="alert"');
   });
+  it.each([true, false])("uses native disabled=%s independently of feedback or answer correctness", disabled => {
+    const onClick = vi.fn();
+    const action = { label: "Check" as const, onClick, disabled };
+    const html = renderToStaticMarkup(<ExploreActionBar primaryAction={action} />);
+    expect(html.includes('disabled=""')).toBe(disabled);
+    expect(html).toContain('class="explore-activity-primary"');
+    expect(html).toContain('>Check</button>');
+    expect(onClick).not.toHaveBeenCalled();
+  });
+  it("allows discovery Continue without an answer or evaluation", () => {
+    const html = renderToStaticMarkup(<ExploreActionBar primaryAction={{ label: "Continue", onClick: vi.fn() }} />);
+    expect(html).toContain('>Continue</button>');
+    expect(html).not.toContain('disabled=""'); expect(html).toContain('data-status="none"');
+  });
   it("preserves explanation identity across ordinary renders and removes it on reset/retry", () => {
     const feedback = { status: "incorrect" as const, message: "This is the opposite displacement." };
     const tree = () => ExploreActionBar({ feedback }).props.children.props.children[0].props.children[1];

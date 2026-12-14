@@ -1,9 +1,90 @@
 # Learning architecture
 
-Status: documentation alignment, December 14, 2026. The Lovable Explore migration is
-saved at `3445d64704d7be3e41f61b3203e04301800b8c03`; Curriculum v2.1 implementation
-is pending. This document distinguishes the approved target from the saved application
-and historical checkpoints. It does not authorize implementation.
+Status: Task 02 Group A implemented with owner-approved visual and interaction refinements;
+authorized for a local engineering checkpoint. Physical-device and accessibility QA remain pending.
+The approved documentation checkpoint is `93307fdf4491f96dd4460a6c96cb9d812dc4a6b7`.
+Only Explore steps 1–4 are implemented. Steps 5–8, Math and Transformer remain pending.
+
+## Current Group A implementation — Task 02
+
+The owner’s subsequent Movement correction supersedes the earlier automatic-completion
+instruction: retain (1,1)→(5,4), show Check from the beginning, evaluate only on Check,
+then show correct/incorrect Lovable feedback. Correct enables explicit Continue; edits
+clear feedback and Start over restores the initial state. Direct mouse/touch/pen dragging
+and scoped physical arrow keys share the existing mathematical position. The visible
+four-button panel and its spacing are absent; keyboard interaction is the non-dragging
+alternative. Touch-only non-dragging and assistive-technology verification remain limitations.
+
+`VectorExploreSequence` now declares eight ordered step records and registers four
+implemented interfaces. Mathematical validation stays inside activity reducers. Each
+successful challenge contributes one step; the unassessed discovery reports readiness
+on entry (independent of animation completion) and contributes the fourth step. Continue
+advances only to a registered implemented interface. At the Group A boundary it uses
+native dialog close to return to the lesson at 4/8, not lesson completion. No placeholders,
+XP, persistent progress or unfinished step interfaces are mounted. Closing/reopening
+preserves the currently mounted activity; advancing unmounts the prior step for cleanup.
+
+`DiscoverDisplacementActivity` reuses one presentation/animation lifecycle for steps 2
+and 3. Its pure `displacementPrediction` reducer captures frozen submitted endpoints:
+A=(1,1), B=(5,4), with A→B, B→A and O→B alternatives. The origin alternative really ends
+at B; it is not the former translated-copy distractor. Both correct and wrong arrows
+reveal over nominally 700ms before evaluation. Wrong geometry remains until Try again,
+which retains the selection. Run/stage/attempt guards reject stale callbacks. Reset
+clears only the current question. Reduced motion or interruption presents the submitted
+final geometry without automatic resumption. No additional point-dragging task is embedded
+in these arrow questions.
+Their read-only planes allow normal touch scrolling/zoom gestures; only Movement's
+draggable field retains its existing touch-action policy.
+
+Step 4 preserves the concise Lovable concept composition and approved explanatory text.
+`positionDisplacementScene(start,end,u)` supplies mathematical geometry independent of
+SVG and Explore state. `PositionDisplacementFigure` renders the shared plane, markers,
+arrows, adaptive labels and KaTeX/MathML AB/BA notation without playback or lesson controls.
+The Explore wrapper uses the existing playback adapter with a nominal 5200ms timeline:
+movement (0–0.3), outward-arrow reveal (0.3–0.55), notation hold (0.55–0.7), reversal
+(0.7–0.95), then hold. Interrupted/reduced-motion scenes settle to the complete reversal
+with a dashed outward reference; no continuous frame announcements are made. This is
+the first reusable visualization foundation for Math, not Math workspace implementation.
+
+Movement uses bounds [0,6] × [0,5] with a 456×456 grid-free viewBox, origin (48,384)
+and equal scale 60. The 46-unit pointer hit radius fits inside the viewBox at all bounds.
+The existing inclusive 0.3-unit destination tolerance and tenths quantization are retained.
+Prediction/discovery planes retain [−6,6]², viewBox 456×456, origin (228,228), scale 34.
+Legacy journey banks, pure scenes and valid engineering tests remain available, but their
+superseded journeys are no longer in the active lesson sequence.
+
+The missing standalone references remain documented limitations and, as confirmed by
+the owner, do not block Group A. Browser automation is unavailable in this environment;
+mocked interaction tests do not establish native browser/physical-device/AT behavior.
+
+### Task 02 Group A checkpoint verification
+
+The owner approved the current visual presentation and interaction refinements and
+authorized saving Group A on December 14, 2026. The checkpoint includes the four
+experiences above, eight-step coordination, shared arrow previews and the reusable
+displacement visualization foundation. Every tile shares one mathematical frame and
+the current journey's initial/destination roles; the neutral origin is rendered above
+the shaft, clear of the candidate arrowheads. Group B, Math and Transformer are not implemented.
+
+Final verification passed: **1,040 automated tests across 52 files**, production build,
+and tracked/untracked whitespace checks. Source hashes matched the tested state before
+save preparation; subsequent changes align these existing guides only. Mocked lifecycle
+and interaction tests are not physical-device acceptance or proof of native browser behavior.
+
+The following remain **pending QA**, not verified by owner visual approval or unit tests:
+
+- Physical iPhone and iPad Safari testing.
+- Native browser interaction and focus behavior, including close/reopen, interruption,
+  keyboard movement, reset and the 4/8 boundary return.
+- VoiceOver.
+- Forced-colors rendering.
+- System reduced-motion behavior.
+- A touch-only non-dragging alternative (not implemented); physical keyboard input remains available.
+- Formal accessibility acceptance.
+
+Historical browser/device results below belong to their dated earlier checkpoints;
+they do not certify the revised Group A implementation. No complete Lesson 01 acceptance
+is claimed, and this checkpoint does not authorize Group B implementation.
 
 ## Approved specifications
 
@@ -87,7 +168,7 @@ Neither design approval nor this documentation alignment authorizes application 
 
 | Workspace | Approved educational structure | Implementation status |
 | --- | --- | --- |
-| Explore | Exactly eight sequential steps: six challenges and two animated conceptual discoveries | Not implemented as Curriculum v2.1; the saved migration still uses the legacy sequence |
+| Explore | Exactly eight sequential steps: six challenges and two animated conceptual discoveries | Steps 1–4 implemented and visually approved; native/physical QA and steps 5–8 pending |
 | Math | One continuous mathematical page with six sections and two shared visualization families originating in Explore | Empty workspace; content and shared families pending |
 | Transformer | One continuous scientific learning page with three connected sections | Empty workspace; scientific content pending |
 
@@ -147,11 +228,10 @@ Proposed incremental delivery order:
    production build, whitespace, then browser/physical-device/keyboard/reduced-motion
    and accessibility checks. Mocked tests do not establish native integration.
 
-Decisions still needed before the affected increment: the selectable Step 5 numerical
-range and how every resulting endpoint remains visible at equal scale; exact Step 1
-reach/Check/Continue semantics (the handover says complete on reaching, while current code
-checks explicitly); accessible directional controls versus the current minimal Movement
-interface; and prototype-specific behavior once the approved artifacts are available.
+Remaining decisions for later increments: the selectable Step 5 numerical range and
+how every resulting endpoint remains visible at equal scale; prototype-specific details
+when the missing artifacts are available. The latest owner correction resolves Step 1:
+explicit Check, physical arrows and dragging, with no visible directional buttons.
 Do not carry forward the rejected Stage 4 −6…6 selector/domain/timing policies by assumption.
 
 General vector addition/subtraction, scalar multiplication, linear combinations, formal
@@ -162,7 +242,7 @@ coordinate differences, reversal and the specified translation-invariance proof 
 permitted. Keep Transformer data explicitly synthetic, with no inferred coordinate meanings,
 real-model claims, inference, model downloads or research infrastructure.
 
-## Current presentation — Lovable Explore migration
+## Historical saved presentation — Lovable Explore migration
 
 The approved reference revision is `56279b4885ca392578db5875b97988efc2115a1e`.
 The saved migration provides a compact header, legacy 5/13 progress,
@@ -284,13 +364,11 @@ to the appropriate entry button. Escape also closes the active frame. Other page
 content is inert while a native modal is open. Only one frame is open at a time;
 frames remain mounted behind hidden attributes. No persistent progress is implemented.
 
-- **Explore:** compact header/progress, Movement and four displacement journeys,
-  then the automatically animated free-vector concept. Physical arrow keys provide
-  an alternative to dragging. The saved coordinator counts one Movement and four
-  displacement experiences against a legacy denominator of 13; the concept adds no
-  assessment count. Explicit Continue returns from the concept to the lesson at 5/13.
+- **Explore:** compact header/progress and the four Group A steps described above.
+  Physical arrow keys provide an alternative to dragging. Explicit Continue returns
+  from the displacement discovery to the lesson at 4/8.
   The shared layout supports Previous, but the current sequence does not supply it.
-  Curriculum v2.1's eight-step sequence and its progress semantics remain pending.
+  Steps 5–8 and final Explore completion remain pending.
 - **Math:** heading, vertically scrollable area for future mathematical visualizations,
   explanations, formulas, derivations and animations, plus a Back control.
 - **Transformer:** heading, vertically scrollable area for future computational examples,
@@ -344,8 +422,8 @@ Hidden ancestors cancel capture, and late hidden pointer updates are ignored.
 
 The field has two PointMarkers, no grid/axes/arrows/notation, and a ring distinguishing
 the stationary destination beyond color. Internal Euclidean coordinates are bounded to
-[-4,4] × [-2,2], quantized to tenths for pointer/keyboard synchronization and rendered
-with equal scale. Check accepts center distance ≤ 0.3 units (16.5 SVG units), plus an
+[0,6] × [0,5], quantized to tenths for pointer/keyboard synchronization and rendered
+with equal scale. Check accepts center distance ≤ 0.3 units (18 SVG units), plus an
 eight-ulp input-scale allowance for decimal boundary arithmetic. No coordinates or
 formula are shown to learners. Feedback is announced only on Check, not continuous
 movement. The shared hook now binds movement directly on the SVG; React retains the
@@ -357,7 +435,7 @@ confirms that the native binding resolves the touchscreen dragging defect on the
 iPhone and iPad. See the [Task 015.3 verification record](#task-0153-verification-record)
 for the completed desktop, keyboard and visual checks and the approved limitations.
 
-Movement uses the shared activity layout. Its unchanged 600 × 360 SVG viewBox and
+Movement uses the shared activity layout. Its 456 × 456 SVG viewBox and
 coordinate transformation retain equal scaling. Presentation width is now limited
 by available width, the 360px diagram maximum and `max(18rem, 40dvh)` (with a `vh`
 fallback). The square CSS viewport letterboxes the original geometry using

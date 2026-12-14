@@ -5,7 +5,11 @@
 Documentation aligned December 14, 2026. Shared, platform and Explore styles are saved
 at checkpoint `3445d64704d7be3e41f61b3203e04301800b8c03`. The source-derived values below
 describe implemented presentation, not completion of Lesson 01 Curriculum v2.1 or
-certification of browser parity. Math and Transformer content/layout migration is pending.
+certification of browser parity. Task 02 now composes steps 1–4 using these same shared
+styles: Check-based Movement without a directional panel, two arrow questions and the
+approved displacement discovery. The Stage 1–3 records below describe their saved
+checkpoints. See the learning architecture for current behavior; Math and Transformer
+content/layout migration remains pending.
 
 ### Specification authority
 
@@ -206,12 +210,32 @@ they already express the same role; mathematical blue is independent of UI prima
 | `--color-feedback-correct-background` | success soft | `oklch(0.95 0.05 152)` |
 | `--color-feedback-incorrect-background` | danger soft | `oklch(0.95 0.04 15)` |
 
-Primary actions use foreground ink and background-colored text; hover uses 90%
-primary opacity, following `bg-primary/90`. Secondary controls use card and accent
-surfaces. Disabled primary Explore actions use 40% opacity; other disabled controls
-use 50%. ActivityFeedback retains its authored messages and polite status semantics,
+Primary actions use foreground ink and background-colored text. Explore follows the
+reference learning footer's `h-12 w-full rounded-md bg-primary font-medium
+text-primary-foreground transition-opacity disabled:opacity-40`: a 48px minimum
+height, 16px/24px medium-weight text, 4px corners and the existing 460px action
+column, with 24px side padding below 640px. Enabled hover/press retains the primary
+color; disabled Check uses the same colors at 40% opacity. These rules live in
+`ExploreActivityLayout.css`, shared through `ExploreActionBar`, rather than in each
+activity. Other primary controls retain their existing 90% primary hover; secondary
+controls use card and accent surfaces. Other disabled controls use 50% opacity.
+ActivityFeedback retains its authored messages and polite status semantics,
 with dark text on the reference green/red surfaces. Correctness is also stated in text.
 No shadows, gradients, pill buttons or circular lesson-number badges are introduced.
+
+Check is present from the beginning with a native `disabled` attribute until the
+activity has sufficient input. Completeness is independent of correctness: any arrow
+selection enables Check, and Movement becomes ready after a genuine snapped position
+change. Returning to the initial position retains readiness; Start over clears it.
+No-op pointer/keyboard updates do not count as input or clear an existing result.
+Prediction animation disables Check and locks the submitted answer until evaluation.
+Incorrect results retain the submitted answer with red feedback and retry; correct
+results use green feedback and an available dark Continue. Unassessed discoveries use
+Continue directly. `ExplorePrimaryAction` requires an explicit disabled state for every
+Check action; presentation does not calculate mathematical correctness. These are
+implemented source/test contracts with owner-approved visual refinements. Native-browser,
+physical-device and accessibility QA remain pending; see the learning architecture's
+Task 02 checkpoint verification record.
 
 ### Typography, proportions and controls
 

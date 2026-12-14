@@ -17,8 +17,11 @@
 .explore-why summary:hover { color: var(--color-text); text-decoration: underline; text-underline-offset: 0.25rem; }
 .explore-why > p { margin: 0.75rem 0 0; color: var(--color-muted); font-size: 0.875rem; line-height: 1.5; overflow-wrap: anywhere; }
 .explore-why:not([open]) > p { display: none; }
-body .explore-activity-primary { width: 100%; min-height: 3rem; padding: 0.75rem 1rem; border-radius: var(--radius-md); background: var(--color-button); color: var(--color-on-primary); font-size: 1rem; font-weight: 500; line-height: 1.5rem; }
-body .explore-activity-primary:enabled:hover { background: var(--color-primary-hover); color: var(--color-on-primary); }
+/* Lovable's h-12, bg-primary, font-medium and disabled:opacity-40.
+ * All challenges share native disabled behavior and one presentation rule. */
+body button.explore-activity-primary { width: 100%; min-height: 3rem; padding: 0.75rem 1rem; border-radius: var(--radius-md); background: var(--color-button); color: var(--color-on-primary); font-size: 1rem; font-weight: 500; line-height: 1.5rem; transition-property: opacity; }
+body button.explore-activity-primary:enabled:is(:hover, :active) { background: var(--color-button); color: var(--color-on-primary); }
+body button.explore-activity-primary:disabled { background: var(--color-button); color: var(--color-on-primary); opacity: 0.4; }
 .explore-activity-previous { align-self: flex-start; margin-bottom: 0.75rem; }
 /* Fixed only in the enhanced modal. No-JS content keeps an ordinary flow footer. */
 [data-workspace="explore"][data-enhanced="true"] .explore-action-bar { position: fixed; inset-inline: 0; bottom: 0; z-index: 1; max-height: 70vh; max-height: 70dvh; overflow-y: auto; overscroll-behavior: contain; }

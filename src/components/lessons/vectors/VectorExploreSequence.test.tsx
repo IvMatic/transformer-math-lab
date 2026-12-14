@@ -3,7 +3,8 @@ import { useCallback, useLayoutEffect, useReducer, useRef, type ReactElement } f
 import { renderToStaticMarkup } from "react-dom/server";
 import LearningWorkspace from "../../learning/LearningWorkspace";
 import MovementActivity from "./MovementActivity";
-import DiscoverDisplacementActivity from "./DiscoverDisplacementActivity";
+import { IdentifyDisplacementActivity, ReverseMovementActivity } from "./DiscoverDisplacementActivity";
+import DisplacementConceptExplanation from "./DisplacementConceptExplanation";
 import VectorLessonWorkspaces from "./VectorLessonWorkspaces";
 import VectorExploreSequence, { type VectorExploreActivities } from "./VectorExploreSequence";
 import {
@@ -19,7 +20,7 @@ afterEach(() => { for (const hook of [useCallback, useLayoutEffect, useReducer, 
 
 // Test-only activity interfaces. No fixture is registered in the published lesson.
 function Fixture(_props: VectorExploreActivityCallbacks) { return <p>Test activity</p>; }
-const allActivities: VectorExploreActivities = { movement: Fixture, A1: Fixture };
+const allActivities: VectorExploreActivities = { movement: Fixture, "identify-displacement": Fixture, "reverse-movement": Fixture, "displacement-discovery": Fixture };
 
 // Executes the real coordinator/reducer with retained hook slots and controlled
 // layout commits. It does not mount React DOM or establish native focus/capture.
@@ -46,97 +47,60 @@ function sequence(activities: VectorExploreActivities = allActivities) {
   function activity() { return body().props.children as ReactElement<VectorExploreActivityCallbacks>; }
   tree();
   return { tree, body, activity, root, heading, closeDialog, state: () => state,
-    report(completed: boolean, count?: number) { activity().props.onCompletionChange(completed, count); },
+    report(completed: boolean) { activity().props.onCompletionChange(completed); },
     advance() { activity().props.onContinue?.(); },
     close() { hidden = true; open = false; },
     reopen() { hidden = false; open = true; },
   };
 }
 
-describe("Vector Explore sequence integration", () => {
-  it("connects only the two implemented activities and gates real A1 entry behind Movement success/Continue", () => {
-    const composition = VectorLessonWorkspaces({});
-    expect(Object.keys(composition.props.activities)).toEqual(["movement", "A1"]);
-    const s = sequence(composition.props.activities);
-    expect(s.activity().type).toBe(MovementActivity);
-    expect(s.activity().props.onContinue).toBeUndefined();
-    s.report(false); s.advance(); expect(s.state().activeIndex).toBe(0);
-    s.report(true); expect(s.state().activeIndex).toBe(0);
-    expect(s.activity().props.onContinue).toBeTypeOf("function");
-    s.advance(); expect(s.activity().type).toBe(DiscoverDisplacementActivity);
-    expect(s.tree().props.exploreProgress).toEqual({ value: 1, max: 13 });
-    s.report(true); expect(s.tree().props.exploreProgress).toEqual({ value: 5, max: 13 });
-    expect(s.activity().props.onContinue).toBeTypeOf("function");
-    expect(s.state().activeIndex).toBe(1);
-    s.report(false); expect(s.tree().props.exploreProgress).toEqual({ value: 1, max: 13 });
-  });
-  it("publishes only Movement and keeps the reference workspaces empty", () => {
-    const html = renderToStaticMarkup(<VectorLessonWorkspaces />);
-    expect(html).toContain("Move the blue point to the orange point.");
-    expect(html).toContain('value="0" max="13"');
-    expect((html.match(/No content yet\./g) ?? [])).toHaveLength(2);
-    for (const absent of ["Discover displacement", "Describe displacement", "Different paths", "Back to the beginning", "Continue", "Restart lesson", "Explore complete", "Test activity"]) expect(html).not.toContain(absent);
-  });
-  it("keeps the broad activity group out of focus navigation and preserves initial workspace focus", () => {
-    const s = sequence();
-    expect(s.body().props.tabIndex).toBeUndefined();
-    expect(s.root.focus).not.toHaveBeenCalled();
-    expect(s.heading.focus).not.toHaveBeenCalled();
-  });
-  it("reports one of thirteen experiences but exposes no unavailable next screen", () => {
-    const s = sequence({ movement: MovementActivity });
-    expect(s.tree().type).toBe(LearningWorkspace);
-    expect(s.activity().type).toBe(MovementActivity);
-    s.report(true);
-    expect(s.tree().props.exploreProgress).toEqual({ value: 1, max: 13 });
-    expect(s.activity().props.onContinue).toBeUndefined();
-    s.advance(); expect(s.state().activeIndex).toBe(0);
-    s.report(false); expect(s.tree().props.exploreProgress).toEqual({ value: 0, max: 13 });
-  });
-  it("connects explicit forward advancement only to an available, successfully completed activity", () => {
-    const s = sequence();
-    expect(s.activity().props.onContinue).toBeUndefined();
-    s.report(false); expect(s.activity().props.onContinue).toBeUndefined();
-    s.report(true); const old = s.activity().props;
-    expect(s.state().activeIndex).toBe(0); // No automatic advancement.
-    s.advance(); expect(s.state().activeIndex).toBe(1);
-    expect(s.body().props["aria-label"]).toBe("From movement to displacement");
-    expect(s.activity().props.onContinue).toBeUndefined();
-    old.onCompletionChange(true); old.onContinue!();
-    expect(s.state().activeIndex).toBe(1);
-    expect(s.tree().props.exploreProgress).toEqual({ value: 1, max: 13 });
-    expect(s.root.focus).not.toHaveBeenCalled();
-    expect(s.heading.focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
-  });
-  it("reports each completed journey and exposes no Group 2 activity", () => {
-    const s = sequence(); s.report(true); s.advance();
-    for (let count = 0; count <= 4; count++) {
-      s.report(count === 4, count);
-      expect(s.tree().props.exploreProgress).toEqual({ value: 1 + count, max: 13 });
-      expect(s.state().activeIndex).toBe(1);
+describe("Group A sequence integration", () => {
+  it("registers exactly the four approved interfaces and never mounts placeholders", () => {
+    const composition = VectorLessonWorkspaces({}), s = sequence(composition.props.activities);
+    expect(Object.keys(composition.props.activities)).toEqual(["movement", "identify-displacement", "reverse-movement", "displacement-discovery"]);
+    for (const [index, type] of [MovementActivity, IdentifyDisplacementActivity, ReverseMovementActivity, DisplacementConceptExplanation].entries()) {
+      expect(s.activity().type).toBe(type); expect(s.state().activeIndex).toBe(index);
+      expect(s.activity().props.onContinue).toBeUndefined();
+      s.report(true); expect(s.tree().props.exploreProgress).toEqual({ value: index + 1, max: 8 });
+      s.advance();
     }
-    expect(Object.keys(allActivities)).toEqual(["movement", "A1"]);
+    expect(s.closeDialog).toHaveBeenCalledOnce(); expect(s.state().activeIndex).toBe(3);
   });
-  it("invalidates advancement on reset and rejects a previously supplied Continue callback", () => {
+  it("server-renders only Movement, real 0/8 progress and empty reference workspaces", () => {
+    const html = renderToStaticMarkup(<VectorLessonWorkspaces />);
+    expect(html).toContain("Move the blue point to the destination."); expect(html).toContain('value="0" max="8"');
+    expect(html.match(/No content yet\./g)).toHaveLength(2);
+    for (const absent of ["data-arrow-choice", "Explore complete", "Lesson complete", "Restart lesson", "data-directional-controls"]) expect(html).not.toContain(absent);
+  });
+  it("does not expose unavailable next activities or manufacture completion", () => {
+    const s = sequence({ movement: MovementActivity }); s.report(true);
+    expect(s.tree().type).toBe(LearningWorkspace); expect(s.activity().props.onContinue).toBeUndefined();
+    s.advance(); expect(s.state().activeIndex).toBe(0); expect(s.closeDialog).not.toHaveBeenCalled();
+  });
+  it("keeps broad containers out of Tab order and focuses the workspace heading only on transitions", () => {
+    const s = sequence(); expect(s.body().props.tabIndex).toBeUndefined(); expect(s.heading.focus).not.toHaveBeenCalled();
+    s.report(true); s.advance(); s.tree(); expect(s.heading.focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
+    expect(s.root.focus).not.toHaveBeenCalled();
+  });
+  it("rejects obsolete completion/Continue callbacks and invalidated readiness", () => {
     const s = sequence(); s.report(true); const old = s.activity().props;
-    s.report(false); old.onContinue!();
-    expect(s.state()).toEqual(createVectorExploreState());
+    s.report(false); s.tree(); old.onContinue!(); expect(s.state()).toEqual(createVectorExploreState());
+    s.report(true); s.advance(); old.onCompletionChange(true); old.onContinue!();
+    expect(s.state().activeIndex).toBe(1); expect(s.tree().props.exploreProgress).toEqual({ value: 1, max: 8 });
   });
-  it("retains readiness/identity across workspace hiding and blocks hidden or background advancement", () => {
-    const s = sequence(); s.report(true); const saved = s.state(), key = s.body().key;
-    s.close(); s.advance(); expect(s.state()).toBe(saved);
-    s.reopen(); expect(s.body().key).toBe(key); expect(s.state()).toBe(saved);
-    s.root.ownerDocument.hidden = true; s.advance(); expect(s.state()).toBe(saved);
+  it("preserves mounted identity and readiness across close/reopen and blocks background navigation", () => {
+    const s = sequence(); s.report(true); const state = s.state(), key = s.body().key;
+    s.close(); s.advance(); expect(s.state()).toBe(state);
+    s.reopen(); expect(s.body().key).toBe(key); expect(s.state()).toBe(state);
+    s.root.ownerDocument.hidden = true; s.advance(); expect(s.state()).toBe(state);
     s.root.ownerDocument.hidden = false; s.advance(); expect(s.state().activeIndex).toBe(1);
   });
-  it("returns from the Group 1 concept through native close while preserving progress and mounted identity", () => {
-    const s = sequence(); s.report(true); s.advance(); s.report(true, 4);
-    const key = s.body().key, state = s.state(), stale = s.activity().props.onContinue!;
+  it("returns from discovery at 4/8 via native close, retains the scene, and never starts step 5", () => {
+    const s = sequence(); for (let i = 0; i < 3; i++) { s.report(true); s.advance(); }
+    s.report(true); const state = s.state(), key = s.body().key;
     s.advance(); expect(s.closeDialog).toHaveBeenCalledOnce(); expect(s.state()).toBe(state);
-    expect(s.tree().props.exploreProgress).toEqual({ value: 5, max: 13 });
     s.advance(); expect(s.closeDialog).toHaveBeenCalledOnce();
-    s.reopen(); expect(s.body().key).toBe(key);
-    s.report(false, 0); s.tree(); stale(); expect(s.closeDialog).toHaveBeenCalledOnce();
-    expect(s.state().activeIndex).toBe(1);
+    s.reopen(); expect(s.body().key).toBe(key); expect(s.tree().props.exploreProgress).toEqual({ value: 4, max: 8 });
+    expect(s.state().activeIndex).toBe(3);
   });
 });

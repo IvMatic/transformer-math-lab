@@ -13,20 +13,32 @@ Homepage → Subject → Topic → Lesson → **Explore / Math / Transformer**.
 The lesson has three workspace entry rows. Each opens a dedicated workspace; Close
 returns to the lesson, and Math/Transformer also have Back controls.
 
-Checkpoint `3445d64704d7be3e41f61b3203e04301800b8c03` saves the Lovable platform and
-Explore migration. Explore currently contains Movement, then horizontal, vertical,
-diagonal and return displacement journeys. Direct dragging and scoped physical arrow
-keys share one mathematical position; there is no directional panel or activity menu.
-Arrow tiles select an answer. Check freezes and animates the actual submitted arrow,
-correct or incorrect, before evaluation. Feedback includes an optional Why? explanation;
-incorrect results remain until Try again. Reset and visibility/reduced-motion safeguards
-are retained. Progression always requires an explicit learner action.
+The current working tree implements Explore Group A only:
 
-The final concept is “A vector is a move, not a place.”: one automatically animated
-Cartesian plane showing three equal translated vectors, concise prose and Continue back
-to the lesson. Legacy progress stops at 5/13 without claiming lesson completion.
-Explore shows unassigned XP; the platform header's static 0 XP is not a tracking system.
-Math and Transformer remain empty.
+1. Movement from (1,1) to (5,4), using dragging or physical arrow keys. Check is visible
+   from the beginning; reaching the destination alone does not evaluate or advance.
+   Correct feedback enables Continue; editing clears feedback; Start over restores (1,1).
+   No directional-button panel or reserved panel space is displayed.
+2. Identify the displacement: select A→B, B→A or O→B for the familiar journey.
+3. Reverse the movement: the same example, now from B back to A.
+4. “A vector describes a displacement.”: one animated plane connects movement,
+   positions, the displacement arrow, directed notation and reversal.
+
+The prediction questions capture immutable submitted geometry and animate that actual
+arrow for correct and incorrect answers before evaluation. Why? supplies the authored
+explanation; retry retains the selection and reset clears the current step. Existing
+keyboard, native SVG pointer, visibility and reduced-motion safeguards remain.
+
+The coordinator declares exactly eight steps but registers only these four interfaces.
+The unassessed discovery counts as a learning step; Continue returns to the lesson at
+4/8 without lesson completion or access to unfinished steps. Closing/reopening preserves
+the current mounted activity. Math and Transformer remain empty. XP is not tracked.
+
+Checkpoint `3445d64704d7be3e41f61b3203e04301800b8c03` preserves the previous 5/13 migration;
+`93307fdf4491f96dd4460a6c96cb9d812dc4a6b7` saves the approved documentation. The current
+Group A checkpoint preserves the owner-approved presentation and interaction refinements.
+Physical-device, native-browser and accessibility QA remain pending; see the
+[Task 02 verification record](src/docs/learning-architecture.md#task-02-group-a-checkpoint-verification).
 
 ## Approved Lesson 01 target — implementation pending
 
@@ -35,8 +47,8 @@ Math and Transformer remain empty.
   originating in Explore.
 - **Transformer:** one continuous scientific page with three connected sections.
 
-Curriculum v2.1 has not been implemented. The old five-activity and 13-experience plans
-are historical; current 5/13 progress describes saved code, not the new lesson target.
+Only the first four v2.1 steps are implemented. The old five-activity and 13-experience
+plans remain historical; steps 5–8, Math and Transformer content are pending.
 The complete [Consolidated UX/UI & Engineering Handover v1.0](src/docs/ux-ui-engineering-handover-v1.0.md),
 dated December 14, 2026 and explicitly approved for engineering planning, is preserved.
 It is the owner's primary Lesson 01 authority and takes precedence over conflicting

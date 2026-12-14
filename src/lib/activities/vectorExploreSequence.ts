@@ -1,40 +1,39 @@
-export type VectorExploreActivityId = "movement" | "A1";
-/** Two mounted activity owners deliver the first five of 13 planned experiences.
- * Later groups are not registered or exposed. Explanations are not assessments. */
+/** Lesson-local metadata only. Unimplemented steps never expose a learner interface. */
 export const VECTOR_EXPLORE_ACTIVITIES = [
-  { id: "movement", title: "Movement", experienceCount: 1 },
-  { id: "A1", title: "From movement to displacement", experienceCount: 4 },
+  { id: "movement", title: "Movement", implemented: true },
+  { id: "identify-displacement", title: "Identify the displacement", implemented: true },
+  { id: "reverse-movement", title: "Reverse the movement", implemented: true },
+  { id: "displacement-discovery", title: "A vector describes a displacement.", implemented: true },
+  { id: "components", title: "Horizontal and vertical components", implemented: false },
+  { id: "signed-components", title: "Signed and zero components", implemented: false },
+  { id: "predict-destination", title: "Predict the destination", implemented: false },
+  { id: "component-discovery", title: "Two numbers. One vector.", implemented: false },
 ] as const;
+export type VectorExploreActivityId = typeof VECTOR_EXPLORE_ACTIVITIES[number]["id"];
 export interface VectorExploreActivityCallbacks {
-  onCompletionChange: (completed: boolean, completedExperiences?: number) => void;
+  onCompletionChange: (completed: boolean) => void;
   onContinue?: () => void;
 }
 export interface VectorExploreState {
   readonly activeIndex: number;
   readonly readyToAdvance: boolean;
-  readonly completedExperiences: number;
   readonly run: number;
 }
 export type VectorExploreAction =
-  | { readonly type: "completion"; readonly activityId: VectorExploreActivityId; readonly run: number; readonly completed: boolean; readonly completedExperiences?: number }
+  | { readonly type: "completion"; readonly activityId: VectorExploreActivityId; readonly run: number; readonly completed: boolean }
   | { readonly type: "advance"; readonly activityId: VectorExploreActivityId; readonly run: number };
 export function createVectorExploreState(): VectorExploreState {
-  return { activeIndex: 0, readyToAdvance: false, completedExperiences: 0, run: 0 };
+  return { activeIndex: 0, readyToAdvance: false, run: 0 };
 }
-/** Sequence state only. The activity reports validated progress; frames never
- * advance the sequence. A1 reset retains Movement's completed prefix. */
+/** Progress is educational steps, including discoveries, not attempts or frames.
+ * Activity mathematics and playback remain outside the coordinator. */
 export function vectorExploreReducer(state: VectorExploreState, action: VectorExploreAction): VectorExploreState {
   const activity = VECTOR_EXPLORE_ACTIVITIES[state.activeIndex];
-  if (!activity || action.run !== state.run || action.activityId !== activity.id) return state;
-  if (action.type === "completion") {
-    const count = action.completedExperiences ?? (action.completed ? activity.experienceCount : 0);
-    if (!Number.isInteger(count) || count < 0 || count > activity.experienceCount || action.completed !== (count === activity.experienceCount)) return state;
-    return state.readyToAdvance === action.completed && state.completedExperiences === count ? state
-      : { ...state, readyToAdvance: action.completed, completedExperiences: count };
-  }
-  return state.readyToAdvance && state.activeIndex === 0
-    ? { ...state, activeIndex: 1, readyToAdvance: false, completedExperiences: 0 } : state;
+  if (!activity?.implemented || action.run !== state.run || action.activityId !== activity.id) return state;
+  if (action.type === "completion") return state.readyToAdvance === action.completed ? state : { ...state, readyToAdvance: action.completed };
+  return state.readyToAdvance && VECTOR_EXPLORE_ACTIVITIES[state.activeIndex + 1]?.implemented
+    ? { ...state, activeIndex: state.activeIndex + 1, readyToAdvance: false } : state;
 }
 export function vectorExploreProgress(state: VectorExploreState): { value: number; max: number } {
-  return { value: (state.activeIndex === 1 ? 1 : 0) + state.completedExperiences, max: 13 };
+  return { value: state.activeIndex + (state.readyToAdvance ? 1 : 0), max: VECTOR_EXPLORE_ACTIVITIES.length };
 }

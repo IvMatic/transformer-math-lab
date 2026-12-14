@@ -1,8 +1,15 @@
 import ActivityFeedback, { type ActivityFeedbackValue } from "./ActivityFeedback";
 
+/** Activities supply input completeness, never correctness, as Check readiness.
+ * Continue also serves unassessed discoveries and needs no answer state. */
+export type ExplorePrimaryAction = Readonly<{ onClick: () => void } & (
+  | { label: "Check"; disabled: boolean }
+  | { label: "Continue" | "Try again"; disabled?: boolean }
+)>;
+
 export interface ExploreActionBarProps {
   feedback?: ActivityFeedbackValue | null;
-  primaryAction?: Readonly<{ label: "Check" | "Continue" | "Try again"; onClick: () => void; disabled?: boolean }>;
+  primaryAction?: ExplorePrimaryAction;
   onPrevious?: () => void;
 }
 

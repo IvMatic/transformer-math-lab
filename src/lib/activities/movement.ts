@@ -1,9 +1,9 @@
 import { addVectors, clampCoordinate, snapToGrid, vectorMagnitude, type Vector2 } from "../math/vectors";
 import { displacementBetween } from "../math/displacement";
 
-export const MOVEMENT_BOUNDS = Object.freeze({ xMin: -4, xMax: 4, yMin: -2, yMax: 2 });
-export const MOVEMENT_INITIAL = Object.freeze({ x: -2.5, y: -1 });
-export const MOVEMENT_DESTINATION = Object.freeze({ x: 2.5, y: 1 });
+export const MOVEMENT_BOUNDS = Object.freeze({ xMin: 0, xMax: 6, yMin: 0, yMax: 5 });
+export const MOVEMENT_INITIAL = Object.freeze({ x: 1, y: 1 });
+export const MOVEMENT_DESTINATION = Object.freeze({ x: 5, y: 4 });
 export const MOVEMENT_STEP = 0.1;
 export const MOVEMENT_TOLERANCE = 0.3;
 
@@ -27,11 +27,14 @@ export function reachedMovementDestination(point: Readonly<Vector2>): boolean {
 }
 export interface MovementState {
   readonly point: Readonly<Vector2>;
-  /** null until Check; edits clear the submitted result. No score or attempts. */
+  /** A genuine position edit enables Check, independent of correctness.
+   * Retained even on returning to the initial position; only reset clears it. */
+  readonly hasInput: boolean;
+  /** null until Check; edits clear submitted feedback. No score or attempt limit. */
   readonly feedback: boolean | null;
 }
 export function createMovementState(): MovementState {
-  return { point: { ...MOVEMENT_INITIAL }, feedback: null };
+  return { point: { ...MOVEMENT_INITIAL }, hasInput: false, feedback: null };
 }
 export type MovementAction =
   | { readonly type: "move"; readonly point: Readonly<Vector2> }
@@ -39,12 +42,17 @@ export type MovementAction =
   | { readonly type: "translate"; readonly displacement: Readonly<Vector2> }
   | { readonly type: "check" | "reset" };
 
+function moved(state: MovementState, point: Readonly<Vector2>): MovementState {
+  const constrained = constrainMovementPoint(point);
+  if (constrained.x === state.point.x && constrained.y === state.point.y) return state;
+  return { point: constrained, hasInput: true, feedback: null };
+}
 export function movementReducer(state: MovementState, action: MovementAction): MovementState {
   switch (action.type) {
-    case "move": return { point: constrainMovementPoint(action.point), feedback: null };
-    case "component": return { point: constrainMovementPoint({ ...state.point, [action.axis]: action.value }), feedback: null };
-    case "translate": return { point: constrainMovementPoint(addVectors(state.point, action.displacement)), feedback: null };
-    case "check": return { ...state, feedback: reachedMovementDestination(state.point) };
+    case "move": return moved(state, action.point);
+    case "component": return moved(state, { ...state.point, [action.axis]: action.value });
+    case "translate": return moved(state, addVectors(state.point, action.displacement));
+    case "check": return state.hasInput ? { ...state, feedback: reachedMovementDestination(state.point) } : state;
     case "reset": return createMovementState();
   }
 }

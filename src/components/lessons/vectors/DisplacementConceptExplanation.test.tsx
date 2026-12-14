@@ -6,7 +6,9 @@ import ExploreActivityLayout from "../../learning/ExploreActivityLayout";
 import ExploreActionBar from "../../learning/ExploreActionBar";
 import VectorArrow from "../../visualization/VectorArrow";
 import DisplacementConceptFigure from "./DisplacementConceptFigure";
+import PositionDisplacementFigure from "./PositionDisplacementFigure";
 import FreeVectorConceptFigure from "./FreeVectorConceptFigure";
+import { positionDisplacementScene } from "../../../lib/math/positionDisplacementScene";
 import { displacementConceptScene, freeVectorConceptScene } from "../../../lib/activities/displacementConcept";
 import DisplacementConceptExplanation from "./DisplacementConceptExplanation";
 vi.mock("react", async original => {
@@ -22,7 +24,7 @@ function nodes(tree: ReactNode, type: unknown): any[] {
   if (Array.isArray(tree)) return tree.flatMap(item => nodes(item, type));
   if (!isValidElement<{ children?: ReactNode }>(tree)) return [];
   if (tree.type === ExploreActivityLayout) return nodes(ExploreActivityLayout(tree.props as Parameters<typeof ExploreActivityLayout>[0]), type);
-  if (tree.type === FreeVectorConceptFigure) return nodes(FreeVectorConceptFigure(tree.props as Parameters<typeof FreeVectorConceptFigure>[0]), type);
+  if (tree.type === PositionDisplacementFigure) return nodes(PositionDisplacementFigure(tree.props as Parameters<typeof PositionDisplacementFigure>[0]), type);
   if (tree.type === ExploreActionBar) return nodes(ExploreActionBar(tree.props as Parameters<typeof ExploreActionBar>[0]), type);
   return [...(tree.type === type ? [tree.props] : []), ...nodes(tree.props.children, type)];
 }
@@ -32,7 +34,7 @@ function illustration({ reduced = false, hidden = false, mediaAvailable = true }
   let effect: () => void | (() => void) = () => {}, cleanup: void | (() => void);
   const documentEvents = new Set<() => void>(), motionEvents = new Set<() => void>(), mutations = new Set<() => void>();
   const motion = { matches: reduced, addEventListener: (_: string, fn: () => void) => motionEvents.add(fn), removeEventListener: (_: string, fn: () => void) => motionEvents.delete(fn) };
-  const doc = { hidden, defaultView: mediaAvailable ? { matchMedia: () => motion } : {}, addEventListener: (_: string, fn: () => void) => documentEvents.add(fn), removeEventListener: (_: string, fn: () => void) => documentEvents.delete(fn) };
+  const doc = { hidden, defaultView: mediaAvailable ? { matchMedia: () => motion, requestAnimationFrame: vi.fn(), cancelAnimationFrame: vi.fn() } : {}, addEventListener: (_: string, fn: () => void) => documentEvents.add(fn), removeEventListener: (_: string, fn: () => void) => documentEvents.delete(fn) };
   const dialog = { open: true };
   const node = { isConnected: true, ownerDocument: doc, parentElement: null, closest: (selector: string) => selector === "dialog" ? dialog : active ? null : {} };
   vi.stubGlobal("MutationObserver", class { callback: () => void; constructor(fn: () => void) { this.callback = fn; } observe() { mutations.add(this.callback); } disconnect() { mutations.delete(this.callback); } });
@@ -54,7 +56,7 @@ function illustration({ reduced = false, hidden = false, mediaAvailable = true }
     continue() { nodes(tree(), "button").find(b => b.children === "Continue").onClick(); },
   };
 }
-describe("Lovable free-vector concept", () => {
+describe("Group A displacement discovery", () => {
   it("preserves the earlier mathematical illustration for future curriculum reuse", () => {
     const html = renderToStaticMarkup(<DisplacementConceptFigure scene={displacementConceptScene(1)} />);
     expect(html).toContain('x1="296" y1="262" x2="160" y2="160"');
@@ -62,11 +64,11 @@ describe("Lovable free-vector concept", () => {
   });
   it("uses the representative heading, brief intro, one plane and one conclusion with only Continue", () => {
     const a = illustration(), html = a.html();
-    expect(html).toContain("A vector is a move, not a place."); expect(html).toContain("The three arrows below start in different places.");
-    expect(html).toContain("Every arrow is the same vector [5, 3]");
+    expect(html).toContain("A vector describes a displacement."); expect(html).toContain("Watch the journey from A to B, then back.");
+    expect(html).toContain("A displacement vector describes the change from an initial position to a final position.");
     expect(nodes(a.tree(), "svg")).toHaveLength(1);
     expect(nodes(a.tree(), "button").map(b => b.children)).toEqual(["Continue"]);
-    for (const text of ['aria-pressed', 'Start over', 'Replay', 'Play', 'katex', 'type="range"', 'type="number"']) expect(html).not.toContain(text);
+    for (const text of ['aria-pressed', 'Start over', 'Replay', 'Play', 'type="range"', 'type="number"']) expect(html).not.toContain(text);
     expect(html).toContain('explore-action-bar'); expect(html).toContain('viewBox="0 0 456 456"');
   });
   it("renders three equal translated vectors at exact source coordinates without nested viewports", () => {
@@ -76,12 +78,12 @@ describe("Lovable free-vector concept", () => {
     expect(html).toContain('five units right and three units up');
     expect(html).not.toContain('cartesian-plane-axis-arrowhead');
   });
-  it("starts automatically once and uses the existing 1500ms playback adapter", () => {
+  it("starts automatically once and uses the existing playback adapter at 5200ms adapter", () => {
     const a = illustration(); a.commit(); expect(a.player.play).toHaveBeenCalledOnce();
-    expect(vi.mocked(useAnimationPlayback).mock.calls.at(-1)![0]).toEqual({ durationMs: 1500, maxFrameMs: 100 });
+    expect(vi.mocked(useAnimationPlayback).mock.calls.at(-1)![0]).toEqual({ durationMs: 5200, maxFrameMs: 100 });
     a.frame(0); expect(nodes(a.tree(), VectorArrow)).toHaveLength(0);
-    a.frame(0.3); expect(nodes(a.tree(), VectorArrow)).toHaveLength(2);
-    a.frame(1); expect(nodes(a.tree(), VectorArrow)).toHaveLength(3);
+    a.frame(0.4); expect(nodes(a.tree(), VectorArrow)).toHaveLength(1);
+    a.frame(1); expect(nodes(a.tree(), VectorArrow)).toHaveLength(2);
     a.tree(); expect(a.player.play).toHaveBeenCalledOnce();
     expect(a.html()).toContain('role="status" aria-live="polite" aria-atomic="true"></div>'); // Empty: no frame announcements.
   });
@@ -94,7 +96,7 @@ describe("Lovable free-vector concept", () => {
   it("settles hidden/closed interruption to complete geometry without automatic resume", () => {
     const a = illustration(); a.commit(); a.frame(0.3); a.close();
     expect(a.player.pause).toHaveBeenCalled(); expect(a.player.seek).toHaveBeenCalledWith(1);
-    expect(nodes(a.tree(), VectorArrow)).toHaveLength(3);
+    expect(nodes(a.tree(), VectorArrow)).toHaveLength(2);
     a.continue(); expect(a.onContinue).not.toHaveBeenCalled();
     a.reopen(); expect(a.player.play).toHaveBeenCalledOnce(); a.continue(); expect(a.onContinue).toHaveBeenCalledOnce();
   });
@@ -105,7 +107,7 @@ describe("Lovable free-vector concept", () => {
   });
   it.each([{ reduced: true }, { hidden: true }, { mediaAvailable: false }])("uses a complete non-animated scene when blocked: %j", options => {
     const a = illustration(options); a.commit(); expect(a.player.play).not.toHaveBeenCalled(); expect(a.player.seek).toHaveBeenCalledWith(1);
-    expect(nodes(a.tree(), VectorArrow)).toHaveLength(3);
+    expect(nodes(a.tree(), VectorArrow)).toHaveLength(2);
   });
   it("handles dynamic reduced motion without replaying on preference removal", () => {
     const a = illustration(); a.commit(); a.frame(0.1); a.motion.matches = true;
@@ -117,6 +119,33 @@ describe("Lovable free-vector concept", () => {
     a.unmount(); expect(a.mutations.size + a.documentEvents.size + a.motionEvents.size).toBe(0);
     a.player.seek.mockClear(); a.doc.hidden = true; for (const fn of late) fn(); expect(a.player.seek).not.toHaveBeenCalled();
     a.doc.hidden = false; a.commit(); expect(a.mutations.size).toBe(1); a.unmount(); expect(a.mutations.size).toBe(0);
+  });
+  it("renders directed AB/BA notation as HTML and MathML with the approved familiar geometry", () => {
+    const A = { x: 1, y: 1 }, B = { x: 5, y: 4 };
+    const outward = renderToStaticMarkup(<PositionDisplacementFigure scene={positionDisplacementScene(A, B, 0.6)} />);
+    expect(outward).toContain('x1="262" y1="194" x2="398" y2="92"');
+    expect(outward).toContain('\\overrightarrow{AB}'); expect(outward).toContain('<math');
+    const reverse = renderToStaticMarkup(<PositionDisplacementFigure scene={positionDisplacementScene(A, B, 1)} />);
+    expect(reverse).toContain('x1="398" y1="92" x2="262" y2="194"');
+    expect(reverse).toContain('\\overrightarrow{BA}'); expect(reverse).toContain('discover-reference');
+    expect(reverse).not.toContain('katex-error'); expect(reverse.match(/class="free-vector-concept-figure discover-cartesian-field"/g)).toHaveLength(1);
+  });
+  it("has a reusable renderer without Explore controls and does not invent a direction for zero displacement", () => {
+    const point = { x: 0, y: 0 };
+    const html = renderToStaticMarkup(<PositionDisplacementFigure scene={positionDisplacementScene(point, point, 1)} />);
+    expect(html).toContain('vector-arrow-point'); expect(html).not.toContain('vector-arrow-line');
+    expect(html).not.toContain('<button'); expect(html).not.toContain('explore-action-bar');
+  });
+  it("retains adaptive point labels within the viewport throughout the concept stages", () => {
+    const A = { x: 1, y: 1 }, B = { x: 5, y: 4 };
+    for (const u of [0, 0.15, 0.3, 0.55, 0.7, 0.85, 1]) {
+      const figure = PositionDisplacementFigure({ scene: positionDisplacementScene(A, B, u) });
+      // Point labels are explicit shared-renderer props; text boxes include all labels.
+      const collect = (node: any): any[] => Array.isArray(node) ? node.flatMap(collect) : isValidElement<any>(node)
+        ? [...(node.props.labelPosition ? [node.props.labelPosition] : []), ...collect(node.props.children)] : [];
+      const labels = collect(figure); expect(labels).toHaveLength(3);
+      for (const p of labels) { expect(p.u).toBeGreaterThan(14); expect(p.u).toBeLessThan(442); expect(p.v).toBeGreaterThan(25); expect(p.v).toBeLessThan(447); }
+    }
   });
   it("does not invent a continuation when no curriculum successor is supplied", () => {
     illustration(); const html = renderToStaticMarkup(<DisplacementConceptExplanation canInteract={() => true} />);

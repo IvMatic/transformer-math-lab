@@ -1,18 +1,32 @@
 # Visualization and animation architecture
 
-Status: documentation aligned December 14, 2026. Checkpoint
-`3445d64704d7be3e41f61b3203e04301800b8c03` saves the Lovable Explore migration using
-the retained mathematical/animation foundation. It supports four displacement predictions
-and one central explanatory scene, alongside Movement. Correct and incorrect submissions
-use the same validated reveal lifecycle. Math and Transformer remain empty.
-See [learning architecture](learning-architecture.md) for current scope and verification.
+Status: Task 02 implements Explore Group A (steps 1–4), with owner-approved visual and
+interaction refinements. Native-browser, physical-device and accessibility QA remain pending.
+Movement is Check-based, per the latest owner correction; no visible directional controls
+are mounted. The two arrow predictions retain submitted-answer reveal/evaluation semantics.
+Math and Transformer remain empty. The approved documentation baseline is checkpoint
+`93307fdf4491f96dd4460a6c96cb9d812dc4a6b7`; Group A is authorized for its own local checkpoint.
+See [learning architecture](learning-architecture.md#current-group-a-implementation--task-02).
+
+The pure `src/lib/math/positionDisplacementScene.ts` and stateless
+`PositionDisplacementFigure.tsx` now supply discovery 1’s reusable foundation. Mathematical
+parameters and progress determine movement, arrow reveal, directed AB notation and reversal.
+The Explore wrapper alone supplies prose, playback and completion readiness. It uses
+5200ms duration and the existing 100ms frame cap, with static complete geometry under
+reduced motion or interruption. Prediction reveals retain their nominal 700ms duration.
+Neither timing policy changes the shared controller. Movement uses equal scale 60 in
+its new grid-free coordinate configuration; the standard displacement plane retains scale 34.
+Legacy scene functions and reusable hooks remain preserved. The dated migration/history
+sections below do not describe the active curriculum.
 
 ## Approved target and implementation boundary
 
 Lesson 01 Curriculum v2.1 requires exactly eight Explore steps (six challenges and two
 animated conceptual discoveries), a continuous six-section Math page with two shared
 visualization families originating in Explore, and a continuous three-section Transformer
-page. These educational requirements are approved but not implemented at this checkpoint.
+page. These educational requirements are approved; only Group A is implemented.
+Owner visual approval does not certify the pending QA listed in the learning architecture's
+Task 02 checkpoint verification record.
 The [complete consolidated handover v1.0](ux-ui-engineering-handover-v1.0.md) defines
 scenes, examples and acceptance criteria and is the owner's primary Lesson 01 authority.
 The [chapter curriculum v1.0](chapter-01-vectors-curriculum-v1.0.md) provides supporting

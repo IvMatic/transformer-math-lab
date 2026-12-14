@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from "react";
 import type { ActivityFeedbackValue } from "./ActivityFeedback";
-import ExploreActionBar from "./ExploreActionBar";
+import ExploreActionBar, { type ExplorePrimaryAction } from "./ExploreActionBar";
 import "./ExploreActivityLayout.css";
 
 export interface ExploreActivityLayoutProps {
@@ -9,7 +9,7 @@ export interface ExploreActivityLayoutProps {
   children: ReactNode;
   controls?: ReactNode;
   feedback?: ActivityFeedbackValue | null;
-  primaryAction?: Readonly<{ label: "Check" | "Continue" | "Try again"; onClick: () => void; disabled?: boolean }>;
+  primaryAction?: ExplorePrimaryAction;
   onPrevious?: () => void;
 }
 

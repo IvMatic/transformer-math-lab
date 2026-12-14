@@ -185,7 +185,7 @@ body button:disabled {
   text-decoration: none;
 }
 
-body button:is(.explore-activity-primary, .fib-check, .mc-check),
+body button:is(.fib-check, .mc-check),
 body .numeric-exercise button,
 body .vc-playback button:first-child,
 body .vc-navigation button:last-child {
@@ -205,7 +205,7 @@ body button:enabled:active {
   color: var(--color-text);
 }
 
-body button:is(.explore-activity-primary, .fib-check, .mc-check):enabled:is(:hover, :active),
+body button:is(.fib-check, .mc-check):enabled:is(:hover, :active),
 body .numeric-exercise button:enabled:is(:hover, :active),
 body .vc-playback button:first-child:enabled:is(:hover, :active),
 body .vc-navigation button:last-child:enabled:is(:hover, :active) {
@@ -218,12 +218,6 @@ body button:disabled {
   color: var(--color-muted);
   opacity: 0.5;
   cursor: not-allowed;
-}
-
-body button.explore-activity-primary:disabled {
-  background: var(--color-button);
-  color: var(--color-on-primary);
-  opacity: 0.4;
 }
 
 /* Links presented as controls share the same surface as native buttons. */

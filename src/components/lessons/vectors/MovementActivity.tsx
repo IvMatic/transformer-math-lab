@@ -12,7 +12,8 @@ import type { ActivityFeedbackValue } from "../../learning/ActivityFeedback";
 import PointMarker from "../../visualization/PointMarker";
 import "./MovementActivity.css";
 
-const COORDINATES = { originX: 300, originY: 180, scale: 55 };
+// Bounds [0,6] × [0,5] and this uniform transform leave room for every hit area.
+const COORDINATES = { originX: 48, originY: 384, scale: 60 };
 
 /** One local mathematical position serves dragging, native keyboard controls,
  * validation and reset. The host keeps this activity mounted on workspace exit. */
@@ -25,15 +26,15 @@ export default function MovementActivity({ onCompletionChange, onContinue }: Par
   const { svgRef, handlers, dragging, cancel } = useCoordinateDrag({
     coordinates: COORDINATES,
     onChange: point => {
-      const root = rootRef.current;
-      if (root && !root.closest("[hidden]")) dispatch({ type: "move", point });
+      if (canInteract()) dispatch({ type: "move", point });
     },
   });
+  function canInteract() {
+    const root = rootRef.current, dialog = root?.closest("dialog");
+    return !!root && root.isConnected && !root.ownerDocument.hidden && !root.closest("[hidden], [inert]") && (!dialog || dialog.open);
+  }
   function moveBy(displacement: Readonly<Vector2>) {
-    const root = rootRef.current;
-    if (!root || root.closest("[hidden], [inert]")) return;
-    const dialog = root.closest("dialog");
-    if (dialog && !dialog.open) return;
+    if (!canInteract()) return;
     cancel();
     dispatch({ type: "translate", displacement });
   }
@@ -41,11 +42,13 @@ export default function MovementActivity({ onCompletionChange, onContinue }: Par
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    const stopIfHidden = () => { if (root.closest("[hidden]")) cancel(); };
+    let disposed = false;
+    const stopIfHidden = () => { if (!disposed && !canInteract()) cancel(); };
     const observer = new MutationObserver(stopIfHidden);
-    for (let node: HTMLElement | null = root; node; node = node.parentElement) observer.observe(node, { attributes: true, attributeFilter: ["hidden"] });
+    for (let node: HTMLElement | null = root; node; node = node.parentElement) observer.observe(node, { attributes: true, attributeFilter: ["hidden", "inert", "open"] });
     stopIfHidden();
-    return () => observer.disconnect();
+    root.ownerDocument.addEventListener("visibilitychange", stopIfHidden);
+    return () => { disposed = true; observer.disconnect(); root.ownerDocument.removeEventListener("visibilitychange", stopIfHidden); };
   }, [cancel]);
 
   const point = mathToSvg(state.point, COORDINATES);
@@ -57,15 +60,15 @@ export default function MovementActivity({ onCompletionChange, onContinue }: Par
   };
 
   return <div className="movement-activity" ref={rootRef}>
-    <ExploreActivityLayout instruction="Move the blue point to the orange point." feedback={feedback}
+    <ExploreActivityLayout instruction="Move the blue point to the destination." feedback={feedback}
       hint={<span id={`${id}-keyboard-help`}>Drag the point or use the arrow keys.</span>}
       primaryAction={state.feedback === true && onContinue
-        ? { label: "Continue", onClick: () => { cancel(); onContinue(); } }
-        : { label: "Check", onClick: () => { cancel(); dispatch({ type: "check" }); } }}
-      controls={<ExploreResetButton className="movement-reset" onReset={() => { cancel(); dispatch({ type: "reset" }); }} />}>
+        ? { label: "Continue", onClick: () => { if (canInteract()) { cancel(); onContinue(); } } }
+        : { label: "Check", disabled: !state.hasInput, onClick: () => { if (canInteract()) { cancel(); dispatch({ type: "check" }); } } }}
+      controls={<ExploreResetButton className="movement-reset" onReset={() => { if (canInteract()) { cancel(); dispatch({ type: "reset" }); } }} />}>
       <p className="movement-sr-only" id={`${id}-destination-help`}>The orange destination is {remaining.x === 0 ? "horizontally aligned" : `to the ${remaining.x > 0 ? "right" : "left"}`} and {remaining.y === 0 ? "vertically aligned" : remaining.y > 0 ? "above" : "below"} the blue point.</p>
       <noscript><p>Enable JavaScript to move the point and use Check.</p></noscript>
-      <svg ref={svgRef} className={dragging ? "movement-field is-dragging" : "movement-field"} viewBox="0 0 600 360" preserveAspectRatio="xMidYMid meet"
+      <svg ref={svgRef} className={dragging ? "movement-field is-dragging" : "movement-field"} viewBox="0 0 456 456" preserveAspectRatio="xMidYMid meet"
         role="group" aria-label="A movable blue point and a stationary orange destination with an outer ring." aria-describedby={`${id}-keyboard-help`}
         {...handlers} onPointerDown={event => {
           if ((event.target as Element).closest?.("[data-movement-handle]")) handlers.onPointerDown(event);

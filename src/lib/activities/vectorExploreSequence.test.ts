@@ -1,42 +1,34 @@
 import { describe, expect, it } from "vitest";
-import { VECTOR_EXPLORE_ACTIVITIES, createVectorExploreState, vectorExploreReducer, vectorExploreProgress, type VectorExploreState } from "./vectorExploreSequence";
-const report = (state: VectorExploreState, completed: boolean, completedExperiences?: number) => vectorExploreReducer(state, {
-  type: "completion", activityId: VECTOR_EXPLORE_ACTIVITIES[state.activeIndex].id, run: state.run, completed, completedExperiences,
-});
-const advance = (state: VectorExploreState) => vectorExploreReducer(state, { type: "advance", activityId: VECTOR_EXPLORE_ACTIVITIES[state.activeIndex].id, run: state.run });
-const group = () => advance(report(createVectorExploreState(), true));
-describe("Group 1 lesson-local sequence", () => {
-  it("registers only implemented owners and counts experiences against the planned 13", () => {
-    expect(VECTOR_EXPLORE_ACTIVITIES.map(a => [a.id, a.experienceCount])).toEqual([["movement", 1], ["A1", 4]]);
-    expect(vectorExploreProgress(createVectorExploreState())).toEqual({ value: 0, max: 13 });
+import { VECTOR_EXPLORE_ACTIVITIES as steps, createVectorExploreState as initial, vectorExploreReducer as reduce, vectorExploreProgress as progress, type VectorExploreState } from "./vectorExploreSequence";
+const report = (s: VectorExploreState, completed: boolean) => reduce(s, { type: "completion", activityId: steps[s.activeIndex].id, run: s.run, completed });
+const advance = (s: VectorExploreState) => reduce(s, { type: "advance", activityId: steps[s.activeIndex].id, run: s.run });
+describe("Eight-step lesson-local coordinator", () => {
+  it("declares exactly eight ordered steps but implements only Group A", () => {
+    expect(steps.map(s => s.id)).toEqual(["movement", "identify-displacement", "reverse-movement", "displacement-discovery", "components", "signed-components", "predict-destination", "component-discovery"]);
+    expect(steps.map(s => s.implemented)).toEqual([true, true, true, true, false, false, false, false]);
+    expect(progress(initial())).toEqual({ value: 0, max: 8 });
   });
-  it("requires Movement success and explicit Continue", () => {
-    const initial = createVectorExploreState(); expect(advance(initial)).toBe(initial);
-    const checked = report(initial, true); expect(checked.activeIndex).toBe(0);
-    expect(vectorExploreProgress(checked).value).toBe(1);
-    expect(group()).toEqual({ activeIndex: 1, readyToAdvance: false, completedExperiences: 0, run: 0 });
+  it("requires success/readiness and explicit advancement, with one count per step", () => {
+    let s = initial();
+    for (let index = 0; index < 4; index++) {
+      expect(s.activeIndex).toBe(index); expect(advance(s)).toBe(s);
+      s = report(s, true); expect(progress(s)).toEqual({ value: index + 1, max: 8 });
+      if (index < 3) s = advance(s);
+    }
+    expect(advance(s)).toBe(s); expect(s.activeIndex).toBe(3); // Never enters an unfinished interface.
   });
-  it.each([0, 1, 2, 3, 4])("reports %s displacement experiences without automatic advancement", count => {
-    const state = report(group(), count === 4, count);
-    expect(vectorExploreProgress(state)).toEqual({ value: count + 1, max: 13 });
-    expect(state.readyToAdvance).toBe(count === 4); expect(advance(state)).toBe(state);
+  it("editing/reset removes only current readiness and preserves the completed prefix", () => {
+    const second = advance(report(initial(), true));
+    expect(progress(report(report(second, true), false))).toEqual({ value: 1, max: 8 });
   });
-  it("reset invalidates this group while preserving Movement", () => {
-    const state = report(report(group(), true, 4), false, 0);
-    expect(state.readyToAdvance).toBe(false); expect(vectorExploreProgress(state).value).toBe(1);
+  it("rejects stale step identities, runs and duplicate reports", () => {
+    const s = advance(report(initial(), true));
+    expect(reduce(s, { type: "completion", activityId: "movement", run: 0, completed: true })).toBe(s);
+    expect(reduce(s, { type: "completion", activityId: "identify-displacement", run: -1, completed: true })).toBe(s);
+    expect(report(s, false)).toBe(s);
+    const ready = report(s, true); expect(report(ready, true)).toBe(ready);
   });
-  it.each([-1, 5, 0.5, NaN, Infinity])("rejects invalid reported progress %s", value => {
-    const state = group(); expect(report(state, false, value)).toBe(state);
-  });
-  it("rejects inconsistent completion/progress, duplicate events and stale owners/runs", () => {
-    const state = group(); expect(report(state, true, 2)).toBe(state); expect(report(state, false, 4)).toBe(state);
-    expect(vectorExploreReducer(state, { type: "completion", activityId: "movement", run: 0, completed: true })).toBe(state);
-    expect(vectorExploreReducer(state, { type: "completion", activityId: "A1", run: -1, completed: true })).toBe(state);
-    const checked = report(state, true, 4); expect(report(checked, true, 4)).toBe(checked);
-  });
-  it("is deterministic, immutable and independent between lessons", () => {
-    const state = Object.freeze(createVectorExploreState());
-    expect(report(state, true)).toEqual(report(state, true)); expect(state).toEqual(createVectorExploreState());
-    expect(createVectorExploreState()).not.toBe(state);
+  it("is deterministic, immutable and independent", () => {
+    const s = Object.freeze(initial()); expect(report(s, true)).toEqual(report(s, true)); expect(s).toEqual(initial());
   });
 });

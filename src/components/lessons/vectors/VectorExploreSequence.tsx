@@ -10,7 +10,7 @@ type ActivityComponent = ComponentType<VectorExploreActivityCallbacks>;
 export type VectorExploreActivities = Readonly<Partial<Record<VectorExploreActivityId, ActivityComponent>>> & { readonly movement: ActivityComponent };
 interface Props extends Pick<ComponentProps<typeof LearningWorkspace>, "backLink"> { activities: VectorExploreActivities }
 
-/** Group 1 coordination. Close retains the mounted activity. After the concept,
+/** Group A coordination. Close retains the mounted activity. After the concept,
  * Continue returns to the lesson through the native dialog's existing close path;
  * it neither invents Group 2 nor marks the entire lesson complete. */
 export default function VectorExploreSequence({ activities, backLink }: Props) {
@@ -21,17 +21,17 @@ export default function VectorExploreSequence({ activities, backLink }: Props) {
   const Activity = activities[current.id];
   if (!Activity) throw new Error("The active vector activity must have an implementation.");
   const next = VECTOR_EXPLORE_ACTIVITIES[state.activeIndex + 1];
-  const onCompletionChange = useCallback((completed: boolean, completedExperiences?: number) => {
-    dispatch({ type: "completion", activityId: current.id, run: state.run, completed, completedExperiences });
+  const onCompletionChange = useCallback((completed: boolean) => {
+    dispatch({ type: "completion", activityId: current.id, run: state.run, completed });
   }, [current.id, state.run]);
   function canInteract() {
     const root = rootRef.current, dialog = root?.closest("dialog");
     return !!root && !root.closest("[hidden], [inert]") && !root.ownerDocument.hidden && (!dialog || dialog.open);
   }
-  const onContinue = state.readyToAdvance && (!next || !!activities[next.id]) ? () => {
+  const onContinue = state.readyToAdvance && ((next?.implemented && !!activities[next.id]) || current.id === "displacement-discovery") ? () => {
     const committed = previous.current;
     if (!canInteract() || committed.activeIndex !== state.activeIndex || committed.run !== state.run || !committed.readyToAdvance) return;
-    if (next) dispatch({ type: "advance", activityId: current.id, run: state.run });
+    if (next?.implemented && activities[next.id]) dispatch({ type: "advance", activityId: current.id, run: state.run });
     else rootRef.current?.closest("dialog")?.close();
   } : undefined;
   useLayoutEffect(() => {

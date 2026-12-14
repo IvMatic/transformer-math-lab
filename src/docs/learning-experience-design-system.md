@@ -56,14 +56,25 @@ displacement is one interpretation, not a universal definition of all abstract v
 Respect consolidated §8's exclusions. Retaining a mathematical library does not authorize
 publishing general operations, norm/scaling activities, similarity or attention here.
 
-Checkpoint `3445d64704d7be3e41f61b3203e04301800b8c03` saves the existing Lovable migration,
-not v2.1. Movement precedes four displacement predictions and a free-vector concept.
-Check captures immutable submitted geometry; both correct and incorrect selections
-animate before evaluation. The concept shows three equal translated vectors in one
-automatically animated Cartesian plane, with short prose and Continue. No concept
-selectors, reset or playback controls are displayed. Legacy progress stops at 5/13;
-Math and Transformer are empty. Prepared numerical controls and completion presentation
-are not mounted curriculum; XP is not tracked or awarded.
+Task 02 implements only Explore Group A, with owner-approved presentation and interaction
+refinements; native-browser, physical-device and accessibility QA remain pending.
+Movement uses (1,1)→(5,4), a grid-free field, dragging and physical arrow keys. The latest
+owner correction requires explicit Check, correct/incorrect feedback, then Continue on
+success; reaching alone never evaluates. Check starts visible and natively disabled,
+then enables after an actual position change, independently of destination correctness.
+Returning to the initial position retains readiness; Start over resets it. Physical
+arrow keys provide the non-dragging alternative; touch-only non-dragging access remains
+outstanding. No visible directional controls or panel space remain. The shared action
+bar owns Lovable's button presentation; each challenge explicitly supplies input
+readiness. The two arrow questions reveal actual immutable submitted geometry after Check,
+including wrong selections. The fourth step is the unassessed animated displacement
+discovery with the approved familiar geometry, directed notation and reversal.
+
+Progress counts four implemented steps against eight, including the discovery. Its
+Continue returns to the lesson at 4/8, without lesson completion or step 5. Math and
+Transformer remain empty. Prepared numerical controls and completion presentation are
+not mounted curriculum; XP is not tracked or awarded. The prior 5/13 sequence and
+three-translated-arrow concept remain saved history, not the active lesson.
 
 Lovable revision `56279b4885ca392578db5875b97988efc2115a1e` is the visual authority.
 Use the [design system](design-system.md) for Inter/JetBrains Mono, exact color tokens,

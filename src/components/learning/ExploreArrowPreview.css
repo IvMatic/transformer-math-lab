@@ -1,0 +1,4 @@
+/* Scale the whole mathematical diagram uniformly to the available tile width.
+ * The shared viewBox, not per-arrow stretching, determines comparative lengths. */
+.explore-arrow-preview { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); background: var(--color-background); }
+.explore-arrow-preview .vector-arrow-line { stroke-width: 4.5; }
