@@ -1,5 +1,79 @@
 # Learning experience design system
 
+## Current conceptual presentation — Task 04.3
+
+Explore's two v2.2 discoveries now share a textbook reading column: left-aligned
+introduction, prose and restrained subheadings, with one centered Cartesian figure
+and centered notation. Step 4 connects direct change A=(−2,3)→B=(1,1) with (3,−2).
+The owner’s simplified Step 8 focuses only on identical components at different
+starting positions: Step 7’s three (−2,3) representatives move simultaneously in blue.
+Its presentation is two short paragraphs, one central plane, one pair/column equation,
+Replay and Continue. No separate reversal, zero or fractional animations are active;
+the richer scene/rendering implementation remains retained for future Math use.
+Labels and descriptions supplement color; Step 4’s guides are not a travelled path.
+
+Automatic animation and optional Replay never gate Continue. Essential explanations
+remain readable without watching playback; reduced motion and visibility interruptions
+show a complete final figure. Natural scrolling is allowed for these explanations.
+The two mathematical scene/rendering families are reusable for future Math content,
+which is not implemented. Explore completes only after explicit Step 8 Continue.
+
+The six challenges and both conceptual discoveries passed owner visual acceptance.
+The current standard uses constant mathematical speed (4.0 units/second), with
+distance-dependent durations and linear interpolation in Steps 2–8. Preview retargets
+start from the displayed vector; Check demonstrates the immutable submitted vector.
+Step 4 geometric reveals use the same speed and retain a separate 1040ms reading hold.
+This pacing supersedes fixed-duration standards and has passed owner visual review.
+The approved experience is frozen; see the [final QA record](learning-architecture.md#explore-v22-final-checkpoint)
+for physical-device and accessibility requirements. Native/physical-device,
+VoiceOver, forced-colors, system-motion and formal accessibility QA remain pending;
+mocked automated tests do not certify them. The earlier incremental boundaries below
+are historical where their pending-discovery status conflicts with this section.
+
+
+## v2.2 foundation — Task 04.1
+
+The current [consolidated handover v2.2](lesson-01-handover-v2.2.md), December 15,
+supersedes conflicting v2.1 guidance: **one lesson, one core concept, one principal
+problem family, multiple meaningful variations**. Preserve discovery before formalism,
+Lovable's interface and the approved extended mathematical palette. Color ordinary
+sentences with interface foreground/muted tokens, not mathematical identity colors.
+
+Task 04.1 implements v2.2 Steps 2–3 through one configurable displacement interaction:
+ordered-pair slots, a fixed zero, integers −3…3, neutral complete-draft preview, then
+Predict → Check → Animate → Understand. Initial points stay stationary before Check;
+targets stay visible. Animate actual submitted consequences and present feedback only
+afterward; retry preserves selections, reset clears the editable answer. Preserve
+Check-based Movement and no visible directional panel. Fixed zeros are not editable
+and null is never implicitly zero. Touch-only non-dragging Movement access remains pending.
+
+Revised discoveries and Steps 5–7 are not implemented. Retained v2.1 Steps 4–8 are
+labelled and their completion does not certify v2.2 completion. Future Math retains
+six continuous sections and two shared families; Transformer retains three sections,
+the approved synthetic dataset, and violet-positive/slate-negative/neutral-zero data.
+Neither reference workspace is implemented. See the [current architecture](learning-architecture.md)
+for exact coordinates, implementation boundaries and pending browser/accessibility QA.
+
+## Task 04.2 progression
+
+The same numerical problem family now implements both components (Step 5), reversal
+(Step 6), and simultaneous displacement of three points (Step 7). The selector stays
+familiar as notation develops from ordered pairs to columns. One immutable submitted
+vector controls all points; incorrect predictions show their actual endpoints. Keep
+selected values readable while locked, preserve retries and use explicit Continue.
+The return example (3,2)→(−3,−2) reverses both component signs. The three-point example
+uses (−2,3) and never introduces separate controls or colors for each point.
+
+All six challenges now follow v2.2; the earlier Task 04.1 pending references to Steps
+5–7 above are superseded. Only discoveries 4 and 8 retain v2.1 content. Their revisions,
+Math and Transformer remain pending. The revised lesson is not complete, and native
+browser, physical-device and accessibility acceptance remain distinct from unit tests.
+
+## Historical pre-v2.2 record
+
+The following records earlier approved requirements and implementation. Conflicting
+authority, examples and status statements are superseded by the current section above.
+
 Status: aligned December 14, 2026. Use **Plan → Design → Engineer → Build → Review → Test → Save**, the approved
 Lovable visual reference and the [learning architecture](learning-architecture.md).
 The [specification inventory](learning-architecture.md#approved-specifications) lists

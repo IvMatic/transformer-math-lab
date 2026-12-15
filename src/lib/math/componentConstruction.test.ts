@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { componentConstructionScene as scene, componentsConceptScene as concept } from "./componentConstruction";
+import { componentConstructionScene as scene, componentsConceptScene as concept, equivalentDisplacementScene as equivalent } from "./componentConstruction";
 
 describe("Translated component construction", () => {
   it("constructs actual submitted signed changes horizontally then vertically and reveals their resultant", () => {
@@ -37,13 +37,49 @@ describe("Translated component construction", () => {
     }
     expect(()=>scene({x:Number.MAX_VALUE,y:0},{x:Number.MAX_VALUE,y:0},0)).toThrow(RangeError);
   });
-  it("connects (3,−2), translation, signed/zero examples and a complete static summary", () => {
-    expect(concept(0)).toMatchObject({phase:"displacement",vector:{x:3,y:-2},arrowProgress:0});
-    expect(concept(0.3).showGuides).toBe(true);expect(concept(0.5).showNotation).toBe(true);
-    const t=concept(0.75);expect(t.translatedStart).toEqual({x:-3,y:3});expect(t.vector).toEqual({x:3,y:-2});
-    expect(concept(0.85)).toMatchObject({phase:"zero-component",vector:{x:-2,y:0}});
-    expect(concept(0.95)).toMatchObject({phase:"zero-vector",vector:{x:0,y:0}});
-    expect(concept(1)).toMatchObject({phase:"summary",showTranslation:true,vector:{x:3,y:-2}});
-    expect(()=>concept(NaN)).toThrow(RangeError);
+  it("connects all v2.2 examples progressively and settles to three equivalent arrows", () => {
+    expect(concept(0)).toMatchObject({phase:"displacement",start:{x:-3,y:1},vector:{x:-2,y:3},arrowProgress:0});
+    expect(concept(0.25).showGuides).toBe(true);expect(concept(0.35).showNotation).toBe(true);
+    const t=concept(0.53);expect(t.showTranslation).toBe(true);expect(t.translationProgress).toBe(1);
+    expect(t.familiar).toEqual([{start:{x:-3,y:1},end:{x:-5,y:4}},{start:{x:0,y:2},end:{x:-2,y:5}},{start:{x:2,y:-3},end:{x:0,y:0}}]);
+    for(const p of t.familiar)expect({x:p.end.x-p.start.x,y:p.end.y-p.start.y}).toEqual({x:-2,y:3});
+    const reverse=concept(0.65);expect(reverse.reverse).toMatchObject({start:{x:-5,y:4},end:{x:-3,y:1},vector:{x:2,y:-3}});
+    expect(concept(0.71)).toMatchObject({phase:"horizontal-only",vector:{x:-2,y:0}});
+    expect(concept(0.76)).toMatchObject({phase:"vertical-only",vector:{x:0,y:3}});
+    expect(concept(0.82)).toMatchObject({phase:"zero-vector",vector:{x:0,y:0}});
+    expect(concept(0.93)).toMatchObject({phase:"fractional",vector:{x:1.5,y:-0.5},arrowProgress:1});
+    expect(concept(1)).toMatchObject({phase:"summary",showTranslation:true,translationProgress:1,vector:{x:-2,y:3}});
+  });
+  it("keeps all concept geometry in the fixed equal-scale domain and never combines unrelated properties",()=>{
+    for(let i=0;i<=1000;i++){
+      const s=concept(i/1000);
+      for(const p of [s.start,s.construction.horizontal.end,s.construction.vertical.end,...s.familiar.flatMap(p=>[p.start,p.end])]){
+        expect(Math.abs(p.x)).toBeLessThanOrEqual(6);expect(Math.abs(p.y)).toBeLessThanOrEqual(6);
+      }
+      if(s.showReverse)expect(s.showTranslation).toBe(false);
+      if(s.phase==='zero-vector'){expect(s.showTranslation).toBe(false);expect(s.showReverse).toBe(false);expect(s.construction.point).toEqual({x:0,y:0});}
+    }
+  });
+  it("clamps, rejects nonfinite progress and returns deterministic independent scenes",()=>{
+    expect(concept(-1)).toEqual(concept(0));expect(concept(2)).toEqual(concept(1));expect(concept(0.53)).toEqual(concept(0.53));
+    for(const n of [NaN,Infinity,-Infinity])expect(()=>concept(n)).toThrow(RangeError);
+    const s=concept(1);s.familiar[0].start.x=99;expect(concept(1).familiar[0].start).toEqual({x:-3,y:1});
+  });
+});
+
+describe("One simultaneous equivalent displacement",()=>{
+  const starts=[{x:-3,y:1},{x:0,y:2},{x:2,y:-3}],targets=[{x:-5,y:4},{x:-2,y:5},{x:0,y:0}];
+  it.each([0,0.25,0.5,0.75,1])("moves all three points with one position %s",u=>{
+    const s=equivalent(u);expect(s.vector).toEqual({x:-2,y:3});expect(s.position).toBe(u);
+    expect(s.representatives.map(p=>p.start)).toEqual(starts);expect(s.representatives.map(p=>p.target)).toEqual(targets);
+    expect(s.representatives.map(p=>p.point)).toEqual(starts.map(p=>({x:p.x-2*u,y:p.y+3*u})));
+    for(const p of s.representatives){expect(p.arrow.end).toEqual(p.point);expect(p.arrow.vector.x).toBeCloseTo(-2*u,14);expect(p.arrow.vector.y).toBeCloseTo(3*u,14);}
+  });
+  it("clamps, rejects nonfinite inputs and returns deterministic independent geometry",()=>{
+    expect(equivalent(-1)).toEqual(equivalent(0));expect(equivalent(2)).toEqual(equivalent(1));expect(equivalent(0.5)).toEqual(equivalent(0.5));
+    for(const n of [NaN,Infinity,-Infinity])expect(()=>equivalent(n)).toThrow(RangeError);
+    const s=equivalent(1);s.representatives[0].start.x=99;s.representatives[0].target.y=99;
+    expect(equivalent(1).representatives[0]).toMatchObject({start:starts[0],target:targets[0],point:targets[0]});
+    expect(concept(1).familiar[0]).toEqual({start:starts[0],end:targets[0]});
   });
 });

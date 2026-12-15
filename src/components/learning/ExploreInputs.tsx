@@ -26,16 +26,21 @@ export function ExploreNumberTiles({ values, value, onChange, disabled = false, 
   </div>;
 }
 
-/** Column notation uses controlled buttons, not a second vector state or parser.
+/** Pair/column notation uses controlled buttons, not a second vector state or parser.
  * Null is unanswered; zero remains an explicit mathematical value. */
-export function ExploreComponentSlots({ values, activeIndex, onActivate, disabled = false, label }: {
+export function ExploreComponentSlots({ values, activeIndex, onActivate, disabled = false, label, fixed = [false, false], format = "column" }: {
   values: readonly [number | null, number | null]; activeIndex: 0 | 1; onActivate: (index: 0 | 1) => void; disabled?: boolean; label: string;
+  fixed?: readonly [boolean, boolean]; format?: "pair" | "column";
 }) {
-  if (!values.every(v => v === null || Number.isFinite(v)) || (activeIndex !== 0 && activeIndex !== 1)) throw new RangeError("Component slots require finite values or unanswered slots.");
-  return <span className="explore-component-slots" role="group" aria-label={label}>
-    <span className="explore-vector-bracket" aria-hidden="true" />
-    <span className="explore-vector-values">{([0, 1] as const).map(index => <ExploreChoiceTile key={index} selected={activeIndex === index} disabled={disabled}
-      data-unanswered={values[index] === null || undefined} aria-label={`${index === 0 ? "Horizontal" : "Vertical"} component: ${values[index] ?? "unanswered"}`} onClick={() => onActivate(index)}>{values[index] ?? "?"}</ExploreChoiceTile>)}</span>
-    <span className="explore-vector-bracket" aria-hidden="true" />
+  if (values.length !== 2 || !values.every((v, i) => (v === null && !fixed[i]) || (v !== null && Number.isFinite(v))) || (activeIndex !== 0 && activeIndex !== 1)) throw new RangeError("Component slots require finite values or unanswered editable slots.");
+  return <span className={`explore-component-slots${format === "pair" ? " explore-component-pair" : ""}`} role="group" aria-label={label}>
+    {format === "pair" ? <span className="explore-pair-punctuation" aria-hidden="true">(</span> : <span className="explore-vector-bracket" aria-hidden="true" />}
+    <span className="explore-vector-values">{([0, 1] as const).map(index => <span className="explore-component-entry" key={index}>
+      {format === "pair" && index === 1 && <span aria-hidden="true">,</span>}
+      {fixed[index] ? <span className="explore-fixed-component" role="img" aria-label={`${index === 0 ? "Horizontal" : "Vertical"} component: ${values[index]} (fixed)`}>{values[index]}</span>
+        : <ExploreChoiceTile selected={activeIndex === index} disabled={disabled}
+          data-unanswered={values[index] === null || undefined} aria-label={`${index === 0 ? "Horizontal" : "Vertical"} component: ${values[index] ?? "unanswered"}`} onClick={() => onActivate(index)}>{values[index] ?? "?"}</ExploreChoiceTile>}
+    </span>)}</span>
+    {format === "pair" ? <span className="explore-pair-punctuation" aria-hidden="true">)</span> : <span className="explore-vector-bracket" aria-hidden="true" />}
   </span>;
 }

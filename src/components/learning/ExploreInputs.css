@@ -9,6 +9,11 @@ body button.explore-reset-control:enabled:hover { background: transparent; color
 .explore-number-tiles .explore-choice-tile { min-width: 44px; padding: 0.25rem; font-family: var(--font-mono); }
 .explore-component-slots { display: inline-flex; align-items: stretch; font-family: var(--font-mono); }
 .explore-vector-values { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.25rem; }
+.explore-component-entry { display: inline-flex; align-items: center; gap: 0.25rem; }
+.explore-component-pair { align-items: center; }
+.explore-component-pair .explore-vector-values { flex-direction: row; align-items: center; }
+.explore-pair-punctuation { font-size: 1.5rem; }
+.explore-fixed-component { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: var(--touch-target); }
 .explore-vector-values .explore-choice-tile { min-width: 44px; padding: 0.25rem; color: var(--color-learner); font-family: var(--font-mono); }
 .explore-vector-values .explore-choice-tile[data-unanswered="true"] { color: var(--color-muted); }
 .explore-vector-bracket { width: 0.5rem; border-block: 2px solid var(--color-text); border-inline-start: 2px solid var(--color-text); }

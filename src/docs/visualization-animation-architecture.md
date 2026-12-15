@@ -1,5 +1,241 @@
 # Visualization and animation architecture
 
+## Approved animation pacing — Task 04.3 final refinement
+
+The current standard is **constant mathematical speed**, superseding fixed-duration
+movement. `src/lib/animation/mathematicalTiming.ts` exports one configurable default,
+`MATHEMATICAL_MOVEMENT_SPEED = 4.0` mathematical units/second, as requested by the
+owner. This supersedes the initial Step-4-derived speed √13/1.1 (approximately
+3.277774 units/second); distance-dependent timing and explanatory pauses are unchanged.
+
+`mathematicalMovementDuration(vector, speed)` implements
+`durationMs = 1000 × Math.hypot(dx, dy) / speed` (division first avoids unnecessary
+intermediate overflow). All interpolation remains linear, f(u)=u. Finite components
+and a positive finite speed are required; nonfinite or unrepresentable results throw.
+Zero displacement returns 0 and skips movement. There is no minimum-duration clamp,
+distance rounding, altered endpoint or correctness-dependent timing.
+
+| Approved example | Vector / distance | Duration from zero or on Check |
+| --- | --- | --- |
+| Step 2: (−1,3)→(2,3) | (3,0), length 3 | 750ms |
+| Step 3: (2,4)→(2,2) | (0,−2), length 2 | 500ms |
+| Step 4: (−2,3)→(1,1) | (3,−2), length √13 | 901.388ms |
+| Step 5: (−2,0)→(1,2) | (3,2), length √13 | 901.388ms |
+| Step 6: (1,2)→(−2,0) | (−3,−2), length √13 | 901.388ms |
+| Step 7: all three authored journeys | (−2,3), length √13 each | One shared 901.388ms timeline |
+| Step 8: the same three representatives | (−2,3), length √13 each | One shared 901.388ms timeline |
+
+Every incorrect submission uses its actual immutable vector, not the correct vector.
+For permitted −3…3 entries, initial nonzero moves range from 250ms (length 1) to
+1060.660ms (length √18). Zero is static. Retargeting can cover a larger distance:
+(−3,−3)→(3,3) in vector space takes 2121.320ms at the same speed. Durations above are
+rounded only for documentation; implementation retains floating-point precision.
+
+Preview timing uses Euclidean distance **from the currently displayed vector to the
+newly selected vector**. The initial displayed vector is zero. `useDisplacementPreview`
+captures presentation endpoints and their duration, resets normalized position, commits
+the new configuration, then replays through the existing adapter. This ordering matters:
+`useAnimationPlayback` intentionally pauses on duration changes. Replaying before that
+configuration commit would strand the preview paused. No new controller/clock is added.
+Selections retarget immediately, without a debounce or a jump to the old selection.
+
+Check timing derives from the captured submission vector. `GroupBChallenge` forwards
+that duration through `useExploreReveal` to the same adapter. One Step 7 submission
+supplies the duration and normalized position for all three points; initial/retargeted
+preview arrows likewise share one timeline and one interpolated vector. Step 8 derives
+its shared duration from its mathematical scene. Step 1 direct manipulation is unchanged.
+
+Zero/idle playback supplies a positive 1ms adapter configuration because the pure
+controller requires positive durations. This is not a movement-duration floor: the
+existing static-result/settlement branches skip playback for zero. Reduced motion,
+hidden/closed/inert workspaces and document hiding retain their static-result and
+no-automatic-resumption policies. Reset, cancellation, stale-callback guards, immutable
+submissions and evaluation after movement remain in force.
+
+Step 4's mathematical stages retain their geometry and ordering. Its point, arrow
+and component reveals now use the same speed, while the independent final reading
+hold remains 1040ms. One existing playback timeline maps into the pure scene:
+
+| Phase | Distance | Duration |
+| --- | --- | --- |
+| Direct point movement A→B | √13 | 901.388ms |
+| Directed-arrow reveal | √13 | 901.388ms |
+| Horizontal guide | 3 | 750ms |
+| Vertical guide | 2 | 500ms |
+| Final explanatory hold | No movement | 1040ms, unchanged |
+| Complete sequence | — | 4092.776ms |
+
+All final concept figures remain visible until Replay or explicit Continue. Full
+explanatory durations are never used as single-movement durations. Legacy inactive
+animations and generic configurable playback defaults are unchanged.
+
+**Rendering scale:** equal mathematical speed does not guarantee equal pixel speed.
+The current numerical plane uses 25.5 SVG units per mathematical unit; concepts use
+34, both in a 456-unit viewBox. At equal CSS widths, concepts therefore cover 4/3 as
+many pixels per second. Responsive CSS sizing introduces another factor:
+`pixelSpeed = mathematicalSpeed × coordinateScale × renderedWidth / 456`.
+Review this distinction on actual desktop/tablet/mobile layouts; neither scales nor
+layout were changed to compensate. Within each plane, x/y scaling remains equal.
+The existing 100ms frame cap discards excess stalled-frame time, so mathematical
+speed is constant per consumed playback time; wall-clock progress can slow after stalls.
+
+Tests cover the reference speed, scaling with distance, invalid/zero inputs, equal
+distance per supplied time, actual numerical entry/Check durations for all permitted
+predictions, simultaneous geometry, rapid retargeting, duration-config pauses, reset,
+interruption, reduced motion and SSR. Lifecycle tests use mocked React/browser APIs;
+native Safari, real Strict Mode, physical touch, system motion and assistive-technology
+verification remain separate. The owner approved the complete Explore experience and
+final 4.0-unit pacing. Design and functionality are frozen; the
+[final QA record](learning-architecture.md#explore-v22-final-checkpoint) preserves outstanding
+physical-device and accessibility requirements.
+Earlier fixed-duration records below are historical where they conflict with this standard.
+
+
+## Conceptual discoveries — Task 04.3 (December 15, 2026)
+
+All eight v2.2 Explore steps are now implemented. Steps 4 and 8 replace their active
+v2.1 presentations without removing retained mathematical libraries or superseded
+challenges. The six interactive challenges and their approved 1200ms linear preview /
+Check timing remain unchanged. The owner accepted Task 04.2 and its final timing;
+Task 04.3 content and final speed have passed owner visual review. Explore completion after explicit Step 8 Continue
+certifies this sequence only, never Math/Transformer completion or mathematical mastery.
+
+Step 4 uses A=(−2,3), B=(1,1): direct point motion, directed AB arrow, teal (3,0) /
+violet (0,−2) coordinate guides, then ordered pair (3,−2). Guides describe coordinate
+differences rather than a travelled path. The owner rejected the initial multi-topic
+Step 8 presentation. Its approved replacement uses one simultaneous movement of the
+three familiar (−2,3) representatives from Step 7, all in blue, on one plane. One
+ordered-pair/column equation and two short paragraphs explain the same free vector
+independently of starting position. Final arrows and endpoints remain visible.
+The pure `equivalentDisplacementScene` shares familiar geometry with the retained
+`componentsConceptScene`; the richer renderer and reversal/zero/fractional tests remain
+available for future Math development, without publishing those examples in Explore.
+
+The existing two pure scene functions and rendering families remain independent of
+Explore assessment/progression. They reuse CartesianPlane, PointMarker, VectorArrow,
+adaptive labels, coordinate transforms and KaTeX HTML/MathML. No Math controls, new
+activity engine or additional animation system is introduced. Essential concise prose
+is always available in the main reading column; figures/equations remain centered.
+
+Automatic playback uses the existing adapters with a 100ms frame cap: Step 4 retains
+5200ms; simplified Step 8 uses one 2400ms linear timeline for all three points/arrows.
+The rejected 18000ms sequence is no longer active. Minimal Replay
+repeats presentation only, without changing progress. Hidden/closed/inert workspaces,
+document visibility, reduced motion and unavailable animation APIs settle to complete
+static geometry; interruptions do not resume automatically. Zero vectors render as
+points, without directional arrowheads. Animations never publish frame values through
+live status regions. Natural scrolling remains available for explanations.
+
+Automated mathematical, SSR and mocked lifecycle tests cover examples, notation,
+colors, simultaneous motion, replay, cleanup and completion; retained mathematical
+coverage also checks fractions and zero outside Explore. These do not
+verify browser hydration/Strict Mode, actual font/label layout, native focus,
+physical touch, system reduced motion, VoiceOver or forced-colors rendering. Those
+checks, the touch-only non-dragging Movement alternative, formal contrast and full
+accessibility acceptance remain pending. Math and Transformer remain empty.
+
+The Task 04.1/04.2 sections below record earlier implementation boundaries; their
+pending-discovery statements are historical and superseded by this section.
+
+
+## Shared animated previews — Task 04.2
+
+The final timing amendment supersedes the earlier 350ms smoothstep preview. Preview
+now uses the existing Check movement's 1200ms duration, linear progress and 100ms frame
+cap. Only the preview constant and display interpolation change; the submitted-point
+path, reveal hook, playback controller and feedback lifecycle are unchanged. Retargeting
+still starts at the committed displayed vector. Owner-reported Task 04.2 visual
+acceptance was 19/19 before this timing refinement; the owner subsequently accepted the final timing.
+
+
+The shared configurable predictor opts Steps 2, 3 and 5–7 into a nominal 1200ms linear arrow
+preview, using `useDisplacementPreview` as a small composition of the existing
+`useAnimationPlayback` adapter. Its only local state is presentation interpolation
+endpoints; the selected values, immutable submission and correctness remain in the
+activity reducer. No new clock, RAF loop, timer or animation controller is introduced.
+Step 7 uses the same interpolated vector and one preview timeline for all three arrows.
+Check stops that preview and uses one submitted-point timeline; there are no per-point
+clocks or independent mutable vector states. The owner reports all 10 Step 2–3 animation
+acceptance checks passed; the new two-component and multi-point states await review.
+
+Complete numerical selections animate from the last committed displayed vector to
+the newly selected vector, using the same deterministic linear interpolation as Check movement. Initial
+points remain stationary and orange targets stay visible. A reversal passes through
+zero without inventing a directional arrow for the zero vector. Exact transition
+endpoints are preserved even after fractional interrupted frames; an initial zero
+prediction remains static rather than running a meaningless loop. Label obstacles
+reserve both transition endpoints for one-axis previews. Two-component previews reserve
+a conservative sweep envelope using the existing collision/label primitives; labels
+therefore do not follow continuously changing frames. Mathematical geometry is unchanged.
+
+Check pauses the preview synchronously and captures the selected mathematical values,
+never an interpolated frame. The existing submitted-point animation then runs and
+feedback follows its completion. Reset cancels both phases and clears the preview.
+Hidden/closed/inert workspaces, document visibility and reduced motion settle the
+preview statically to its selected endpoint without automatic resumption. Retry with
+unchanged values does not replay the preview; a changed selection retargets it.
+The shared container ref is composed for both playback adapters. Cleanup and the
+existing adapter's frame-generation guards reject obsolete work. Preview descriptions
+retain selected values rather than announcing intermediate frame values.
+
+Automated tests use supplied elapsed times, the real pure playback reducer and mocked
+React/browser lifecycle boundaries. Native rendering, focus, Strict Mode, system reduced
+motion and physical-device verification remain separate pending checks.
+
+## v2.2 foundation — Task 04.1
+
+The current curriculum authority is the [complete v2.2 handover](lesson-01-handover-v2.2.md).
+Task 04.1 reuses the established mathematical/animation architecture for Steps 2–3.
+`displacementActivity` authors fixed/editable components and readonly point/target arrays;
+`displacementPrediction` derives exact preview geometry without correctness or timing.
+The existing `vectorComponents` reducer captures immutable submitted positions and
+correctness on Check. No new controller, registry or general activity engine is added.
+
+The configured component renderer reuses `componentConstructionScene` for coordinate
+guides and `displacementReveal` for straight submitted point motion. A complete draft
+shows a blue arrow while its point remains stationary. After Check, the existing
+`useExploreReveal` / `useAnimationPlayback` timeline (1200ms, 100ms frame cap) advances
+actual submitted geometry. The same submitted vector can describe multiple pair results
+in the data model; revised Step 7 is not authored. All math stays independent of SVG
+coordinates, lesson progression and browser time. The fixed [−8,8]² domain uses one
+scale 25.5 and adaptive label obstacles.
+
+Existing submission/run guards, cleanup, hidden/closed interruption and dynamic
+reduced-motion policies remain: settle to final static geometry without auto-resume,
+zero displacement has no invented directional animation, and evaluation follows
+settlement. Reset rejects old finish callbacks; retry retains values and restores
+initial point positions. Native numerical buttons provide keyboard input; no new
+point-dragging or keyboard machinery is introduced in these two numerical activities.
+
+Only v2.2 Steps 1–3 are implemented. The two existing discovery families and Steps 4–8
+remain v2.1, preserved for subsequent scoped adaptation. Math/Transformer stay empty.
+Mocked lifecycle/markup tests are not native hydration, Strict Mode, browser focus,
+physical touch, system motion or assistive-technology verification.
+
+## Task 04.2 extension
+
+Steps 5–7 use the same configuration, reducer, component predictor and single playback
+adapter established in Task 04.1. All three Step 7 results reference one immutable
+submitted vector. The renderer applies the same normalized position to each
+`displacementReveal`; no per-point clocks, reducers or mutable positions are created.
+Component guides remain coordinate differences rather than a claimed travelled path.
+
+Fixed targets/start references are rendered before all displacement arrows, then all
+moving points. Origin target B3 replaces the duplicate origin marker. Multi-point
+label density requires only opt-in additional SVG gaps in the existing pure label
+placer; original/default candidates retain precedence, with no mathematical or timing
+change. Single-point scenes and the shared playback/dragging foundations are preserved.
+
+All six v2.2 challenges are implemented. The earlier Task 04.1 pending boundary above
+is historical for Steps 5–7; discoveries 4/8 and Math/Transformer remain unchanged.
+Exhaustive numerical/frame tests and mocked lifecycle tests do not certify actual
+browser Strict Mode, font/layout, native keyboard, physical touch or assistive technology.
+
+## Historical pre-v2.2 record
+
+The following records earlier approved requirements and implementation. Conflicting
+authority, examples and status statements are superseded by the current section above.
+
 Status: Task 02 Group A is saved at `321ac82d920c91cc3c96194a9281b410c074afcf`.
 Task 03 implements Group B in the working tree for review; all eight Explore steps
 are registered. Existing Group A scenes/hooks are unchanged. Math and Transformer

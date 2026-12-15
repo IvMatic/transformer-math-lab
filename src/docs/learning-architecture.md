@@ -1,9 +1,242 @@
 # Learning architecture
 
-Status: Task 03 implements Explore Group B in the working tree for owner visual review.
-All eight Explore interfaces are registered. Group A remains saved at checkpoint
-`321ac82d920c91cc3c96194a9281b410c074afcf`. Math and Transformer are empty; no reference
-completion, XP, reward or persistent progression is implemented.
+## Explore v2.2 final checkpoint
+
+The owner approved the complete eight-step Explore experience, including both
+conceptual discoveries, the simplified Step 8 and constant speed at **4.0 mathematical
+units/second**. Its approved design/functionality are frozen; this checkpoint adds no
+visual refinements, Math/Transformer content, dependencies, XP or persistent progress.
+The [curriculum amendments](lesson-01-handover-v2.2.md#owner-approved-explore-amendments)
+record the final implementation authority; broader original Step 8 content is historical.
+
+Review confirms exactly six challenges and two discoveries, one lesson-local numerical
+problem family, explicit Continue and Explore-only completion after Step 8. The shared
+speed derives duration from actual vector length (or displayed-to-selected preview
+distance), uses linear interpolation and one timeline for simultaneous movements.
+Mathematical scenes, coordinate transforms, primitives, dragging and existing playback
+remain reusable. Superseded exercises and richer mathematical scenes are retained.
+
+Final regression verification: **1,785 tests across 61 files passed**, and the production
+build passed. Automated coverage includes authored coordinates, all permitted numerical
+predictions, incorrect consequences, fixed/null/zero components, equal scaling, preview
+retargeting, captured submissions, feedback, retry/reset, cancellation, reduced-motion
+contracts, eight-step ordering and explicit final completion. SSR and mocked React/browser
+lifecycle tests are distinguished from actual browser/device acceptance. Staged whitespace
+and frozen application-source checks are required immediately before the authorized save.
+
+### Outstanding verification
+
+Owner visual/function approval does not certify these remaining requirements:
+
+- Current eight-step regression on physical iPhone/iPad Safari, including touch,
+  numerical selection, rapid retargeting, submitted movement, Replay, state preservation,
+  reset, completion and portrait/landscape/restricted-height layouts.
+- Native browser keyboard/focus behavior, Escape/Close and focus restoration,
+  background/hidden-workspace interruption, no automatic resume and actual Strict Mode
+  lifecycle cleanup. Mocked contracts do not replace these checks.
+- System reduced-motion behavior, text enlargement/zoom, VoiceOver and forced colors.
+- A touch-only non-dragging alternative for Movement; physical keyboard arrows are
+  available, but the approved interface has no visible directional-button panel.
+- Formal text/graphical contrast and comprehensive WCAG 2.2 AA acceptance. The documented
+  small colored hover-text contrast estimates remain a known limitation requiring review.
+
+Earlier manual check counts belong to their original versions/scopes and are not
+combined into acceptance of this current lesson. Math and Transformer remain empty;
+completion of Explore does not imply completion of the full three-workspace lesson.
+Earlier sections below retain historical implementation/approval boundaries wherever
+superseded by this final record.
+
+
+## Conceptual discoveries — Task 04.3 (December 15, 2026)
+
+All eight v2.2 Explore steps are now implemented. Steps 4 and 8 replace their active
+v2.1 presentations without removing retained mathematical libraries or superseded
+challenges. The owner accepted the six challenges and both discoveries. Task 04.3’s
+current pacing uses constant mathematical speed (4.0 units/second) and linear
+interpolation in Steps 2–8. Durations derive from actual submitted distance or the
+displayed-to-selected preview distance. Step 4 times its geometric reveals by distance
+and retains its independent 1040ms reading hold (about 4092.776ms total). The new pacing
+has passed owner visual review; all other interactions remain frozen. Explore completion after explicit Step 8 Continue
+certifies this sequence only, never Math/Transformer completion or mathematical mastery.
+
+Step 4 uses A=(−2,3), B=(1,1): direct point motion, directed AB arrow, teal (3,0) /
+violet (0,−2) coordinate guides, then ordered pair (3,−2). Guides describe coordinate
+differences rather than a travelled path. The owner rejected the initial multi-topic
+Step 8 presentation. Its approved replacement uses one simultaneous movement of the
+three familiar (−2,3) representatives from Step 7, all in blue, on one plane. One
+ordered-pair/column equation and two short paragraphs explain the same free vector
+independently of starting position. Final arrows and endpoints remain visible.
+The pure `equivalentDisplacementScene` shares familiar geometry with the retained
+`componentsConceptScene`; the richer renderer and reversal/zero/fractional tests remain
+available for future Math development, without publishing those examples in Explore.
+
+The existing two pure scene functions and rendering families remain independent of
+Explore assessment/progression. They reuse CartesianPlane, PointMarker, VectorArrow,
+adaptive labels, coordinate transforms and KaTeX HTML/MathML. No Math controls, new
+activity engine or additional animation system is introduced. Essential concise prose
+is always available in the main reading column; figures/equations remain centered.
+
+Automatic playback uses the existing adapters with a 100ms frame cap. Shared speed
+keeps Step 4’s main displacement and Step 8’s three simultaneous displacements at
+about 901.388ms. Numerical examples of length 3 take 750ms; length 2 takes 500ms.
+Fixed-duration movement standards are historical. See the [current animation standard](visualization-animation-architecture.md#approved-animation-pacing--task-043-final-refinement).
+The rejected 18000ms sequence is no longer active. Minimal Replay
+repeats presentation only, without changing progress. Hidden/closed/inert workspaces,
+document visibility, reduced motion and unavailable animation APIs settle to complete
+static geometry; interruptions do not resume automatically. Zero vectors render as
+points, without directional arrowheads. Animations never publish frame values through
+live status regions. Natural scrolling remains available for explanations.
+
+Automated mathematical, SSR and mocked lifecycle tests cover examples, notation,
+colors, simultaneous motion, replay, cleanup and completion; retained mathematical
+coverage also checks fractions and zero outside Explore. These do not
+verify browser hydration/Strict Mode, actual font/label layout, native focus,
+physical touch, system reduced motion, VoiceOver or forced-colors rendering. Those
+checks, the touch-only non-dragging Movement alternative, formal contrast and full
+accessibility acceptance remain pending. Math and Transformer remain empty.
+
+The Task 04.1/04.2 sections below record earlier implementation boundaries; their
+pending-discovery statements are historical and superseded by this section.
+
+
+## Shared animated previews — Task 04.2
+
+Final timing refinement: preview changes from 350ms smoothstep to 1200ms linear
+progress, matching the existing Check movement exactly. Check duration, interpolation
+and implementation remain unchanged, as does the 100ms frame cap. The owner reports
+19/19 Task 04.2 visual acceptance checks passed before this timing-only refinement;
+the owner subsequently accepted the final timing.
+
+
+Steps 2, 3, 5, 6 and 7 opt into the same nominal 1200ms linear arrow preview using the shared
+playback adapter.
+Retarget from the last displayed displacement while keeping the blue point stationary.
+Check captures the selected numbers rather than an intermediate frame; only the
+subsequent point movement leads to feedback. Reset cancels both phases. Reduced motion
+and visibility interruptions provide a static endpoint without automatic resumption.
+Step 7 applies one interpolated vector to all three representative arrows; its initial
+points stay stationary until Check, then one submitted-movement timeline moves all
+three points. Controls, colors, mathematical examples and the [−8,8]² plane are preserved.
+Owner-reported acceptance: all 10 Step 2–3 animation checks passed before this extension.
+That scoped approval does not certify the new column/multi-point states. During
+two-component retargeting, label obstacles conservatively cover the swept arrow area,
+not just the old/new boundary arrows. This changes presentation offsets only. See [visualization/animation architecture](visualization-animation-architecture.md)
+for interpolation, cleanup and mocked-test limitations; native visual QA remains pending.
+
+## Historical Task 04.2 challenge boundary
+
+All six v2.2 challenges are implemented; the two discoveries (Steps 4 and 8) retain
+v2.1 content and remain visibly labelled, including the completion boundary. Do not
+claim revised v2.2 lesson completion. Task 04.1's reviewed Steps 2–3 and Movement
+are preserved. Math and Transformer remain empty.
+
+Steps 5–7 add only authored configurations to the same `GroupBChallenge`, reducer,
+component controls, exact prediction calculation, renderer and `useExploreReveal`:
+
+| Step | Initial / target positions | Correct displacement |
+| --- | --- | --- |
+| 5 | (−2,0) → (1,2) | (3,2) |
+| 6 | (1,2) → (−2,0) | (−3,−2) |
+| 7 | (−3,1)→(−5,4); (0,2)→(−2,5); (2,−3)→(0,0) | (−2,3) for every pair |
+
+Both entries are editable, null remains unanswered, and the same −3…3 selector now
+uses column-vector notation (horizontal above vertical). A complete draft previews
+every arrow while points stay at their starting positions. Check captures one
+immutable vector with all endpoint results. One 1200ms/100ms-cap playback timeline
+moves every point simultaneously; feedback follows settlement, including incorrect
+predictions. Zero displacement is static with no invented direction. Retry restores
+initial point positions and retains both selections; reset clears both entries.
+Run/stage/attempt guards, hidden/document interruptions and reduced-motion behavior
+remain shared with Task 04.1. No independent activities or playback states are added.
+
+All 49 component pairs per challenge fit the existing [−8,8]² equal-scale domain.
+Step 7 has 147 individual endpoints. Its three arrows retain learner blue; targets
+stay orange, with teal/violet component guides and slate initial-position references.
+B3 itself marks origin O; no duplicate neutral origin dot is painted over that target.
+All fixed markers precede all arrows, then all moving points, retaining visible target
+rings and arrowheads. Endpoint coordinates are included in accessible SVG descriptions
+and a submitted-result list for all three points. Green/red remain evaluation only.
+Filled component slots and the selected number retain full opacity while natively
+disabled, preserving readability without unlocking editing or changing Check styling.
+
+Dense multi-point labels reuse the existing pure label placer. An optional list of
+additional SVG-unit gaps extends its search after the original candidates; defaults
+and single-point behavior are unchanged. Axis-coincident labels receive priority;
+mathematical positions, marker radii, arrows and scaling are never moved for layout.
+All permitted predictions are checked for equal-scale endpoints, frame-synchronous
+motion and label clearance. These automated/mocked checks do not replace native
+browser/font, physical iPhone/iPad, focus, VoiceOver, forced-colors or system-motion QA.
+The existing touch-only Movement alternative and hover text-contrast limitations remain.
+
+## Task 04.1 foundation — December 15, 2026
+
+The following section records the earlier incremental boundary. Task 04.2 above
+supersedes its Steps 5–7 pending-status statements; all valid foundation decisions remain.
+
+The complete [Consolidated Curriculum, UX/UI & Engineering Handover v2.2](lesson-01-handover-v2.2.md)
+is the current educational/coordination authority. It supersedes conflicting v2.1
+requirements. One lesson, one core concept, one principal problem family, multiple
+meaningful variations. Lovable remains the interface authority; the six approved
+mathematical colors extend only mathematical objects. The source attachment SHA-256 is
+`e0ec654c5983271fefa184a7a99445561e3cd0c5358c603dd4439c123879d47d`.
+The complete handover is retained with Markdown hard breaks normalized; its source
+body wording is retained, with subsequent owner-approved amendments annotated and
+the superseded Step 8 outline collapsed as historical reference. The attachment SHA
+identifies the original source, not the annotated Markdown file. Earlier sources remain historical.
+
+Task 04.1 confirms the handover's proposed −3…3 integer selector, complete-draft
+previews and provisional fixed [−8,8]² plane. The owner's explicit Check-based
+Movement policy overrides §10's older automatic-completion/directional-control wording.
+No visible Movement directional panel is restored; its touch-only non-dragging
+alternative remains outstanding.
+
+| Step | Current implementation |
+| --- | --- |
+| 1 | Preserved owner-approved Movement, (1,1)→(5,4), explicit Check |
+| 2 | v2.2 horizontal displacement: (−1,3)→(2,3), editable x, fixed y=0 |
+| 3 | v2.2 vertical displacement: (2,4)→(2,2), fixed x=0, editable y |
+| 4–8 | Temporarily retained v2.1 experiences, visibly labelled; revised content pending |
+| Math / Transformer | Empty; approved six-/three-section content remains pending |
+
+`displacementActivity.ts` supplies two immutable authored configurations, a readonly
+array of point/target pairs, fixed/editable component settings and exact prediction
+geometry. Multiple-pair data is prepared without authoring revised Step 7. The existing
+`vectorComponents` reducer accepts optional configuration; its unconfigured behavior
+and old exercises remain intact. `GroupBChallenge` composes both new steps using the
+existing controls, feedback and playback. Superseded arrow-selection components/tests
+remain preserved; only lesson composition selects the replacement activities.
+
+Null is unanswered; a fixed zero is a noninteractive labelled value. Complete drafts
+preview their actual blue arrow and teal/violet coordinate guides, with no correctness
+evaluation and no movement of the blue point. Check captures immutable mathematical
+geometry; one existing 1200ms timeline moves the point along the actual submitted
+displacement. Only then is feedback displayed. Zero displacement settles statically.
+Retry retains values and restores initial positions; reset restores the unanswered
+editable value. Fixed values cannot be changed through either controls or reducer actions.
+Hidden/closed/interrupted and reduced-motion behavior reuses `useExploreReveal` and the
+existing playback adapter, settling to the same static result without auto-resume.
+
+The 456² SVG uses origin (228,228) and scale 25.5 on both axes: [−8,8] maps to
+[24,432] in SVG units. All seven horizontal endpoints and seven vertical endpoints,
+including (2,7), remain visible without mathematical clamping or adaptive zoom. Labels
+reserve axes, point markers and whole submitted arrows; mathematical coordinates do
+not change to resolve label collisions. Natural scrolling and native button controls
+remain available. Native browser, iPhone/iPad, VoiceOver, forced-colors, system motion,
+text enlargement and formal accessibility QA remain pending; mocked tests do not certify them.
+
+The coordinator still has eight slots, but only the first three follow v2.2. A notice
+labels retained v2.1 content from Step 4 onward, including the legacy completion view;
+this is not completion of the revised v2.2 lesson. Changed step IDs are lesson-local;
+no persisted progress or URL-fragment mappings depend on the superseded IDs.
+Checkpoint `29ff7d6b90e09dc63bc512500695763f4b85b7a4` preserves the full pre-v2.2
+implementation, palette work and pending QA. No revised Steps 4–8, Math, Transformer,
+XP, persistent progress or general activity engine are implemented by Task 04.1.
+
+## Historical v2.1 implementation and decisions
+
+The sections below record the earlier requirements, implementation and scoped checks.
+Their conflicting curriculum/authority/status statements are superseded by v2.2 and
+the Task 04.1 implementation boundary above; they do not authorize revised content.
 
 ## Current Group B implementation — Task 03
 
@@ -164,6 +397,7 @@ Original attachment SHA-256 values:
 
 | Reference | Source/approval verification | Location or status |
 | --- | --- | --- |
+| Consolidated Curriculum, UX/UI & Engineering Handover v2.2 | Current authority with final owner-approved Explore amendments, simplified Step 8 and frozen 4.0-unit speed | [Complete source](lesson-01-handover-v2.2.md) |
 | Linear Algebra Curriculum & Learning Design Framework v1.0 | Owner identifies it as approved; distinct full source still missing | Proposed: `linear-algebra-curriculum-v1.0.md`; no placeholder created |
 | Chapter 01 — Vectors: Complete Curriculum & Learning Design Specification v1.0 | Complete source inspected; approved chapter structure and Lesson 01; preliminary Lessons 02–10 | [Full chapter](chapter-01-vectors-curriculum-v1.0.md) |
 | Lesson 01 — What Is a Vector? Curriculum v2.1 | Approved content present in chapter §5; no duplicate curriculum file needed | [Chapter §5](chapter-01-vectors-curriculum-v1.0.md#5-lesson-01--what-is-a-vector), subject to primary consolidated handover |
@@ -224,7 +458,7 @@ Neither design approval nor this documentation alignment authorizes application 
 
 | Workspace | Approved educational structure | Implementation status |
 | --- | --- | --- |
-| Explore | Exactly eight sequential steps: six challenges and two animated conceptual discoveries | All eight implemented; Group B visual review and integrated native/physical QA pending |
+| Explore | Exactly eight sequential steps: six challenges and two animated conceptual discoveries | v2.2 Steps 1–3 implemented; Steps 4–8 temporarily retain v2.1; integrated native/physical QA pending |
 | Math | One continuous mathematical page with six sections and two shared visualization families originating in Explore | Empty workspace; content and shared families pending |
 | Transformer | One continuous scientific learning page with three connected sections | Empty workspace; scientific content pending |
 

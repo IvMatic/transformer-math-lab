@@ -17,3 +17,10 @@
  * outward vector underneath; opposite arrowheads and notation identify both. */
 .free-vector-concept-figure .position-forward-reference .vector-arrow-line { stroke-dasharray: none; }
 .free-vector-concept-figure .position-reverse-arrow .vector-arrow-line { stroke-dasharray: 6 4; }
+
+/* Discovery-only presentation; challenge controls and animation timing are unchanged. */
+.concept-replay { align-self: center; min-height: 44px; padding: 0.5rem 1rem; border: 0; background: transparent; color: var(--color-muted); font: inherit; font-size: 0.875rem; cursor: pointer; }
+.concept-replay:hover { color: var(--color-text); }
+.concept-caption { min-height: 4.5em; }
+.concept-reverse-value, .concept-reverse-notation .group-b-notation { color: var(--math-magenta); }
+.concept-reverse .vector-arrow-line { stroke-dasharray: 6 4; }

@@ -80,8 +80,12 @@ function circleHitsBox(obstacle: SvgPointObstacle, box: SvgBox, clearance: numbe
 export function placePointLabels(requests: readonly PointLabelRequest[], options: {
   readonly bounds: SvgBox; readonly points?: readonly SvgPointObstacle[];
   readonly arrows?: readonly SvgArrowObstacle[]; readonly clearance?: number;
+  /** Optional extra SVG-unit gaps, searched only after the original candidates.
+   * Useful for dense multi-point figures; does not change mathematical geometry. */
+  readonly additionalGaps?: readonly number[];
 }): readonly PointLabelPlacement[] {
-  const { bounds, points = [], arrows = [], clearance = 3 } = options;
+  const { bounds, points = [], arrows = [], clearance = 3, additionalGaps = [] } = options;
+  if (!additionalGaps.every(gap => Number.isFinite(gap) && gap > 0)) throw new RangeError("Additional label gaps must be positive and finite.");
   finite(...Object.values(bounds), bounds.right - bounds.left, bounds.bottom - bounds.top, clearance);
   if (bounds.left >= bounds.right || bounds.top >= bounds.bottom || clearance < 0) throw new RangeError("Invalid label bounds/clearance.");
   const ids = new Set<string>();
@@ -116,6 +120,10 @@ export function placePointLabels(requests: readonly PointLabelRequest[], options
     const candidates = [
       { u, v: v - label.radius - 12 }, { u: u + side, v: middle }, { u: u - side, v: middle }, { u, v: below },
       { u: u + side, v: above }, { u: u - side, v: above }, { u: u + side, v: below }, { u: u - side, v: below },
+      ...additionalGaps.flatMap(gap => [
+        { u, v: v - label.radius - 12 - gap }, { u: u + side + gap, v: middle }, { u: u - side - gap, v: middle }, { u, v: below + gap },
+        { u: u + side + gap, v: above - gap }, { u: u - side - gap, v: above - gap }, { u: u + side + gap, v: below + gap }, { u: u - side - gap, v: below + gap },
+      ]),
     ];
     let best: PointLabelPlacement | undefined, bestScore = Infinity;
     for (const candidate of candidates) {

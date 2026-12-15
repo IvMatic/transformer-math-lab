@@ -1,6 +1,102 @@
 # Design system
 
-## Current direction — Lovable migration
+## Current direction — Lovable interface and v2.2 mathematics
+
+The [December 15 consolidated handover v2.2](lesson-01-handover-v2.2.md) is the
+current curriculum reference. The original Lovable revision
+`56279b4885ca392578db5875b97988efc2115a1e` remains authoritative for interface typography,
+backgrounds, navigation, controls and feedback. The extended mathematical palette came
+from a later Lovable design-system preview; the owner-approved written OKLCH values,
+now preserved in v2.2 §7, are authoritative. The four added colors are intentionally
+absent from that older local Lovable revision. Do not modify the reference repository.
+
+| Mathematical color | Shared token | Exact OKLCH | v2.2 role |
+| --- | --- | --- | --- |
+| Blue | `--math-vector` → `--color-learner` | `oklch(0.55 0.21 262)` | Learner/principal vector |
+| Orange | `--math-horizontal` → `--color-target` | `oklch(0.55 0.19 55)` | Target/second vector; historical alias name |
+| Teal | `--math-teal` | `oklch(0.52 0.10 190)` | Horizontal components |
+| Violet | `--math-violet` | `oklch(0.52 0.19 300)` | Vertical components, results, positive data |
+| Magenta | `--math-magenta` | `oklch(0.55 0.21 340)` | Explicitly reversed vectors |
+| Slate | `--math-slate` | `oklch(0.50 0.03 257)` | Supporting/translated objects, negative data |
+
+Blue/orange definitions are reused, not duplicated. Legacy laboratory aliases remain
+unchanged to protect retained components. V2.2 scientific signed data uses violet
+positive / slate negative / neutral zero, superseding the blue-orange convention in
+the historical references. Green/red remain evaluation colors; a negative component
+is not an incorrect answer. Color is supplemented by signs, labels, line styles and
+accessible descriptions. No dark mode or interface theme change is authorized.
+
+Task 04.1 applies blue learner points/arrows, orange targets, teal horizontal guides,
+violet vertical guides and slate initial-position/origin references in Steps 2–3.
+Ordered-pair slots reuse numerical tile styling; fixed zeros are static labelled
+values, not disabled answer buttons. The selector has seven native choices −3…3,
+minimum 44px targets, responsive wrapping and existing keyboard focus. The plane keeps
+the 456² viewBox and current CSS maximum; its fixed mathematical domain [−8,8]² uses
+scale 25.5 equally on both axes. Labels remain adaptive, and natural scrolling remains
+available. No interface spacing, typography or palette redesign is included.
+
+Task 04.3 Step 4 uses blue displacement, orange destination and teal/violet component
+guides. The owner’s simplified Step 8 uses the same blue for all three equivalent
+arrows and moving points, with orange targets and neutral initial markers. It has
+one simultaneous animation, one pair/column equation and two short paragraphs;
+there are no separate reversal, zero or fractional sequences in Explore Step 8.
+The richer mathematical scene/renderer and palette roles remain retained for future
+Math use. Negative values do not imply incorrectness. Concept prose shares the main
+reading column; figures/equations remain centered. Optional Replay uses the existing
+muted 44px-minimum native button and shared focus styling. Automatic timelines are
+approximately 4092.776ms / 901.388ms, with complete static alternatives. The shared speed
+is 4.0 mathematical units/second; Step 4 retains its independent 1040ms reading hold. Both discoveries passed owner
+visual review, including the final 4.0-unit/second pacing. Design/functionality are frozen.
+Device/accessibility QA remains pending; Math and Transformer are not implemented. Source-level clipped-sRGB estimates give at least 4.57:1 for the six
+colors on normal tile surfaces, and at least 3.87:1 against the grid. These are not
+browser contrast certification; orange/teal include out-of-sRGB channels. Small
+blue/orange/teal text on the existing hover surface estimates about 4.25–4.32:1, below
+4.5:1, and remains an accessibility limitation requiring review. Forced colors, actual
+gamut mapping, enlarged text, responsive rendering and assistive technology remain
+unverified. Do not claim formal compliance from the palette tests.
+
+### Task 04.2 shared challenge presentation
+
+The current preview and Check duration scales with actual Euclidean distance at the
+shared mathematical speed, with linear interpolation. Retargets measure distance
+from the displayed vector. Steps 4 and 8 use the same speed. The earlier Task 04.2 preview
+amendment used 1200ms without changing Check; Task 04.3’s final pacing refinement
+first aligned both phases at 1300ms, then 1100ms; those fixed-duration policies are
+superseded by constant speed. Step 4’s reading hold remains unchanged. This replaces
+the earlier 350ms smoothstep preview; controls, colors and geometry are unchanged.
+The owner reports all 19 Task 04.2 visual acceptance checks passed before this
+timing refinement. The owner subsequently accepted its final duration/easing; these
+scoped checks do not certify broad physical-device or accessibility acceptance. One blue vector animates all
+Step 7 representatives simultaneously. Targets stay visible and initial points stay
+stationary until Check. Two-component retargeting reserves the swept arrow region
+for label placement without moving mathematical points or changing visual tokens.
+
+
+Steps 5–7 use the reviewed Step 2–3 layout and numerical selector, with both entries
+editable and stacked in column notation. One input previews every Step 7 arrow in
+learner blue; its corresponding orange targets remain visible. Teal horizontal and
+violet vertical guides retain their semantic roles. Reversal feedback explains the
+sign change; it does not introduce another vector identity or formal operation.
+Filled component slots and the selected numerical tile retain full opacity when
+editing is disabled. Other disabled choices and primary Check retain their existing
+presentation. Numerical signs, active-slot selection, labels and native controls
+provide noncolor information. Submitted multi-point results have a numerical list.
+
+Point/target positions and the [−8,8]² plane are unchanged. Origin target B3 uses its
+orange ring, without a second neutral origin dot. Dense labels use the existing
+placement utility's opt-in extra gaps and axis-label priority; single-point defaults
+are preserved. All fixed markers are painted before the arrows and moving points.
+Tasks 04.1–04.3, both discoveries and the final speed passed owner visual review.
+Native-browser, physical-device and accessibility QA remain separate; see the
+[final checkpoint record](learning-architecture.md#explore-v22-final-checkpoint).
+
+## Historical pre-v2.2 migration record
+
+The sections below preserve earlier source values, design decisions and verification.
+Conflicting palette roles, curriculum authority and implementation status are historical;
+the current handover and Task 04.1 boundary above take precedence.
+
+### Lovable migration record
 
 Documentation aligned December 14, 2026. Shared, platform and Explore styles are saved
 at checkpoint `3445d64704d7be3e41f61b3203e04301800b8c03`. The source-derived values below

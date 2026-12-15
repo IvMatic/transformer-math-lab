@@ -52,4 +52,21 @@ describe("Controlled Explore presentation controls", () => {
     tree.props.onClick(); expect(onReset).toHaveBeenCalledOnce();
     expect(renderToStaticMarkup(tree)).toContain('aria-hidden="true" focusable="false"');
   });
+  it.each([0, 1] as const)("keeps fixed component %s noninteractive in ordered-pair notation", fixedIndex => {
+    const values: [number | null, number | null] = fixedIndex === 0 ? [0, null] : [null, 0];
+    const onActivate = vi.fn();
+    const tree = ExploreComponentSlots({ values, activeIndex: fixedIndex === 0 ? 1 : 0, onActivate,
+      fixed: fixedIndex === 0 ? [true, false] : [false, true], format: "pair", label: "Displacement" });
+    const fields = buttons(tree);
+    expect(fields).toHaveLength(1); expect(fields[0].type).toBe("button");
+    expect(fields[0]['aria-label']).toContain("unanswered");
+    fields[0].onClick(); expect(onActivate).toHaveBeenCalledWith(fixedIndex === 0 ? 1 : 0);
+    const html = renderToStaticMarkup(tree);
+    expect(html).toContain('explore-component-pair'); expect(html).toContain('0 (fixed)');
+    expect(html).toContain('aria-hidden="true">(</span>'); expect(html).toContain('aria-hidden="true">,</span>');
+    expect(html).not.toContain('tabindex="-1"');
+  });
+  it("rejects an unanswered fixed component rather than displaying a false zero", () => {
+    expect(() => ExploreComponentSlots({ values: [null, null], fixed: [true, false], activeIndex: 1, onActivate: vi.fn(), label: "Components" })).toThrow(RangeError);
+  });
 });

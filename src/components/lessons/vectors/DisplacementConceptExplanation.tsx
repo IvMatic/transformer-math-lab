@@ -1,12 +1,28 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useAnimationPlayback } from "../../../hooks/useAnimationPlayback";
-import { GROUP_A_START, GROUP_A_END } from "../../../lib/activities/displacementPrediction";
+import { mathematicalMovementDuration } from "../../../lib/animation/mathematicalTiming";
 import { positionDisplacementScene } from "../../../lib/math/positionDisplacementScene";
 import type { VectorExploreActivityCallbacks } from "../../../lib/activities/vectorExploreSequence";
 import ExploreActivityLayout from "../../learning/ExploreActivityLayout";
 import PositionDisplacementFigure from "./PositionDisplacementFigure";
 
-export const DISPLACEMENT_DISCOVERY_DURATION_MS = 5200;
+// Geometric reveals use the same speed; the final reading pause is independent.
+const MOVEMENT_MS = mathematicalMovementDuration({ x: 3, y: -2 });
+const ARROW_MS = mathematicalMovementDuration({ x: 3, y: -2 });
+const HORIZONTAL_MS = mathematicalMovementDuration({ x: 3, y: 0 });
+const VERTICAL_MS = mathematicalMovementDuration({ x: 0, y: -2 });
+const EXPLANATION_HOLD_MS = 1040;
+export const DISPLACEMENT_DISCOVERY_DURATION_MS = MOVEMENT_MS + ARROW_MS + HORIZONTAL_MS + VERTICAL_MS + EXPLANATION_HOLD_MS;
+
+/** Timing composition only: preserve the pure scene's five mathematical stages. */
+function discoveryPosition(position: number) {
+  const elapsed = position * DISPLACEMENT_DISCOVERY_DURATION_MS;
+  if (elapsed < MOVEMENT_MS) return 0.25 * elapsed / MOVEMENT_MS;
+  if (elapsed < MOVEMENT_MS + ARROW_MS) return 0.25 + 0.15 * (elapsed - MOVEMENT_MS) / ARROW_MS;
+  if (elapsed < MOVEMENT_MS + ARROW_MS + HORIZONTAL_MS) return 0.4 + 0.2 * (elapsed - MOVEMENT_MS - ARROW_MS) / HORIZONTAL_MS;
+  if (elapsed < MOVEMENT_MS + ARROW_MS + HORIZONTAL_MS + VERTICAL_MS) return 0.6 + 0.2 * (elapsed - MOVEMENT_MS - ARROW_MS - HORIZONTAL_MS) / VERTICAL_MS;
+  return 0.8 + 0.2 * (elapsed - MOVEMENT_MS - ARROW_MS - HORIZONTAL_MS - VERTICAL_MS) / EXPLANATION_HOLD_MS;
+}
 
 /** Lovable's concise concept composition. The shared adapter owns all timing;
  * this wrapper starts once and settles interruptions to a complete static scene. */
@@ -43,17 +59,18 @@ export default function DisplacementConceptExplanation({ canInteract, onContinue
     };
   }, [play, pause, seek]);
   // SSR, reduced motion and interrupted playback show the same complete geometry.
-  const scene = positionDisplacementScene(GROUP_A_START, GROUP_A_END, playback.status === "playing" ? playback.position : 1);
+  const scene = positionDisplacementScene({ x: -2, y: 3 }, { x: 1, y: 1 }, playback.status === "playing" ? discoveryPosition(playback.position) : 1);
   return <div className="free-vector-concept" ref={setRoot}>
-    <ExploreActivityLayout instruction="A vector describes a displacement." hint="Watch the change from A to B, then the return journey."
+    <ExploreActivityLayout instruction="A vector describes a displacement." hint="Watch one change of position, described by two components."
       primaryAction={onContinue ? { label: "Continue", onClick: () => { if (active()) { pause(); onContinue(); } } } : undefined}>
       <div className="free-vector-concept-content">
-        <p>Points describe positions. A marks the initial position and B marks the final position; a <strong>displacement</strong> describes the change between them.</p>
+        <p>Points describe positions. A <strong>displacement vector</strong> describes the change from an initial position A to a final position B.</p>
         <PositionDisplacementFigure scene={scene} />
-        <h4>Reading the directed arrow</h4>
-        <p>The arrow starts at A and points toward B. Its notation appears below the diagram as the change is revealed. Its direction shows which way the position changes, and its length shows how far apart the two positions are.</p>
-        <h4>Reversing the movement</h4>
-        <p>The blue arrow describes A to B. On the return journey, B becomes the initial position and A becomes the destination. The violet dashed arrow describes B to A, with the <strong>same length</strong> and the opposite direction.</p>
+        <h4>One arrow, two changes</h4>
+        <p>From A = (−2, 3) to B = (1, 1), the directed arrow points right and down. Its direction shows which way the position changes; its length shows how far apart the positions are.</p>
+        <p>The <span className="group-b-horizontal-value">horizontal change (3, 0)</span> is three units right. The <span className="group-b-vertical-value">vertical change (0, −2)</span> is two units down. Together they describe the displacement <strong>(3, −2)</strong>: horizontal first, vertical second.</p>
+        <p>The component guides show coordinate differences, not the path the point travelled. The notation above names the directed displacement from A to B.</p>
+        <button type="button" className="concept-replay" onClick={() => { if (active()) playback.replay(); }}>Replay</button>
       </div>
     </ExploreActivityLayout>
   </div>;

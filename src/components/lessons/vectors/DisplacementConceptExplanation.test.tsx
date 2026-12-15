@@ -10,7 +10,7 @@ import PositionDisplacementFigure from "./PositionDisplacementFigure";
 import FreeVectorConceptFigure from "./FreeVectorConceptFigure";
 import { positionDisplacementScene } from "../../../lib/math/positionDisplacementScene";
 import { displacementConceptScene, freeVectorConceptScene } from "../../../lib/activities/displacementConcept";
-import DisplacementConceptExplanation from "./DisplacementConceptExplanation";
+import DisplacementConceptExplanation, { DISPLACEMENT_DISCOVERY_DURATION_MS } from "./DisplacementConceptExplanation";
 vi.mock("react", async original => {
   const actual = await original<typeof import("react")>();
   return { ...actual, useEffect: vi.fn(actual.useEffect), useId: vi.fn(actual.useId), useCallback: vi.fn(actual.useCallback), useRef: vi.fn(actual.useRef) };
@@ -23,6 +23,7 @@ afterEach(() => { for (const hook of [useEffect, useId, useCallback, useRef, use
 function nodes(tree: ReactNode, type: unknown): any[] {
   if (Array.isArray(tree)) return tree.flatMap(item => nodes(item, type));
   if (!isValidElement<{ children?: ReactNode }>(tree)) return [];
+  if (tree.type === type) return [tree.props];
   if (tree.type === ExploreActivityLayout) return nodes(ExploreActivityLayout(tree.props as Parameters<typeof ExploreActivityLayout>[0]), type);
   if (tree.type === PositionDisplacementFigure) return nodes(PositionDisplacementFigure(tree.props as Parameters<typeof PositionDisplacementFigure>[0]), type);
   if (tree.type === ExploreActionBar) return nodes(ExploreActionBar(tree.props as Parameters<typeof ExploreActionBar>[0]), type);
@@ -57,20 +58,36 @@ function illustration({ reduced = false, hidden = false, mediaAvailable = true }
   };
 }
 describe("Group A displacement discovery", () => {
+  it("uses constant speed for point/arrow/components and preserves the independent reading hold",()=>{
+    const unitMs=250,movementMs=250*Math.sqrt(13),holdStart=2*movementMs+5*unitMs;
+    expect(DISPLACEMENT_DISCOVERY_DURATION_MS).toBeCloseTo(holdStart+1040,10);
+    const a=illustration(),B={x:1,y:1};
+    const frame=(ms:number)=>{a.frame(ms/DISPLACEMENT_DISCOVERY_DURATION_MS);return nodes(a.tree(),PositionDisplacementFigure)[0].scene;};
+    for(const [fraction,x,y] of [[0.25,-1.25,2.5],[0.5,-0.5,2],[0.75,0.25,1.5]]){
+      const point=frame(fraction*movementMs).point;expect(point.x).toBeCloseTo(x,12);expect(point.y).toBeCloseTo(y,12);
+    }
+    expect(frame(movementMs+1e-8)).toMatchObject({point:B,phase:'arrow'});
+    expect(frame(1.5*movementMs).arrow.vector.x).toBeCloseTo(1.5,12);
+    expect(frame(2*movementMs+1e-8).phase).toBe('horizontal');
+    const horizontal=frame(2*movementMs+1.5*unitMs);expect(horizontal.construction.horizontal.end.x).toBeCloseTo(-0.5,12);
+    const vertical=frame(2*movementMs+4*unitMs);expect(vertical.construction.vertical.end.y).toBeCloseTo(2,12);
+    expect(frame(holdStart+1)).toMatchObject({point:B,showPair:true});
+    expect(frame(DISPLACEMENT_DISCOVERY_DURATION_MS).point).toEqual(B);
+  });
   it("preserves the earlier mathematical illustration for future curriculum reuse", () => {
     const html = renderToStaticMarkup(<DisplacementConceptFigure scene={displacementConceptScene(1)} />);
     expect(html).toContain('x1="296" y1="262" x2="160" y2="160"');
     expect(html).not.toContain('<button');
   });
-  it("uses one reading column, concise mathematical sections and one plane with only Continue", () => {
+  it("uses one reading column, concise mathematical sections and one plane with Continue and optional Replay", () => {
     const a = illustration(), html = a.html();
-    expect(html).toContain("A vector describes a displacement."); expect(html).toContain("Watch the change from A to B, then the return journey.");
+    expect(html).toContain("A vector describes a displacement."); expect(html).toContain("Watch one change of position, described by two components.");
     expect(html).toContain("Points describe positions.");
-    expect(html).toContain("Reading the directed arrow"); expect(html).toContain("Reversing the movement");
-    expect(html).toContain("same length"); expect(html).toContain("opposite direction");
+    expect(html).toContain("One arrow, two changes");
+    expect(html).toContain("(3, 0)"); expect(html).toContain("(0, −2)"); expect(html).toContain("(3, −2)");
     expect(nodes(a.tree(), "svg")).toHaveLength(1);
-    expect(nodes(a.tree(), "button").map(b => b.children)).toEqual(["Continue"]);
-    for (const text of ['aria-pressed', 'Start over', 'Replay', 'Play', 'type="range"', 'type="number"']) expect(html).not.toContain(text);
+    expect(nodes(a.tree(), "button").map(b => b.children)).toEqual(["Replay", "Continue"]);
+    for (const text of ['aria-pressed', 'Start over', 'Play', 'type="range"', 'type="number"']) expect(html).not.toContain(text);
     expect(html).toContain('explore-action-bar'); expect(html).toContain('viewBox="0 0 456 456"');
   });
   it("renders three equal translated vectors at exact source coordinates without nested viewports", () => {
@@ -80,12 +97,12 @@ describe("Group A displacement discovery", () => {
     expect(html).toContain('five units right and three units up');
     expect(html).not.toContain('cartesian-plane-axis-arrowhead');
   });
-  it("starts automatically once and uses the existing playback adapter at 5200ms adapter", () => {
+  it("starts automatically once and uses the existing playback adapter with the distance-based staged duration", () => {
     const a = illustration(); a.commit(); expect(a.player.play).toHaveBeenCalledOnce();
-    expect(vi.mocked(useAnimationPlayback).mock.calls.at(-1)![0]).toEqual({ durationMs: 5200, maxFrameMs: 100 });
+    expect(vi.mocked(useAnimationPlayback).mock.calls.at(-1)![0]).toEqual({ durationMs: DISPLACEMENT_DISCOVERY_DURATION_MS, maxFrameMs: 100 });
     a.frame(0); expect(nodes(a.tree(), VectorArrow)).toHaveLength(0);
     a.frame(0.4); expect(nodes(a.tree(), VectorArrow)).toHaveLength(1);
-    a.frame(1); expect(nodes(a.tree(), VectorArrow)).toHaveLength(2);
+    a.frame(1); expect(nodes(a.tree(), VectorArrow)).toHaveLength(1);
     a.tree(); expect(a.player.play).toHaveBeenCalledOnce();
     expect(a.html()).toContain('role="status" aria-live="polite" aria-atomic="true"></div>'); // Empty: no frame announcements.
   });
@@ -98,7 +115,7 @@ describe("Group A displacement discovery", () => {
   it("settles hidden/closed interruption to complete geometry without automatic resume", () => {
     const a = illustration(); a.commit(); a.frame(0.3); a.close();
     expect(a.player.pause).toHaveBeenCalled(); expect(a.player.seek).toHaveBeenCalledWith(1);
-    expect(nodes(a.tree(), VectorArrow)).toHaveLength(2);
+    expect(nodes(a.tree(), VectorArrow)).toHaveLength(1);
     a.continue(); expect(a.onContinue).not.toHaveBeenCalled();
     a.reopen(); expect(a.player.play).toHaveBeenCalledOnce(); a.continue(); expect(a.onContinue).toHaveBeenCalledOnce();
   });
@@ -109,7 +126,7 @@ describe("Group A displacement discovery", () => {
   });
   it.each([{ reduced: true }, { hidden: true }, { mediaAvailable: false }])("uses a complete non-animated scene when blocked: %j", options => {
     const a = illustration(options); a.commit(); expect(a.player.play).not.toHaveBeenCalled(); expect(a.player.seek).toHaveBeenCalledWith(1);
-    expect(nodes(a.tree(), VectorArrow)).toHaveLength(2);
+    expect(nodes(a.tree(), VectorArrow)).toHaveLength(1);
   });
   it("handles dynamic reduced motion without replaying on preference removal", () => {
     const a = illustration(); a.commit(); a.frame(0.1); a.motion.matches = true;
@@ -122,25 +139,23 @@ describe("Group A displacement discovery", () => {
     a.player.seek.mockClear(); a.doc.hidden = true; for (const fn of late) fn(); expect(a.player.seek).not.toHaveBeenCalled();
     a.doc.hidden = false; a.commit(); expect(a.mutations.size).toBe(1); a.unmount(); expect(a.mutations.size).toBe(0);
   });
-  it("renders directed AB/BA notation as HTML and MathML with the approved familiar geometry", () => {
-    const A = { x: 1, y: 1 }, B = { x: 5, y: 4 };
-    const outward = renderToStaticMarkup(<PositionDisplacementFigure scene={positionDisplacementScene(A, B, 0.6)} />);
-    expect(outward).toContain('x1="262" y1="194" x2="398" y2="92"');
-    expect(outward).toContain('\\overrightarrow{AB}'); expect(outward).toContain('<math');
-    const reverse = renderToStaticMarkup(<PositionDisplacementFigure scene={positionDisplacementScene(A, B, 1)} />);
-    expect(reverse).toContain('x1="398" y1="92" x2="262" y2="194"');
-    expect(reverse).toContain('\\overrightarrow{BA}'); expect(reverse).toContain('position-forward-reference');
-    expect(reverse).toContain('position-reverse-notation'); expect(reverse).toContain('color:var(--math-violet)');
-    expect(reverse).not.toContain('katex-error'); expect(reverse.match(/class="free-vector-concept-figure discover-cartesian-field"/g)).toHaveLength(1);
-  });
-  it("reveals directed notation with the scene and preserves arrow length on reversal", () => {
-    const A={x:1,y:1},B={x:5,y:4};
-    const early=renderToStaticMarkup(<PositionDisplacementFigure scene={positionDisplacementScene(A,B,0.4)} />);
+  it("renders exact v2.2 geometry and progressive AB/pair notation as HTML and MathML", () => {
+    const A={x:-2,y:3},B={x:1,y:1};
+    const early=renderToStaticMarkup(<PositionDisplacementFigure scene={positionDisplacementScene(A,B,0.3)} />);
     expect(early).not.toContain('katex-mathml');
-    const outward=positionDisplacementScene(A,B,0.6),reverse=positionDisplacementScene(A,B,1);
-    expect(renderToStaticMarkup(<PositionDisplacementFigure scene={outward} />)).toContain('\\overrightarrow{AB}');
-    expect(renderToStaticMarkup(<PositionDisplacementFigure scene={reverse} />)).toContain('\\overrightarrow{BA}');
-    expect(Math.hypot(outward.arrow.vector.x,outward.arrow.vector.y)).toBe(Math.hypot(reverse.arrow.vector.x,reverse.arrow.vector.y));
+    const directed=renderToStaticMarkup(<PositionDisplacementFigure scene={positionDisplacementScene(A,B,0.4)} />);
+    expect(directed).toContain('\\overrightarrow{AB}');expect(directed).toContain('<math');
+    const final=renderToStaticMarkup(<PositionDisplacementFigure scene={positionDisplacementScene(A,B,1)} />);
+    expect(final).toContain('x1="160" y1="126" x2="262" y2="194"');
+    expect(final).toContain('group-b-horizontal-value');expect(final).toContain('group-b-vertical-value');
+    expect(final).toContain('>+3</text>');expect(final).toContain('>−2</text>');
+    expect(final).toContain('\\overrightarrow{AB}=(3,-2)');expect(final).not.toContain('katex-error');
+    expect(final).not.toContain('position-reverse-arrow');expect(final).not.toContain('marker-start');
+  });
+  it("replays only through the existing adapter and rejects hidden activation",()=>{
+    const a=illustration();a.commit();a.frame(1);
+    nodes(a.tree(),'button').find(b=>b.children==='Replay').onClick();expect(a.player.replay).toHaveBeenCalledOnce();
+    a.close();nodes(a.tree(),'button').find(b=>b.children==='Replay').onClick();expect(a.player.replay).toHaveBeenCalledOnce();
   });
   it("has a reusable renderer without Explore controls and does not invent a direction for zero displacement", () => {
     const point = { x: 0, y: 0 };

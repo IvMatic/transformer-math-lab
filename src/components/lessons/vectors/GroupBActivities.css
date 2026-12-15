@@ -30,8 +30,14 @@
 .group-b-vertical-value { color: var(--math-violet); }
 .group-b-guides .group-b-horizontal-value { fill: var(--math-teal); }
 .group-b-guides .group-b-vertical-value { fill: var(--math-violet); }
-.group-b-slots .explore-vector-values .explore-choice-tile:not([data-unanswered]):first-child { color: var(--math-teal); }
-.group-b-slots .explore-vector-values .explore-choice-tile:not([data-unanswered]):last-child { color: var(--math-violet); }
+.group-b-slots .explore-component-entry:first-child .explore-choice-tile:not([data-unanswered]), .group-b-slots .explore-component-entry:first-child .explore-fixed-component { color: var(--math-teal); }
+.group-b-slots .explore-component-entry:last-child .explore-choice-tile:not([data-unanswered]), .group-b-slots .explore-component-entry:last-child .explore-fixed-component { color: var(--math-violet); }
+.configured-displacement .group-b-components { flex-direction: column; }
+/* Submitted mathematical values stay readable; native disabled semantics still
+ * lock editing, and unselected number choices keep their existing muted state. */
+.configured-displacement .explore-choice-tile:disabled[aria-pressed="true"],
+.configured-displacement .group-b-slots .explore-choice-tile:disabled:not([data-unanswered]) { opacity: 1; }
+.group-b-endpoints { list-style: none; padding: 0; margin: 0.5rem 0 0; font-family: var(--font-mono); }
 .group-b-result .group-b-notation, .group-b-concept-notation .group-b-notation { color: var(--math-vector); }
 .group-b-reference-notation { color: var(--color-target); max-width: 100%; }
 .group-b-translated .vector-arrow-line { stroke-dasharray: 6 4; }

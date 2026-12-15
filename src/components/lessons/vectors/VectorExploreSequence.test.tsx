@@ -3,9 +3,8 @@ import { useCallback, useLayoutEffect, useReducer, useRef, type ReactElement } f
 import { renderToStaticMarkup } from "react-dom/server";
 import LearningWorkspace from "../../learning/LearningWorkspace";
 import MovementActivity from "./MovementActivity";
-import { IdentifyDisplacementActivity, ReverseMovementActivity } from "./DiscoverDisplacementActivity";
 import DisplacementConceptExplanation from "./DisplacementConceptExplanation";
-import { ComponentsActivity, SignedComponentsActivity, PredictDestinationActivity, ComponentsConceptExplanation } from "./GroupBActivities";
+import { HorizontalDisplacementActivity, VerticalDisplacementActivity, BothComponentsDisplacementActivity, ReverseDisplacementActivity, MultiplePointsDisplacementActivity, ComponentsConceptExplanation } from "./GroupBActivities";
 import ExploreCompletion from "../../learning/ExploreCompletion";
 import VectorLessonWorkspaces from "./VectorLessonWorkspaces";
 import VectorExploreSequence, { type VectorExploreActivities } from "./VectorExploreSequence";
@@ -22,8 +21,8 @@ afterEach(() => { for (const hook of [useCallback, useLayoutEffect, useReducer, 
 
 // Test-only activity interfaces. No fixture is registered in the published lesson.
 function Fixture(_props: VectorExploreActivityCallbacks) { return <p>Test activity</p>; }
-const allActivities: VectorExploreActivities = { movement: Fixture, "identify-displacement": Fixture, "reverse-movement": Fixture, "displacement-discovery": Fixture,
-  components: Fixture, "signed-components": Fixture, "predict-destination": Fixture, "component-discovery": Fixture };
+const allActivities: VectorExploreActivities = { movement: Fixture, "horizontal-displacement": Fixture, "vertical-displacement": Fixture, "displacement-discovery": Fixture,
+  "both-components": Fixture, "reverse-displacement": Fixture, "multiple-point-displacement": Fixture, "component-discovery": Fixture };
 
 // Executes the real coordinator/reducer with retained hook slots and controlled
 // layout commits. It does not mount React DOM or establish native focus/capture.
@@ -47,7 +46,7 @@ function sequence(activities: VectorExploreActivities = allActivities) {
     return workspace;
   }
   function body() { return tree().props.explore as ReactElement<any>; }
-  function activity() { return body().props.children as ReactElement<VectorExploreActivityCallbacks>; }
+  function activity() { const children = body().props.children; return (Array.isArray(children) ? children.at(-1) : children) as ReactElement<VectorExploreActivityCallbacks>; }
   tree();
   return { tree, body, activity, root, heading, closeDialog, state: () => state,
     report(completed: boolean) { activity().props.onCompletionChange(completed); },
@@ -60,8 +59,8 @@ function sequence(activities: VectorExploreActivities = allActivities) {
 describe("Eight-step Explore sequence integration", () => {
   it("registers exactly the eight approved interfaces and never mounts placeholders", () => {
     const composition = VectorLessonWorkspaces({}), s = sequence(composition.props.activities);
-    expect(Object.keys(composition.props.activities)).toEqual(["movement", "identify-displacement", "reverse-movement", "displacement-discovery", "components", "signed-components", "predict-destination", "component-discovery"]);
-    for (const [index, type] of [MovementActivity, IdentifyDisplacementActivity, ReverseMovementActivity, DisplacementConceptExplanation, ComponentsActivity, SignedComponentsActivity, PredictDestinationActivity, ComponentsConceptExplanation].entries()) {
+    expect(Object.keys(composition.props.activities)).toEqual(["movement", "horizontal-displacement", "vertical-displacement", "displacement-discovery", "both-components", "reverse-displacement", "multiple-point-displacement", "component-discovery"]);
+    for (const [index, type] of [MovementActivity, HorizontalDisplacementActivity, VerticalDisplacementActivity, DisplacementConceptExplanation, BothComponentsDisplacementActivity, ReverseDisplacementActivity, MultiplePointsDisplacementActivity, ComponentsConceptExplanation].entries()) {
       expect(s.activity().type).toBe(type); expect(s.state().activeIndex).toBe(index);
       expect(s.activity().props.onContinue).toBeUndefined();
       s.report(true); expect(s.tree().props.exploreProgress).toEqual({ value: index + 1, max: 8 });
@@ -112,8 +111,20 @@ describe("Eight-step Explore sequence integration", () => {
     const s = sequence(); for (let i = 0; i < 7; i++) { s.report(true); s.advance(); }
     s.report(true); expect(s.state().finished).toBe(false); s.advance();
     expect(s.state().finished).toBe(true); expect(s.activity().type).toBe(ExploreCompletion);
+    expect(s.activity().props.title).toBe("What Is a Vector?");
+    expect(renderToStaticMarkup(s.body())).not.toContain("revised discoveries pending");
     const state = s.state(); s.close(); s.advance(); expect(s.closeDialog).not.toHaveBeenCalled();
     s.reopen(); expect(s.state()).toBe(state); expect(s.tree().props.exploreProgress).toEqual({ value: 8, max: 8 });
     s.advance(); expect(s.closeDialog).toHaveBeenCalledOnce();
   });
+});
+
+
+it('presents all eight v2.2 steps without a superseded curriculum warning',()=>{
+  const s=sequence();
+  for(let i=0;i<8;i++){
+    const html=renderToStaticMarkup(s.body());
+    expect(html).not.toContain('vector-explore-curriculum-note');
+    s.report(true);s.advance();
+  }
 });

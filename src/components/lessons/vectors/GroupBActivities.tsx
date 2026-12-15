@@ -1,11 +1,14 @@
-import { useEffect, useLayoutEffect, useReducer, useRef } from "react";
+import { useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 import { useExploreReveal } from "../../../hooks/useExploreReveal";
-import { componentsConceptScene } from "../../../lib/math/componentConstruction";
+import { mathematicalMovementDuration } from "../../../lib/animation/mathematicalTiming";
+import { useDisplacementPreview } from "../../../hooks/useDisplacementPreview";
+import { equivalentDisplacementScene } from "../../../lib/math/componentConstruction";
 import { COMPONENT_VALUES, DESTINATIONS, REFERENCE_VECTOR, SIGNED_VECTORS, createGroupBState, groupBFeedback, groupBReady, groupBReducer, type GroupBCommand, type GroupBKind } from "../../../lib/activities/vectorComponents";
+import { DISPLACEMENT_VALUES, HORIZONTAL_DISPLACEMENT, VERTICAL_DISPLACEMENT, BOTH_COMPONENTS_DISPLACEMENT, REVERSE_DISPLACEMENT, MULTIPLE_POINTS_DISPLACEMENT, displacementDraftVector, type DisplacementActivityConfig } from "../../../lib/activities/displacementActivity";
 import type { VectorExploreActivityCallbacks } from "../../../lib/activities/vectorExploreSequence";
 import ExploreActivityLayout from "../../learning/ExploreActivityLayout";
 import { ExploreChoiceTile, ExploreComponentSlots, ExploreNumberTiles, ExploreResetButton } from "../../learning/ExploreInputs";
-import { ComponentPredictionFigure, ComponentsConceptFigure, DestinationFigure, SignedVectorsFigure, VectorNotation, pair, SIGNED_CANDIDATE_CLASSES } from "./GroupBFigures";
+import { ComponentPredictionFigure, EquivalentDisplacementFigure, DestinationFigure, SignedVectorsFigure, VectorNotation, pair, SIGNED_CANDIDATE_CLASSES } from "./GroupBFigures";
 import "./DiscoverDisplacementActivity.css";
 import "./FreeVectorConceptFigure.css";
 import "./GroupBActivities.css";
@@ -17,15 +20,23 @@ const QUESTIONS = {
   destination: "Apply the same vector from the new starting position. Where will you arrive?",
 };
 
-/** Three authored challenges, one local submitted-answer lifecycle. Mathematical
+/** Configured displacement and retained v2.1 challenges share one lifecycle. Mathematical
  * drafts/reducers and shared playback remain independent of this presentation. */
-export function GroupBChallenge({ kind, onCompletionChange, onContinue }: Props & { kind: GroupBKind }) {
-  const [state, dispatch] = useReducer(groupBReducer, kind, createGroupBState);
+export function GroupBChallenge({ kind, configuration, onCompletionChange, onContinue }: Props & { kind: GroupBKind; configuration?: DisplacementActivityConfig }) {
+  const [state, dispatch] = useReducer((current: ReturnType<typeof createGroupBState>, action: Parameters<typeof groupBReducer>[1]) => groupBReducer(current, action, configuration), kind, value => createGroupBState(value, configuration));
   const { draft, submission, stage } = state;
   const complete = stage === "evaluated" && submission?.correct === true;
-  const token = submission ? `${draft.kind}:${state.run}:${submission.id}` : null;
+  const token = submission ? `${configuration?.id ?? draft.kind}:${state.run}:${submission.id}` : null;
   const zero = !!submission && submission.kind !== "signed" && submission.vector.x === 0 && submission.vector.y === 0;
-  const reveal = useExploreReveal(token, draft.kind === "components" ? 1200 : 700, zero);
+  const movementDuration = submission && submission.kind !== "signed" ? mathematicalMovementDuration(submission.vector) : 0;
+  // The adapter requires a positive config even when idle/zero; zero movement is
+  // settled statically by the existing reveal composition, never played for 1ms.
+  const reveal = useExploreReveal(token, draft.kind === "components" ? movementDuration || 1 : 700, zero);
+  const livePreview = useDisplacementPreview({
+    vector: configuration && draft.kind === "components" ? displacementDraftVector(configuration, draft.values) : null,
+    enabled: configuration?.animatePreview === true, suspended: stage !== "predict", run: state.run,
+    active: reveal.active, baseRef: reveal.ref,
+  });
   const committed = useRef(state);
   useLayoutEffect(() => { committed.current = state; }, [state]);
   useEffect(() => { onCompletionChange?.(complete); }, [complete, onCompletionChange]);
@@ -35,6 +46,7 @@ export function GroupBChallenge({ kind, onCompletionChange, onContinue }: Props 
   function active() { return reveal.active() && committed.current.run === state.run && committed.current.stage === stage && committed.current.submission === submission; }
   function send(command: GroupBCommand) {
     if (!active()) return;
+    if (command.type === "check" || command.type === "reset" || command.type === "retry") livePreview.pause();
     if (command.type === "reset" || command.type === "retry") { reveal.pause(); reveal.reset(); }
     dispatch({ ...command, run: state.run, stage });
   }
@@ -48,24 +60,26 @@ export function GroupBChallenge({ kind, onCompletionChange, onContinue }: Props 
     previousStage.current = stage;
   }, [stage, reveal.active]);
   const locked = stage !== "predict", position = stage === "evaluated" ? 1 : reveal.position;
-  const message = groupBFeedback(state);
-  const action = stage === "predict" || stage === "animating" ? { label: "Check" as const, disabled: locked || !groupBReady(draft), onClick: () => send({ type: "check" }) }
+  const message = groupBFeedback(state, configuration);
+  const action = stage === "predict" || stage === "animating" ? { label: "Check" as const, disabled: locked || !groupBReady(draft, configuration), onClick: () => send({ type: "check" }) }
     : !complete ? { label: "Try again" as const, onClick: () => send({ type: "retry" }) }
     : onContinue ? { label: "Continue" as const, onClick: () => { if (active()) { reveal.pause(); onContinue(); } } } : undefined;
   const geometry = submission && submission.kind !== "signed" ? submission : null;
-  return <div className="discover-displacement group-b-activity" ref={reveal.ref}>
+  return <div className={`discover-displacement group-b-activity${configuration ? " configured-displacement" : ""}`} ref={livePreview.ref}>
     <div className="group-b-content" ref={element}>
-      <ExploreActivityLayout instruction={QUESTIONS[draft.kind]} primaryAction={action}
+      <ExploreActivityLayout instruction={configuration?.question ?? QUESTIONS[draft.kind]} primaryAction={action}
         feedback={message ? { status: complete ? "correct" : "incorrect", message } : null}
         controls={<ExploreResetButton onReset={() => send({ type: "reset" })} />}
-        hint={draft.kind === "components" ? "Enter horizontal, then vertical change. Orange dashed arrow: reference. Teal/violet guides show coordinate differences, not a travelled path."
+        hint={configuration ? configuration.hint ?? `Choose the ${configuration.components[0].kind === "editable" ? "horizontal" : "vertical"} change. The other component is fixed at zero. Preview your arrow, then Check to move the point.` : draft.kind === "components" ? "Enter horizontal, then vertical change. Orange dashed arrow: reference. Teal/violet guides show coordinate differences, not a travelled path."
           : draft.kind === "signed" ? "In (x, y), x is horizontal change and y is vertical change. Select all that apply; distance is unrestricted."
           : "Start at A = (−3, 3). Orange dashed arrow: required reference. Blue arrow after Check: your submitted change."}>
         {draft.kind === "components" && <>
-          <ComponentPredictionFigure submission={geometry} position={position} />
+          <ComponentPredictionFigure submission={geometry} position={position} configuration={configuration} values={draft.values} preview={livePreview.preview} />
           <div className="group-b-components">
-            <div className="group-b-slots"><span>Change =</span><ExploreComponentSlots values={draft.values} activeIndex={draft.active} onActivate={index => send({ type: "slot", index })} disabled={locked} label="Horizontal change above vertical change" /></div>
-            <ExploreNumberTiles values={COMPONENT_VALUES} value={draft.values[draft.active]} onChange={value => send({ type: "component", value })} disabled={locked} label={`Choose ${draft.active === 0 ? "horizontal" : "vertical"} change`} />
+            <div className="group-b-slots"><span>Change =</span><ExploreComponentSlots values={draft.values} activeIndex={draft.active} onActivate={index => send({ type: "slot", index })} disabled={locked}
+              format={configuration?.notation ?? (configuration ? "pair" : "column")} fixed={configuration ? [configuration.components[0].kind === "fixed", configuration.components[1].kind === "fixed"] : undefined}
+              label={configuration ? configuration.notation === "column" ? "Displacement column: horizontal change above vertical change" : "Displacement: horizontal change, then vertical change" : "Horizontal change above vertical change"} /></div>
+            <ExploreNumberTiles values={configuration ? DISPLACEMENT_VALUES : COMPONENT_VALUES} value={draft.values[draft.active]} onChange={value => send({ type: "component", value })} disabled={locked} label={`Choose ${draft.active === 0 ? "horizontal" : "vertical"} change`} />
           </div>
         </>}
         {draft.kind === "signed" && <>
@@ -81,35 +95,39 @@ export function GroupBChallenge({ kind, onCompletionChange, onContinue }: Props 
             {DESTINATIONS.map((option, i) => <ExploreChoiceTile key={option.id} data-group-b-choice={option.id} selected={draft.selected === option.id} disabled={locked} onClick={() => send({ type: "destination", id: option.id })} aria-label={`Destination ${i + 1}: ${pair(option.point)}`}>{i + 1}. {pair(option.point)}</ExploreChoiceTile>)}
           </div>
         </>}
-        {stage === "evaluated" && geometry && <div className="group-b-result"><VectorNotation vector={geometry.vector} colored={draft.kind === "components"} /><p>Submitted endpoint: {pair(geometry.end)}</p></div>}
+        {stage === "evaluated" && geometry && <div className="group-b-result">{!configuration && <VectorNotation vector={geometry.vector} colored={draft.kind === "components"} />}
+          {geometry.positions && geometry.positions.length > 1 ? <ol className="group-b-endpoints" aria-label="Submitted endpoints">{geometry.positions.map((p, i) => <li key={p.id}>Point {i + 1}: {pair(p.end)}</li>)}</ol> : <p>Submitted endpoint: {pair(geometry.end)}</p>}
+        </div>}
       </ExploreActivityLayout>
     </div>
   </div>;
 }
 export function ComponentsActivity(props: Props) { return <GroupBChallenge {...props} kind="components" />; }
+export function HorizontalDisplacementActivity(props: Props) { return <GroupBChallenge {...props} kind="components" configuration={HORIZONTAL_DISPLACEMENT} />; }
+export function VerticalDisplacementActivity(props: Props) { return <GroupBChallenge {...props} kind="components" configuration={VERTICAL_DISPLACEMENT} />; }
+export function BothComponentsDisplacementActivity(props: Props) { return <GroupBChallenge {...props} kind="components" configuration={BOTH_COMPONENTS_DISPLACEMENT} />; }
+export function ReverseDisplacementActivity(props: Props) { return <GroupBChallenge {...props} kind="components" configuration={REVERSE_DISPLACEMENT} />; }
+export function MultiplePointsDisplacementActivity(props: Props) { return <GroupBChallenge {...props} kind="components" configuration={MULTIPLE_POINTS_DISPLACEMENT} />; }
 export function SignedComponentsActivity(props: Props) { return <GroupBChallenge {...props} kind="signed" />; }
 export function PredictDestinationActivity(props: Props) { return <GroupBChallenge {...props} kind="destination" />; }
 
+export const COMPONENTS_DISCOVERY_DURATION_MS = mathematicalMovementDuration(equivalentDisplacementScene(1).vector);
+
+/** One presentation timeline, independent of educational completion. */
 export function ComponentsConceptExplanation({ onCompletionChange, onContinue }: Props) {
-  const reveal = useExploreReveal("components-discovery", 8000);
+  const [replay, setReplay] = useState(0);
+  const reveal = useExploreReveal(`components-discovery-${replay}`, COMPONENTS_DISCOVERY_DURATION_MS);
   useEffect(() => { onCompletionChange?.(true); }, [onCompletionChange]);
-  const scene = componentsConceptScene(reveal.status === "playing" ? reveal.position : 1);
-  const caption = scene.phase === "translation" || scene.phase === "summary" ? "Blue principal vector and slate translated copy: the same displacement (3, −2), from different starting positions."
-    : scene.phase === "zero-component" ? "A zero vertical component means no up or down change: (−2, 0)."
-    : scene.phase === "zero-vector" ? "The zero vector (0, 0) means no displacement; it has no direction."
-    : "Teal horizontal change: +3. Violet vertical change: −2.";
+  const scene = equivalentDisplacementScene(reveal.status === "playing" ? reveal.position : 1);
   return <div className="free-vector-concept group-b-activity" ref={reveal.ref}>
-    <ExploreActivityLayout instruction="Two numbers. One vector." hint="Watch how two signed changes describe a displacement."
+    <ExploreActivityLayout instruction="Two numbers. One vector."
       primaryAction={onContinue ? { label: "Continue", onClick: () => { if (reveal.active()) { reveal.pause(); onContinue(); } } } : undefined}>
       <div className="free-vector-concept-content">
-        <ComponentsConceptFigure scene={scene} />
-        <p>{caption}</p>
-        <h4>Horizontal first, vertical second</h4>
-        <p>For (3, −2), <strong>+3 means three units right</strong> and <strong>−2 means two units down</strong>. The ordered pair and column vector record horizontal change first, vertical change second.</p>
-        <h4>Same change, different positions</h4>
-        <p>The blue arrow and slate copy have components (3, −2), so they represent the <strong>same free vector</strong>. Their starting positions differ; the change between their endpoints is identical.</p>
-        <h4>When a component is zero</h4>
-        <p>A zero component means no change along that axis: (−2, 0) goes left without moving vertically. For (0, 0), the position stays fixed; there is no directional arrow.</p>
+        <p>Three different starting positions. Each point moves <strong>two units left and three units up</strong>.</p>
+        <EquivalentDisplacementFigure scene={scene} />
+        <div className="group-b-concept-notation"><VectorNotation vector={scene.vector} /></div>
+        <p>The arrows have identical displacement components, so they represent the <strong>same free vector</strong>, independently of their starting positions.</p>
+        <button type="button" className="concept-replay" onClick={() => { if (reveal.active()) setReplay(n => n + 1); }}>Replay</button>
       </div>
     </ExploreActivityLayout>
   </div>;

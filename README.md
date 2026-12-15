@@ -13,55 +13,75 @@ Homepage → Subject → Topic → Lesson → **Explore / Math / Transformer**.
 The lesson has three workspace entry rows. Each opens a dedicated workspace; Close
 returns to the lesson, and Math/Transformer also have Back controls.
 
-The current working tree implements all eight Explore steps:
+Curriculum v2.2 is the current educational authority. Tasks 04.1–04.3 implement all eight Explore steps. The six challenges are owner-approved;
+both discoveries and final 4.0-unit/second pacing have passed owner visual review.
+The approved Explore design and functionality are frozen:
 
 1. Movement from (1,1) to (5,4), using dragging or physical arrow keys. Check is visible
    from the beginning; reaching the destination alone does not evaluate or advance.
    Correct feedback enables Continue; editing clears feedback; Start over restores (1,1).
    No directional-button panel or reserved panel space is displayed.
-2. Identify the displacement: select A→B, B→A or O→B for the familiar journey.
-3. Reverse the movement: the same example, now from B back to A.
-4. “A vector describes a displacement.”: one animated plane connects movement,
-   positions, the displacement arrow, directed notation and reversal.
-5. Horizontal and vertical components: enter the two signed changes using stacked
-   slots and numerical tiles; Check animates the actual submitted changes.
-6. Signed and zero components: select all leftward vectors with no vertical change.
-7. Predict the destination: apply (3,−2) from (−3,3), then check the selected endpoint.
-8. “Two numbers. One vector.”: one animated plane connects components, notation,
-   equivalent translated arrows and zero cases.
+2. Horizontal displacement: (−1,3)→(2,3), editable horizontal component and fixed vertical zero.
+3. Vertical displacement: (2,4)→(2,2), fixed horizontal zero and editable vertical component.
+4. “A vector describes a displacement.”: A=(−2,3)→B=(1,1), direct motion, directed
+   arrow, teal/violet coordinate differences and ordered-pair notation (3,−2).
+5. Both components: (−2,0)→(1,2), answer (3,2), introducing column-vector notation.
+6. Reverse the displacement: (1,2)→(−2,0), answer (−3,−2), using the same controls.
+7. One vector, multiple points: (−2,3) simultaneously moves the three approved points
+   to their targets; one input and timeline control every point.
+8. “Two numbers. One vector.”: one simultaneous movement of the three familiar
+   (−2,3) representatives, all blue, and one ordered-pair/column-vector equation.
+   Concise prose explains equality independently of starting position. Both discoveries
+   offer Replay and complete static alternatives. Richer reversal, zero and fractional
+   scenes remain retained for future Math use, outside this Explore presentation.
 
-The prediction questions capture immutable submitted geometry and animate that actual
-arrow for correct and incorrect answers before evaluation. Why? supplies the authored
+Steps 2, 3 and 5–7 share integers −3…3 and a fixed [−8,8]² plane. Steps 2–3 use
+ordered-pair slots; Steps 5–7 use the same slots in column notation.
+All animated mathematical movement uses `MATHEMATICAL_MOVEMENT_SPEED` and
+`mathematicalMovementDuration` from `src/lib/animation/mathematicalTiming.ts`.
+The speed is 4.0 mathematical units/second, as requested by the owner. Duration scales with distance; interpolation is linear. Previews retarget
+from the currently displayed vector without moving the initial point or evaluating
+correctness. Step 7 shares one vector/timeline for all three arrows and points.
+Step 4 times each geometric reveal at this speed and retains its separate 1040ms
+reading hold (about 4092.776ms total). Step 8's shared movement is about 901.388ms.
+Different Cartesian scales can produce different perceived pixel speeds; see the
+[animation standard](src/docs/visualization-animation-architecture.md#approved-animation-pacing--task-043-final-refinement).
+Check captures immutable geometry and animates the actual submitted displacement
+before displaying correct/incorrect feedback. Why? supplies the authored
 explanation; retry retains the selection and reset clears the current step. Existing
 keyboard, native SVG pointer, visibility and reduced-motion safeguards remain.
 
 The coordinator registers exactly eight steps, including two unassessed discoveries.
 Step 4 continues to Step 5. Explicit Continue after Step 8 shows Explore complete at
-8/8; Back to lesson closes the workspace. Closing/reopening preserves the current
+8/8 for the v2.2 Explore sequence; Back to lesson closes the workspace. Closing/reopening preserves the current
 mounted activity or completion view. Math and Transformer remain empty; their completion
 is not claimed. XP and persistent progression are not implemented.
 
 Checkpoint `3445d64704d7be3e41f61b3203e04301800b8c03` preserves the previous 5/13 migration;
 `93307fdf4491f96dd4460a6c96cb9d812dc4a6b7` saves the approved documentation. The current
 Group A checkpoint (`321ac82d920c91cc3c96194a9281b410c074afcf`) preserves the approved refinements.
-Task 03 Group B remains uncommitted and awaits owner visual review.
+Checkpoint `29ff7d6b90e09dc63bc512500695763f4b85b7a4` preserves the complete pre-v2.2
+Explore implementation and partial palette work. Task 04.1 Steps 2–3 passed owner visual review; Task 04.2 Steps 5–7 and final animation timing passed owner visual acceptance.
+Task 04.3 discoveries and the final constant-speed timing passed owner visual review.
 Physical-device, native-browser and accessibility QA remain pending; see the
 [Task 02 verification record](src/docs/learning-architecture.md#task-02-group-a-checkpoint-verification).
 
-## Approved Lesson 01 target — implementation pending
+## Approved Lesson 01 structure
 
 - **Explore:** exactly eight steps, six challenges and two animated conceptual discoveries.
 - **Math:** one continuous page, six sections and two shared visualization families
   originating in Explore.
 - **Transformer:** one continuous scientific page with three connected sections.
 
-All eight v2.1 Explore steps are implemented, pending Group B review and integrated QA.
+All eight v2.2 Explore steps are implemented and owner-approved. Current physical-device
+and accessibility QA remain pending; see the [final checkpoint record](src/docs/learning-architecture.md#explore-v22-final-checkpoint). The complete three-workspace lesson is unfinished. The old arrow questions and Group B remain preserved.
 The old five-activity and 13-experience plans remain historical. Math and Transformer
 content are pending.
-The complete [Consolidated UX/UI & Engineering Handover v1.0](src/docs/ux-ui-engineering-handover-v1.0.md),
+The complete [current consolidated handover v2.2](src/docs/lesson-01-handover-v2.2.md)
+is authoritative, with Task 04.1 confirming the range, previews and Movement Check policy.
+The complete historical [Consolidated UX/UI & Engineering Handover v1.0](src/docs/ux-ui-engineering-handover-v1.0.md),
 dated December 14, 2026 and explicitly approved for engineering planning, is preserved.
-It is the owner's primary Lesson 01 authority and takes precedence over conflicting
-chapter-level details. It defines all eight steps, both visualization families, six
+It records the earlier v2.1 requirements; v2.2 supersedes conflicting content. It defines all eight steps, both visualization families, six
 Math sections and three scientific sections. Its technical visual requirements are
 incorporated into the design system. Lovable remains the visual identity reference.
 

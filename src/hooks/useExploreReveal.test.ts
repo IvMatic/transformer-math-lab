@@ -1,3 +1,4 @@
+import { mathematicalMovementDuration } from "../lib/animation/mathematicalTiming";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import { useAnimationPlayback } from "./useAnimationPlayback";
@@ -9,7 +10,7 @@ vi.mock("react", async original => {
 vi.mock('./useAnimationPlayback',()=>({useAnimationPlayback:vi.fn()}));
 afterEach(()=>{for(const hook of [useCallback,useEffect,useLayoutEffect,useRef,useAnimationPlayback])vi.mocked(hook).mockReset();vi.unstubAllGlobals();});
 // Controlled hook slots and browser boundaries, not a React DOM/Strict Mode mount.
-function reveal({reduced=false,available=true}:{reduced?:boolean;available?:boolean}={}) {
+function reveal({reduced=false,available=true,durationMs=900}:{reduced?:boolean;available?:boolean;durationMs?:number}={}) {
   const refs:any[]=[],callbacks:{value:any;deps:readonly unknown[]}[]=[];
   let position=0,status:'paused'|'playing'|'completed'='paused',hidden=false,open=true;
   let effect:()=>void|(()=>void),deps:readonly unknown[]|undefined,lastDeps:readonly unknown[]|undefined,cleanup:void|(()=>void);
@@ -28,7 +29,7 @@ function reveal({reduced=false,available=true}:{reduced?:boolean;available?:bool
     vi.mocked(useEffect).mockImplementation((fn,d)=>{effect=fn;deps=d;});
     vi.mocked(useLayoutEffect).mockImplementation(fn=>{layouts.push(fn);});
     vi.mocked(useAnimationPlayback).mockReturnValue({...player,position,status});
-    result=useExploreReveal(token,900,staticResult);for(const fn of layouts)fn();return result;
+    result=useExploreReveal(token,durationMs,staticResult);for(const fn of layouts)fn();return result;
   }
   function commit(){render();if(!lastDeps||!deps?.every((d,i)=>Object.is(d,lastDeps![i]))){if(typeof cleanup==='function')cleanup();lastDeps=deps;cleanup=effect();}return render();}
   render();result!.ref(node as unknown as HTMLDivElement);
@@ -48,12 +49,36 @@ describe('Authored Explore reveal lifecycle',()=>{
     a.frame(1);expect(a.render().settled).toBe(true);
     expect(vi.mocked(useAnimationPlayback).mock.calls.at(-1)![0]).toEqual({durationMs:900,maxFrameMs:100});
   });
+  it.each([
+    {id:'horizontal-displacement',vector:{x:3,y:0}}, {id:'vertical-displacement',vector:{x:0,y:-2}},
+    {id:'both-components',vector:{x:3,y:2}}, {id:'reverse-displacement',vector:{x:-3,y:-2}},
+    {id:'multiple-point-displacement',vector:{x:-2,y:3}}, {id:'components-discovery',vector:{x:-2,y:3}},
+  ])('forwards distance-based duration to the actual adapter for $id',({id,vector})=>{
+    const a=reveal({durationMs:mathematicalMovementDuration(vector)});a.render(id);a.commit();
+    const config=vi.mocked(useAnimationPlayback).mock.calls.at(-1)![0];
+    expect(config.durationMs).toBeCloseTo(Math.hypot(vector.x,vector.y)*250,10);expect(config.maxFrameMs).toBe(100);
+    expect(a.player.play).toHaveBeenCalledOnce();a.unmount();
+  });
   it('does not accept an old completed frame as a new submission',()=>{
     const a=reveal();a.commit();a.frame(1);expect(a.render('second').settled).toBe(false);
     expect(a.commit().position).toBe(0);expect(a.render().settled).toBe(false);expect(a.player.play).toHaveBeenCalledTimes(2);
   });
   it.each([{reduced:true},{available:false}])('provides complete static geometry when animation is unavailable: %j',options=>{
     const a=reveal(options);expect(a.commit().settled).toBe(true);expect(a.player.play).not.toHaveBeenCalled();expect(a.player.seek).toHaveBeenCalledWith(1);
+  });
+  it.each([{reduced:true},{available:false}])('settles discovery Replay to the complete static scene when blocked: %j',options=>{
+    const a=reveal(options);a.render('components-discovery-0');a.commit();
+    a.render('components-discovery-1');expect(a.commit().settled).toBe(true);
+    expect(a.render().position).toBe(1);expect(a.player.play).not.toHaveBeenCalled();a.unmount();
+  });
+  it('replays a discovery through a new token and cancels its old lifecycle',()=>{
+    const a=reveal();a.render('components-discovery-0');a.commit();a.frame(0.5);
+    const late=[...a.mutations,...a.media,...a.visibility];
+    a.render('components-discovery-1');a.commit();expect(a.player.play).toHaveBeenCalledTimes(2);
+    expect(a.render().position).toBe(0);expect(a.mutations.size).toBe(1);
+    a.player.seek.mockClear();for(const fn of late)fn();expect(a.player.seek).not.toHaveBeenCalled();
+    a.close();expect(a.render().position).toBe(1);a.open();a.commit();expect(a.player.play).toHaveBeenCalledTimes(2);
+    a.unmount();expect(a.mutations.size+a.media.size+a.visibility.size).toBe(0);
   });
   it('settles zero-displacement submissions without arbitrary animation',()=>{
     const a=reveal();a.render('zero',true);expect(a.commit().settled).toBe(true);expect(a.player.play).not.toHaveBeenCalled();
@@ -78,5 +103,14 @@ describe('Authored Explore reveal lifecycle',()=>{
   it('keeps independent instances and guards disconnected or inert workspaces',()=>{
     const a=reveal(),b=reveal();a.commit();b.commit();a.close();expect(a.render().settled).toBe(true);expect(b.render().settled).toBe(false);
     b.node.isConnected=false;expect(b.render().active()).toBe(false);b.unmount();a.unmount();
+  });
+  it.each(['horizontal-displacement:0:1','vertical-displacement:0:1','both-components:0:1','reverse-displacement:0:1','multiple-point-displacement:0:1'])('settles configured submission %s under reduced motion and visibility interruption',token=>{
+    const reduced=reveal({reduced:true});reduced.render(token);expect(reduced.commit().settled).toBe(true);
+    expect(reduced.player.play).not.toHaveBeenCalled();expect(reduced.render().position).toBe(1);
+    reduced.reduced(false);expect(reduced.commit().position).toBe(1);expect(reduced.player.play).not.toHaveBeenCalled();
+    const interrupted=reveal();interrupted.render(token);interrupted.commit();interrupted.frame(0.5);
+    interrupted.close();expect(interrupted.render().settled).toBe(true);interrupted.open();
+    expect(interrupted.commit().position).toBe(1);expect(interrupted.player.play).toHaveBeenCalledOnce();
+    reduced.unmount();interrupted.unmount();
   });
 });

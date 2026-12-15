@@ -4,7 +4,7 @@ const report = (s: VectorExploreState, completed: boolean) => reduce(s, { type: 
 const advance = (s: VectorExploreState) => reduce(s, { type: "advance", activityId: steps[s.activeIndex].id, run: s.run });
 describe("Eight-step lesson-local coordinator", () => {
   it("declares exactly eight implemented learning steps", () => {
-    expect(steps.map(s => s.id)).toEqual(["movement", "identify-displacement", "reverse-movement", "displacement-discovery", "components", "signed-components", "predict-destination", "component-discovery"]);
+    expect(steps.map(s => s.id)).toEqual(["movement", "horizontal-displacement", "vertical-displacement", "displacement-discovery", "both-components", "reverse-displacement", "multiple-point-displacement", "component-discovery"]);
     expect(steps.every(s => s.implemented)).toBe(true);
     expect(progress(initial())).toEqual({ value: 0, max: 8 });
   });
@@ -26,7 +26,7 @@ describe("Eight-step lesson-local coordinator", () => {
   it("rejects stale step identities, runs and duplicate reports", () => {
     const s = advance(report(initial(), true));
     expect(reduce(s, { type: "completion", activityId: "movement", run: 0, completed: true })).toBe(s);
-    expect(reduce(s, { type: "completion", activityId: "identify-displacement", run: -1, completed: true })).toBe(s);
+    expect(reduce(s, { type: "completion", activityId: "horizontal-displacement", run: -1, completed: true })).toBe(s);
     expect(report(s, false)).toBe(s);
     const ready = report(s, true); expect(report(ready, true)).toBe(ready);
   });

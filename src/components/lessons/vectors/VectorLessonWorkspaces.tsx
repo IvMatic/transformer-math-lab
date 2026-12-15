@@ -1,20 +1,20 @@
 import type { ComponentProps } from "react";
 import LearningWorkspace from "../../learning/LearningWorkspace";
 import MovementActivity from "./MovementActivity";
-import { IdentifyDisplacementActivity, ReverseMovementActivity } from "./DiscoverDisplacementActivity";
 import DisplacementConceptExplanation from "./DisplacementConceptExplanation";
-import { ComponentsActivity, SignedComponentsActivity, PredictDestinationActivity, ComponentsConceptExplanation } from "./GroupBActivities";
+import { HorizontalDisplacementActivity, VerticalDisplacementActivity, BothComponentsDisplacementActivity, ReverseDisplacementActivity, MultiplePointsDisplacementActivity, ComponentsConceptExplanation } from "./GroupBActivities";
 import VectorExploreSequence, { type VectorExploreActivities } from "./VectorExploreSequence";
 
-// Eight approved interfaces; Math and Transformer remain empty.
+// All eight steps follow the current owner-approved v2.2 presentation.
+// Superseded activities and valid mathematical regression coverage remain retained.
 const activities: VectorExploreActivities = {
   movement: MovementActivity,
-  "identify-displacement": IdentifyDisplacementActivity,
-  "reverse-movement": ReverseMovementActivity,
+  "horizontal-displacement": HorizontalDisplacementActivity,
+  "vertical-displacement": VerticalDisplacementActivity,
   "displacement-discovery": DisplacementConceptExplanation,
-  components: ComponentsActivity,
-  "signed-components": SignedComponentsActivity,
-  "predict-destination": PredictDestinationActivity,
+  "both-components": BothComponentsDisplacementActivity,
+  "reverse-displacement": ReverseDisplacementActivity,
+  "multiple-point-displacement": MultiplePointsDisplacementActivity,
   "component-discovery": ComponentsConceptExplanation,
 };
 

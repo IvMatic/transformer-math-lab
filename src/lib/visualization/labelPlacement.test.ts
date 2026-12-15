@@ -90,6 +90,22 @@ describe("SVG point-label placement", () => {
     const [large] = placePointLabels([{ ...label, width: 300, ascent: 300 }], { bounds });
     expect(large.fallback).toBe(true); expect(Object.values(large.position).every(Number.isFinite)).toBe(true);
   });
+  it("searches optional larger gaps for dense labels while preserving the original default", () => {
+    const points = [
+      [100,78],[119,100],[81,100],[100,120],
+      [119,80],[81,80],[119,120],[81,120],
+    ].map(([u,v]) => ({ center: {u,v}, radius: 4 }));
+    expect(placePointLabels([label], {bounds,points})[0].fallback).toBe(true);
+    const gaps=Object.freeze([16,32]);
+    const result=placePointLabels([label], {bounds,points,additionalGaps:gaps});
+    expect(result[0].fallback).toBe(false);inside(result[0].box);
+    expect(placePointLabels([label], {bounds,points,additionalGaps:gaps})).toEqual(result);
+    expect(placePointLabels([label], {bounds,additionalGaps:gaps})).toEqual(placePointLabels([label], {bounds}));
+    expect(label.center).toEqual({u:100,v:100});expect(gaps).toEqual([16,32]);
+  });
+  it.each([0,-1,NaN,Infinity,-Infinity])("rejects invalid additional label gap %s", gap => {
+    expect(() => placePointLabels([label], {bounds,additionalGaps:[gap]})).toThrow(RangeError);
+  });
   it.each([NaN, Infinity, -Infinity])("rejects nonfinite geometry %s", value => {
     expect(() => placePointLabels([{ ...label, width: value }], { bounds })).toThrow(RangeError);
     expect(() => placePointLabels([{ ...label, center: { u: value, v: 0 } }], { bounds })).toThrow(RangeError);

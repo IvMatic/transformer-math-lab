@@ -1,12 +1,12 @@
 /** Exactly eight lesson-local learning steps; completion is a result, not a ninth step. */
 export const VECTOR_EXPLORE_ACTIVITIES = [
   { id: "movement", title: "Movement", implemented: true },
-  { id: "identify-displacement", title: "Identify the displacement", implemented: true },
-  { id: "reverse-movement", title: "Reverse the movement", implemented: true },
+  { id: "horizontal-displacement", title: "Horizontal displacement", implemented: true },
+  { id: "vertical-displacement", title: "Vertical displacement", implemented: true },
   { id: "displacement-discovery", title: "A vector describes a displacement.", implemented: true },
-  { id: "components", title: "Horizontal and vertical components", implemented: true },
-  { id: "signed-components", title: "Signed and zero components", implemented: true },
-  { id: "predict-destination", title: "Predict the destination", implemented: true },
+  { id: "both-components", title: "Both components", implemented: true },
+  { id: "reverse-displacement", title: "Reverse the displacement", implemented: true },
+  { id: "multiple-point-displacement", title: "One vector, multiple points", implemented: true },
   { id: "component-discovery", title: "Two numbers. One vector.", implemented: true },
 ] as const;
 export type VectorExploreActivityId = typeof VECTOR_EXPLORE_ACTIVITIES[number]["id"];

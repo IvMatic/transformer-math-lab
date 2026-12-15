@@ -1,19 +1,25 @@
 import { displacementBetween, displacementReveal } from "./displacement";
+import { componentConstructionScene } from "./componentConstruction";
 import { clampCoordinate, type Vector2 } from "./vectors";
 
-/** A parameter-driven mathematical scene, reusable by Explore and Math.
- * Finite progress clamps to [0,1]. Boundaries retain continuous point motion;
- * reversal starts a new arrow at B, rather than morphing unrelated geometry. */
+/** First shared Explore/Math family. Finite normalized progress clamps to [0,1].
+ * The point moves directly A→B; subsequent guides describe coordinate differences,
+ * never a claimed travelled path. No clock, rendering or educational progression. */
 export function positionDisplacementScene(start: Readonly<Vector2>, end: Readonly<Vector2>, position: number) {
-  displacementBetween(start, end); // Existing finite input/result validation.
+  const vector = displacementBetween(start, end);
   if (!Number.isFinite(position)) throw new RangeError("Scene progress must be finite.");
   const u = clampCoordinate(position, 0, 1);
-  const returning = u >= 0.7;
-  const phase = u < 0.3 ? "movement" : u < 0.55 ? "arrow" : u < 0.7 ? "notation" : "reversal";
-  const arrowProgress = returning ? clampCoordinate((u - 0.7) / 0.25, 0, 1) : clampCoordinate((u - 0.3) / 0.25, 0, 1);
+  // Exact construction-stage boundaries at u=.6 and u=.8 avoid floating-point
+  // rounding leaving a completed guide fractionally unrevealed.
+  const guideProgress = u < 0.6 ? clampCoordinate((u - 0.4) / 0.2, 0, 1) / 3
+    : u < 0.8 ? (1 + clampCoordinate((u - 0.6) / 0.2, 0, 1)) / 3
+    : (2 + clampCoordinate((u - 0.8) / 0.2, 0, 1)) / 3;
+  const phase = u < 0.25 ? "movement" : u < 0.4 ? "arrow" : u < 0.6 ? "horizontal" : u < 0.8 ? "vertical" : "notation";
   return {
-    start, end, phase, returning, showArrow: u >= 0.3, showNotation: u >= 0.55,
-    point: returning ? displacementReveal(end, start, arrowProgress).end : displacementReveal(start, end, clampCoordinate(u / 0.3, 0, 1)).end,
-    arrow: returning ? displacementReveal(end, start, arrowProgress) : displacementReveal(start, end, arrowProgress),
+    start: { ...start }, end: { ...end }, vector, phase,
+    point: displacementReveal(start, end, clampCoordinate(u / 0.25, 0, 1)).end,
+    arrow: displacementReveal(start, end, clampCoordinate((u - 0.25) / 0.15, 0, 1)),
+    construction: componentConstructionScene(start, vector, guideProgress),
+    showArrow: u >= 0.25, showGuides: u >= 0.4, showNotation: u >= 0.4, showPair: u >= 0.8,
   };
 }
