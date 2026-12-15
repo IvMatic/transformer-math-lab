@@ -17,4 +17,9 @@ describe("Prepared Explore completion presentation", () => {
     const button = tree.props.children.at(-1); expect(onContinue).not.toHaveBeenCalled();
     button.props.onClick(); expect(onContinue).toHaveBeenCalledOnce();
   });
+  it("reports only Explore completion at eight steps without claiming reference completion or XP", () => {
+    const html = renderToStaticMarkup(<ExploreCompletion scope="explore" title="What Is a Vector?" completed={8} total={8} onContinue={vi.fn()} actionLabel="Back to lesson" />);
+    expect(html).toContain('aria-label="Explore complete"'); expect(html).toContain('>8</p>');
+    expect(html).not.toContain('Lesson complete'); expect(html).not.toContain('XP earned');
+  });
 });

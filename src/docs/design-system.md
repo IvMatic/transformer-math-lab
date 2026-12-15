@@ -5,11 +5,46 @@
 Documentation aligned December 14, 2026. Shared, platform and Explore styles are saved
 at checkpoint `3445d64704d7be3e41f61b3203e04301800b8c03`. The source-derived values below
 describe implemented presentation, not completion of Lesson 01 Curriculum v2.1 or
-certification of browser parity. Task 02 now composes steps 1–4 using these same shared
+certification of browser parity. Task 02 composes steps 1–4 using these same shared
 styles: Check-based Movement without a directional panel, two arrow questions and the
 approved displacement discovery. The Stage 1–3 records below describe their saved
 checkpoints. See the learning architecture for current behavior; Math and Transformer
 content/layout migration remains pending.
+
+Task 03 adds steps 5–8 with the same shared action bar, numerical tiles, stacked
+component slots, choice surfaces and feedback. Direct SVG selection has equivalent
+native buttons. The wider Step 5 mathematical domain changes coordinate scale only,
+not interface tokens or Group A geometry. Natural scrolling preserves readability.
+The existing completion layout now reports Explore complete at 8/8 without awarding XP.
+Group B rendering, responsive behavior and physical/assistive interaction await review.
+
+### Explore mathematical presentation refinement
+
+Steps 4 and 8 use the same reading column as their title and introduction. Prose and
+restrained subheadings are left aligned at full available content width, without a
+separate 460px paragraph maximum. Diagrams and standalone equations stay centered.
+Body copy remains Inter 14px / 1.625; subheadings use 14px / 1.5, weight 500. Existing
+16px content gaps and visualization sizing are retained, with natural scrolling.
+Automatic animation timing and the two reusable mathematical scene families are unchanged.
+
+Use existing Lovable tokens locally for mathematical meaning; do not repurpose global
+legacy laboratory aliases. In discovery 2, horizontal guides/values use learner blue and
+vertical guides/values use target orange, with explicit +3/−2 labels and matching pair/
+column notation. Equivalent translated arrows use blue/solid and orange/dashed strokes.
+The zero vector remains a point with no directional arrow. Colors never depend on a
+component being negative. Green/red remain reserved for verified success/incorrect evaluation.
+
+Step 6 candidate identities use blue, orange, muted gray and foreground ink, respectively,
+shared by each numbered arrow and answer tile. Line patterns, thicker selected strokes,
+underlined selected numbers, native pressed states and equivalent controls supplement
+color. Collinear endpoints and lengths are unchanged. SVG label hit regions avoid
+covering another visible shaft; native choice tiles retain full touch targets.
+
+Step 7 uses an orange dashed reference and blue submitted arrow. Only evaluated correct
+endpoints receive green indication. Label placement reserves axis text/arrowheads,
+point markers and complete submitted arrows, preserving stable positions during reveal.
+Geometry/markup regression tests do not establish native font, responsive, physical-touch,
+forced-colors or assistive-technology verification; those QA requirements remain pending.
 
 ### Specification authority
 

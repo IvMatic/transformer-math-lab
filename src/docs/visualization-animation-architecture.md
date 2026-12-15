@@ -1,12 +1,10 @@
 # Visualization and animation architecture
 
-Status: Task 02 implements Explore Group A (steps 1–4), with owner-approved visual and
-interaction refinements. Native-browser, physical-device and accessibility QA remain pending.
-Movement is Check-based, per the latest owner correction; no visible directional controls
-are mounted. The two arrow predictions retain submitted-answer reveal/evaluation semantics.
-Math and Transformer remain empty. The approved documentation baseline is checkpoint
-`93307fdf4491f96dd4460a6c96cb9d812dc4a6b7`; Group A is authorized for its own local checkpoint.
-See [learning architecture](learning-architecture.md#current-group-a-implementation--task-02).
+Status: Task 02 Group A is saved at `321ac82d920c91cc3c96194a9281b410c074afcf`.
+Task 03 implements Group B in the working tree for review; all eight Explore steps
+are registered. Existing Group A scenes/hooks are unchanged. Math and Transformer
+remain empty, and native-browser, physical-device and accessibility QA remain pending.
+See [learning architecture](learning-architecture.md#current-group-b-implementation--task-03).
 
 The pure `src/lib/math/positionDisplacementScene.ts` and stateless
 `PositionDisplacementFigure.tsx` now supply discovery 1’s reusable foundation. Mathematical
@@ -19,12 +17,26 @@ its new grid-free coordinate configuration; the standard displacement plane reta
 Legacy scene functions and reusable hooks remain preserved. The dated migration/history
 sections below do not describe the active curriculum.
 
+The second family uses pure `componentConstructionScene` / `componentsConceptScene`
+and the stateless renderers in `GroupBFigures.tsx`. Construction reuses
+`vectorConstructionScene` in mathematical coordinates, skips zero-component stages and
+translates segments without changing their signed changes. The concept connects (3,−2),
+notation, an equivalent arrow translated to (−3,3), (−2,0), and the zero vector, ending
+with a complete static summary. The renderer owns no progression or clock.
+
+`useExploreReveal` composes the existing playback adapter for three new challenges and
+this discovery. Submission identities reject stale completion; interruption, reduced
+motion, unavailable APIs and effect replay settle to final static geometry without
+automatic resumption. Components use a provisional 1200ms reveal, selection/destination
+reveals use 700ms, and discovery uses 8000ms, all with the existing 100ms frame cap.
+Zero displacement settles immediately. These timings require physical-device review.
+
 ## Approved target and implementation boundary
 
 Lesson 01 Curriculum v2.1 requires exactly eight Explore steps (six challenges and two
 animated conceptual discoveries), a continuous six-section Math page with two shared
 visualization families originating in Explore, and a continuous three-section Transformer
-page. These educational requirements are approved; only Group A is implemented.
+page. All eight Explore interfaces are implemented; Math and Transformer remain pending.
 Owner visual approval does not certify the pending QA listed in the learning architecture's
 Task 02 checkpoint verification record.
 The [complete consolidated handover v1.0](ux-ui-engineering-handover-v1.0.md) defines

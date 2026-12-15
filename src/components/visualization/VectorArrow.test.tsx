@@ -87,8 +87,10 @@ describe("VectorArrow", () => {
     expect(html).toContain('x="220" y="127" text-anchor="middle">v &lt; 3</text>');
   });
 
-  it.each(["vector", "horizontal", "vertical", "result", "transform"] as VectorColor[])("uses the %s semantic color token", (color) => {
-    expect(render({ color })).toContain(`style="color:var(--math-${color})"`);
+  it.each(["vector", "horizontal", "vertical", "result", "transform", "teal", "violet", "magenta", "slate"] as VectorColor[])("uses the %s semantic color token without changing geometry", (color) => {
+    const html = render({ color });
+    expect(html).toContain(`style="color:var(--math-${color})"`);
+    expect(lineGeometry(html)).toEqual([170, 170, 220, 145]);
   });
 
   it("allows the experiment's inherited color, including success feedback", () => {

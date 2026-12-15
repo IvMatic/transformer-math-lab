@@ -13,7 +13,7 @@ Homepage → Subject → Topic → Lesson → **Explore / Math / Transformer**.
 The lesson has three workspace entry rows. Each opens a dedicated workspace; Close
 returns to the lesson, and Math/Transformer also have Back controls.
 
-The current working tree implements Explore Group A only:
+The current working tree implements all eight Explore steps:
 
 1. Movement from (1,1) to (5,4), using dragging or physical arrow keys. Check is visible
    from the beginning; reaching the destination alone does not evaluate or advance.
@@ -23,20 +23,28 @@ The current working tree implements Explore Group A only:
 3. Reverse the movement: the same example, now from B back to A.
 4. “A vector describes a displacement.”: one animated plane connects movement,
    positions, the displacement arrow, directed notation and reversal.
+5. Horizontal and vertical components: enter the two signed changes using stacked
+   slots and numerical tiles; Check animates the actual submitted changes.
+6. Signed and zero components: select all leftward vectors with no vertical change.
+7. Predict the destination: apply (3,−2) from (−3,3), then check the selected endpoint.
+8. “Two numbers. One vector.”: one animated plane connects components, notation,
+   equivalent translated arrows and zero cases.
 
 The prediction questions capture immutable submitted geometry and animate that actual
 arrow for correct and incorrect answers before evaluation. Why? supplies the authored
 explanation; retry retains the selection and reset clears the current step. Existing
 keyboard, native SVG pointer, visibility and reduced-motion safeguards remain.
 
-The coordinator declares exactly eight steps but registers only these four interfaces.
-The unassessed discovery counts as a learning step; Continue returns to the lesson at
-4/8 without lesson completion or access to unfinished steps. Closing/reopening preserves
-the current mounted activity. Math and Transformer remain empty. XP is not tracked.
+The coordinator registers exactly eight steps, including two unassessed discoveries.
+Step 4 continues to Step 5. Explicit Continue after Step 8 shows Explore complete at
+8/8; Back to lesson closes the workspace. Closing/reopening preserves the current
+mounted activity or completion view. Math and Transformer remain empty; their completion
+is not claimed. XP and persistent progression are not implemented.
 
 Checkpoint `3445d64704d7be3e41f61b3203e04301800b8c03` preserves the previous 5/13 migration;
 `93307fdf4491f96dd4460a6c96cb9d812dc4a6b7` saves the approved documentation. The current
-Group A checkpoint preserves the owner-approved presentation and interaction refinements.
+Group A checkpoint (`321ac82d920c91cc3c96194a9281b410c074afcf`) preserves the approved refinements.
+Task 03 Group B remains uncommitted and awaits owner visual review.
 Physical-device, native-browser and accessibility QA remain pending; see the
 [Task 02 verification record](src/docs/learning-architecture.md#task-02-group-a-checkpoint-verification).
 
@@ -47,8 +55,9 @@ Physical-device, native-browser and accessibility QA remain pending; see the
   originating in Explore.
 - **Transformer:** one continuous scientific page with three connected sections.
 
-Only the first four v2.1 steps are implemented. The old five-activity and 13-experience
-plans remain historical; steps 5–8, Math and Transformer content are pending.
+All eight v2.1 Explore steps are implemented, pending Group B review and integrated QA.
+The old five-activity and 13-experience plans remain historical. Math and Transformer
+content are pending.
 The complete [Consolidated UX/UI & Engineering Handover v1.0](src/docs/ux-ui-engineering-handover-v1.0.md),
 dated December 14, 2026 and explicitly approved for engineering planning, is preserved.
 It is the owner's primary Lesson 01 authority and takes precedence over conflicting

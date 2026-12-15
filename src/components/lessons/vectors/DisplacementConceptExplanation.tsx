@@ -45,11 +45,15 @@ export default function DisplacementConceptExplanation({ canInteract, onContinue
   // SSR, reduced motion and interrupted playback show the same complete geometry.
   const scene = positionDisplacementScene(GROUP_A_START, GROUP_A_END, playback.status === "playing" ? playback.position : 1);
   return <div className="free-vector-concept" ref={setRoot}>
-    <ExploreActivityLayout instruction="A vector describes a displacement." hint="Watch the journey from A to B, then back."
+    <ExploreActivityLayout instruction="A vector describes a displacement." hint="Watch the change from A to B, then the return journey."
       primaryAction={onContinue ? { label: "Continue", onClick: () => { if (active()) { pause(); onContinue(); } } } : undefined}>
       <div className="free-vector-concept-content">
+        <p>Points describe positions. A marks the initial position and B marks the final position; a <strong>displacement</strong> describes the change between them.</p>
         <PositionDisplacementFigure scene={scene} />
-        <p>A displacement vector describes the change from an initial position to a final position. The arrow shows the direction of the change, and its length shows how far apart the positions are. Reversing the movement reverses the arrow.</p>
+        <h4>Reading the directed arrow</h4>
+        <p>The arrow starts at A and points toward B. Its notation appears below the diagram as the change is revealed. Its direction shows which way the position changes, and its length shows how far apart the two positions are.</p>
+        <h4>Reversing the movement</h4>
+        <p>The blue arrow describes A to B. On the return journey, B becomes the initial position and A becomes the destination. The violet dashed arrow describes B to A, with the <strong>same length</strong> and the opposite direction.</p>
       </div>
     </ExploreActivityLayout>
   </div>;

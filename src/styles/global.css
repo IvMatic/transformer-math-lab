@@ -82,6 +82,12 @@
   --math-vector: var(--color-learner);
   --math-horizontal: var(--color-target);
   --math-vertical: var(--math-horizontal);
+  /* Mathematical Visualization Palette v1.0: owner-approved later Lovable
+     preview. Blue/orange reuse the existing definitions above; UI is unchanged. */
+  --math-teal: oklch(0.52 0.10 190);
+  --math-violet: oklch(0.52 0.19 300);
+  --math-magenta: oklch(0.55 0.21 340);
+  --math-slate: oklch(0.50 0.03 257);
   /* Retained result/mapping roles have no equivalent in the current reference. */
   --math-result: #0d9488;
   --math-transform: #7c3aed;

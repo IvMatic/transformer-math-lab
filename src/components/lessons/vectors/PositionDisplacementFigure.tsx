@@ -9,7 +9,7 @@ import { DISPLACEMENT_PLANE, RETURN_DISPLACEMENT_PLANE } from "./displacementPla
 import "./DiscoverDisplacementActivity.css";
 import "./FreeVectorConceptFigure.css";
 
-const notation = ["AB", "BA"].map(ends => katex.renderToString(String.raw`\overrightarrow{${ends}}`, { output: "htmlAndMathml", throwOnError: true }));
+const notation = ["AB", "BA"].map(ends => katex.renderToString(String.raw`${ends[0]}\to ${ends[1]}:\quad\overrightarrow{${ends}}`, { output: "htmlAndMathml", throwOnError: true }));
 /** Rendering only: no clock, activity state, completion, or Explore controls.
  * Callers supply mathematical scenes and keep their endpoints inside the plane. */
 export default function PositionDisplacementFigure({ scene }: { scene: ReturnType<typeof positionDisplacementScene> }) {
@@ -24,11 +24,11 @@ export default function PositionDisplacementFigure({ scene }: { scene: ReturnTyp
       <g className={scene.returning ? "discover-destination" : "discover-initial"}><PointMarker position={scene.start} coordinates={coordinates} color={scene.returning ? "horizontal" : "inherit"} radius={scene.returning ? 14 : 7} label="A" labelPosition={labels.A} /></g>
       <g className={scene.returning ? "discover-initial" : "discover-destination"}><PointMarker position={scene.end} coordinates={coordinates} color={scene.returning ? "inherit" : "horizontal"} radius={scene.returning ? 7 : 14} label="B" labelPosition={labels.B} /></g>
       <g className="discover-initial"><PointMarker position={{ x: 0, y: 0 }} coordinates={coordinates} color="inherit" label="O" labelPosition={labels.O} /></g>
-      {scene.returning && <g className="discover-reference"><VectorArrow start={scene.start} vector={displacementBetween(scene.start, scene.end)} coordinates={coordinates} color="inherit" /></g>}
-      {scene.showArrow && <VectorArrow start={scene.arrow.start} vector={scene.arrow.vector} coordinates={coordinates} />}
+      {scene.returning && <g className="position-forward-reference"><VectorArrow start={scene.start} vector={displacementBetween(scene.start, scene.end)} coordinates={coordinates} /></g>}
+      {scene.showArrow && <g className={scene.returning ? "position-reverse-arrow" : "position-forward-arrow"}><VectorArrow start={scene.arrow.start} vector={scene.arrow.vector} coordinates={coordinates} color={scene.returning ? "violet" : "vector"} /></g>}
       <PointMarker position={scene.point} coordinates={coordinates} radius={5} outlined />
     </svg>
-    <div className="position-displacement-notation" aria-hidden={!scene.showNotation || undefined}>
+    <div className={`position-displacement-notation ${scene.returning ? "position-reverse-notation" : "position-forward-notation"}`} aria-hidden={!scene.showNotation || undefined}>
       {scene.showNotation && <span dangerouslySetInnerHTML={{ __html: notation[scene.returning ? 1 : 0] }} />}
     </div>
   </>;

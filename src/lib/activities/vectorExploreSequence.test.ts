@@ -3,19 +3,21 @@ import { VECTOR_EXPLORE_ACTIVITIES as steps, createVectorExploreState as initial
 const report = (s: VectorExploreState, completed: boolean) => reduce(s, { type: "completion", activityId: steps[s.activeIndex].id, run: s.run, completed });
 const advance = (s: VectorExploreState) => reduce(s, { type: "advance", activityId: steps[s.activeIndex].id, run: s.run });
 describe("Eight-step lesson-local coordinator", () => {
-  it("declares exactly eight ordered steps but implements only Group A", () => {
+  it("declares exactly eight implemented learning steps", () => {
     expect(steps.map(s => s.id)).toEqual(["movement", "identify-displacement", "reverse-movement", "displacement-discovery", "components", "signed-components", "predict-destination", "component-discovery"]);
-    expect(steps.map(s => s.implemented)).toEqual([true, true, true, true, false, false, false, false]);
+    expect(steps.every(s => s.implemented)).toBe(true);
     expect(progress(initial())).toEqual({ value: 0, max: 8 });
   });
   it("requires success/readiness and explicit advancement, with one count per step", () => {
     let s = initial();
-    for (let index = 0; index < 4; index++) {
+    for (let index = 0; index < 8; index++) {
       expect(s.activeIndex).toBe(index); expect(advance(s)).toBe(s);
       s = report(s, true); expect(progress(s)).toEqual({ value: index + 1, max: 8 });
-      if (index < 3) s = advance(s);
+      expect(s.finished).toBe(false);
+      if (index < 7) s = advance(s);
     }
-    expect(advance(s)).toBe(s); expect(s.activeIndex).toBe(3); // Never enters an unfinished interface.
+    s = advance(s); expect(s.finished).toBe(true); expect(s.activeIndex).toBe(7);
+    expect(advance(s)).toBe(s); expect(report(s, false)).toBe(s); expect(progress(s)).toEqual({ value: 8, max: 8 });
   });
   it("editing/reset removes only current readiness and preserves the completed prefix", () => {
     const second = advance(report(initial(), true));

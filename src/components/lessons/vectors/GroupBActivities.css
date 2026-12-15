@@ -1,0 +1,50 @@
+.group-b-activity, .group-b-content { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.group-b-field { touch-action: auto; }
+.group-b-guides { fill: none; stroke: var(--color-muted); stroke-width: 2; stroke-dasharray: 5 4; }
+.group-b-components { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1rem; width: min(100%, var(--experiment-width)); }
+.group-b-slots { display: flex; align-items: center; gap: 0.5rem; font-family: var(--font-mono); }
+.group-b-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; width: min(100%, var(--experiment-width)); }
+.group-b-options button.explore-choice-tile { padding: 0.75rem; font-family: var(--font-mono); }
+.group-b-result { width: min(100%, var(--experiment-width)); text-align: center; color: var(--color-muted); font-size: 0.875rem; }
+.group-b-result p { margin: 0.5rem 0 0; }
+.group-b-notation { max-width: 100%; overflow-x: auto; text-align: center; padding: 0.25rem; }
+.group-b-notation .katex { font-size: 1.1em; }
+.group-b-concept-notation { min-height: 4.5rem; width: 100%; }
+.group-b-hit { fill: transparent; cursor: pointer; }
+.group-b-point-label { fill: var(--color-text); font-size: 18px; font-weight: 600; }
+.group-b-vector-one { --candidate-color: var(--color-learner); }
+.group-b-vector-two { --candidate-color: var(--color-target); }
+.group-b-vector-three { --candidate-color: var(--math-teal); }
+.group-b-vector-four { --candidate-color: var(--math-violet); }
+.group-b-candidate-arrow { color: var(--candidate-color); cursor: pointer; }
+.group-b-field .group-b-candidate-arrow .vector-arrow-line { stroke-width: 4.5; }
+.group-b-field .group-b-selected-arrow .vector-arrow-line { stroke-width: 5.5; }
+.group-b-candidate-arrow.group-b-vector-one .vector-arrow-line { stroke-dasharray: 9 5; }
+.group-b-candidate-arrow.group-b-vector-three .vector-arrow-line { stroke-dasharray: 3 4; }
+.group-b-candidate-label { color: var(--candidate-color); fill: var(--candidate-color); }
+.group-b-candidate-label.is-selected, .group-b-candidate-tile[aria-pressed="true"] .group-b-candidate-label { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.group-b-colored-guides .group-b-horizontal-guide { stroke: var(--math-teal); stroke-width: 3; stroke-dasharray: none; }
+.group-b-colored-guides .group-b-vertical-guide { stroke: var(--math-violet); stroke-width: 3; }
+.group-b-guides text { stroke: none; font: 500 18px var(--font-mono); }
+.group-b-horizontal-value { color: var(--math-teal); }
+.group-b-vertical-value { color: var(--math-violet); }
+.group-b-guides .group-b-horizontal-value { fill: var(--math-teal); }
+.group-b-guides .group-b-vertical-value { fill: var(--math-violet); }
+.group-b-slots .explore-vector-values .explore-choice-tile:not([data-unanswered]):first-child { color: var(--math-teal); }
+.group-b-slots .explore-vector-values .explore-choice-tile:not([data-unanswered]):last-child { color: var(--math-violet); }
+.group-b-result .group-b-notation, .group-b-concept-notation .group-b-notation { color: var(--math-vector); }
+.group-b-reference-notation { color: var(--color-target); max-width: 100%; }
+.group-b-translated .vector-arrow-line { stroke-dasharray: 6 4; }
+.group-b-pick.is-selected .point-marker-dot, .group-b-pick:focus-visible .point-marker-dot { stroke-width: 5; }
+.group-b-pick.is-verified .point-marker-dot { stroke: var(--color-success); }
+.group-b-pick:focus-visible .group-b-point-label { text-decoration: underline; text-underline-offset: 3px; }
+.group-b-pick[aria-disabled="true"] .group-b-hit { cursor: default; }
+@media (forced-colors: active) {
+  .group-b-guides { stroke: CanvasText; }
+  .group-b-point-label { fill: CanvasText; }
+  .group-b-pick[aria-pressed="true"] .group-b-point-label { text-decoration: underline; }
+  .group-b-vector-one, .group-b-vector-two, .group-b-vector-three, .group-b-vector-four { --candidate-color: CanvasText; }
+  .group-b-horizontal-value, .group-b-vertical-value { color: CanvasText; }
+  .group-b-colored-guides .group-b-horizontal-guide, .group-b-colored-guides .group-b-vertical-guide { stroke: CanvasText; }
+  .group-b-guides .group-b-horizontal-value, .group-b-guides .group-b-vertical-value { fill: CanvasText; }
+}

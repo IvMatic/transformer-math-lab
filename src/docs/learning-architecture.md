@@ -1,11 +1,67 @@
 # Learning architecture
 
-Status: Task 02 Group A implemented with owner-approved visual and interaction refinements;
-authorized for a local engineering checkpoint. Physical-device and accessibility QA remain pending.
-The approved documentation checkpoint is `93307fdf4491f96dd4460a6c96cb9d812dc4a6b7`.
-Only Explore steps 1–4 are implemented. Steps 5–8, Math and Transformer remain pending.
+Status: Task 03 implements Explore Group B in the working tree for owner visual review.
+All eight Explore interfaces are registered. Group A remains saved at checkpoint
+`321ac82d920c91cc3c96194a9281b410c074afcf`. Math and Transformer are empty; no reference
+completion, XP, reward or persistent progression is implemented.
+
+## Current Group B implementation — Task 03
+
+The approved curriculum and consolidated handover remain unchanged. Group A source and
+its approved visual refinements are preserved. Step 4 now continues to Step 5; Step 8
+requires explicit Continue to display the prepared completion view at 8/8. Its new
+Explore scope avoids claiming that Math or Transformer is complete. Back to lesson
+uses native dialog close; close/reopen retains the current activity or completion view.
+Completion is not a ninth learning step, and no new lesson is started.
+
+The lesson-local `vectorComponents` module owns typed drafts, immutable submissions,
+exact validation, retry/reset and run/stage/attempt guards for three authored challenges:
+
+- Step 5: A=(1,1), B=(5,4), signed integer choices −6…6, two stacked slots and one
+  numerical selector. Null remains unanswered; zero is an explicit input. No geometry
+  changes during draft entry. Check constructs the actual submitted horizontal and
+  vertical changes and resultant, then evaluates. The fixed domain [−6,8]² contains
+  all 169 endpoints in [−5,7]² with one-unit margin; viewBox 456², origin (200,256),
+  scale 28 on both axes. Nothing is clamped, clipped or zoomed during prediction.
+  Guides are coordinate differences, not an actual travelled path. Zero-component
+  stages are skipped; zero displacement uses a static result. Retry keeps both values.
+- Step 6: exact multi-selection among (−4,0), (4,0), (0,−4), (−2,0), with the ordered-pair
+  convention explained before selection. All arrows share one origin/scale. Arrow/tip
+  selection and equivalent native toggle buttons use the same draft. Selected arrows
+  reveal after Check before evaluation. Exactly (−4,0) and (−2,0) are correct; feedback
+  explains that they satisfy one condition while remaining unequal vectors.
+- Step 7: required reference (3,−2) remains dashed and separate from the learner's
+  submitted displacement. Start (−3,3), four approved destinations and direct point/native
+  button selection share one draft. Check reveals the actual start-to-selection vector,
+  including wrong endpoints. Ordered-pair/column notation is rendered with KaTeX/MathML.
+
+`GroupBActivities` composes the existing shared layout, action bar, feedback, numerical
+controls and visualization primitives. `useExploreReveal` is a small local composition
+of the existing playback adapter, not a new animation engine: 1200ms component reveal,
+700ms selection/destination reveal and 8000ms discovery, with the existing 100ms frame cap.
+Timings are provisional pending device review. Hidden/inert/closed panels, document hiding,
+reduced motion, unavailable APIs and effect replay settle to the same static result,
+without automatic resumption or educational progression. Submitted geometry is independent
+of the clock; controls lock during animation and evaluation follows completion. Reset,
+retry and late-event guards prevent stale frames from evaluating another submission.
+
+Step 8 uses the concise Lovable concept layout and one animated plane. The pure
+`componentConstructionScene` reuses `vectorConstructionScene` and translates mathematical
+segments. `componentsConceptScene` connects (3,−2), component guides, notation, equivalent
+translated arrows, (−2,0), a brief zero vector and a complete summary. The stateless
+renderers in `GroupBFigures` contain no lesson progression/playback state and form the
+second shared Math visualization foundation; this does not implement the Math workspace.
+
+All Task 02 pending QA requirements below are preserved. Group B additionally needs owner
+visual review, native point/arrow keyboard selection, responsive layout, completion/focus,
+physical touch and system reduced-motion testing. Automated retained-hook/DOM mocks do
+not establish React hydration, native capture, browser observer scheduling, actual Strict
+Mode or assistive-technology acceptance. No formal accessibility acceptance is claimed.
 
 ## Current Group A implementation — Task 02
+
+The following records the saved Group A checkpoint. Its former 4/8 boundary return is
+superseded by Task 03’s transition to Step 5; the Task 02 QA record remains pending.
 
 The owner’s subsequent Movement correction supersedes the earlier automatic-completion
 instruction: retain (1,1)→(5,4), show Check from the beginning, evaluate only on Check,
@@ -168,7 +224,7 @@ Neither design approval nor this documentation alignment authorizes application 
 
 | Workspace | Approved educational structure | Implementation status |
 | --- | --- | --- |
-| Explore | Exactly eight sequential steps: six challenges and two animated conceptual discoveries | Steps 1–4 implemented and visually approved; native/physical QA and steps 5–8 pending |
+| Explore | Exactly eight sequential steps: six challenges and two animated conceptual discoveries | All eight implemented; Group B visual review and integrated native/physical QA pending |
 | Math | One continuous mathematical page with six sections and two shared visualization families originating in Explore | Empty workspace; content and shared families pending |
 | Transformer | One continuous scientific learning page with three connected sections | Empty workspace; scientific content pending |
 
@@ -364,11 +420,11 @@ to the appropriate entry button. Escape also closes the active frame. Other page
 content is inert while a native modal is open. Only one frame is open at a time;
 frames remain mounted behind hidden attributes. No persistent progress is implemented.
 
-- **Explore:** compact header/progress and the four Group A steps described above.
-  Physical arrow keys provide an alternative to dragging. Explicit Continue returns
-  from the displacement discovery to the lesson at 4/8.
-  The shared layout supports Previous, but the current sequence does not supply it.
-  Steps 5–8 and final Explore completion remain pending.
+- **Explore:** compact header/progress and all eight steps described above. Physical
+  arrow keys provide an alternative to Movement dragging; Group B has equivalent
+  native selection controls. Explicit Continue after discovery 2 shows Explore complete
+  at 8/8, then Back to lesson closes the workspace. The shared layout supports Previous,
+  but the current sequence does not supply it. Native/physical QA remains pending.
 - **Math:** heading, vertically scrollable area for future mathematical visualizations,
   explanations, formulas, derivations and animations, plus a Back control.
 - **Transformer:** heading, vertically scrollable area for future computational examples,

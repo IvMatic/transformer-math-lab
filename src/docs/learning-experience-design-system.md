@@ -70,11 +70,23 @@ readiness. The two arrow questions reveal actual immutable submitted geometry af
 including wrong selections. The fourth step is the unassessed animated displacement
 discovery with the approved familiar geometry, directed notation and reversal.
 
-Progress counts four implemented steps against eight, including the discovery. Its
-Continue returns to the lesson at 4/8, without lesson completion or step 5. Math and
-Transformer remain empty. Prepared numerical controls and completion presentation are
-not mounted curriculum; XP is not tracked or awarded. The prior 5/13 sequence and
+Task 03 now implements Group B using the prepared numerical tiles and stacked slots,
+exact multi-selection, destination selection and the second animated discovery. Step 4
+continues to Step 5; all eight steps count toward progress. Explicit Continue after
+Step 8 shows Explore complete, not whole-lesson/reference completion. Group B awaits
+owner visual review. Math and Transformer remain empty; XP is not tracked or awarded. The prior 5/13 sequence and
 three-translated-arrow concept remain saved history, not the active lesson.
+
+The owner's subsequent mathematical-presentation refinement uses one reading column
+for both discoveries: left-aligned prose/subheadings and centered visualizations/equations.
+Discovery 1 distinguishes positions from change, synchronizes directed notation with
+reveal and explains equal-length reversal. Discovery 2 connects signed components,
+ordered/column notation, blue/orange equivalent arrows and a zero-vector point. It uses
+blue horizontal and orange vertical labels; negative values are never colored red merely
+for their sign. Step 6 keeps candidate identity colors and redundant numbered/line-style
+cues; Step 7 separates orange reference, blue submission and verified green success.
+These are presentation refinements within the same eight steps, not new activities,
+independent simulations or reference-workspace implementation. Browser/device QA is pending.
 
 Lovable revision `56279b4885ca392578db5875b97988efc2115a1e` is the visual authority.
 Use the [design system](design-system.md) for Inter/JetBrains Mono, exact color tokens,

@@ -5,7 +5,7 @@ import { mathToSvg } from "../../lib/math/coordinates";
 import type { CartesianConfig, MathCoordinates } from "../../lib/math/coordinates";
 import "./VectorArrow.css";
 
-export type VectorColor = "vector" | "horizontal" | "vertical" | "result" | "transform" | "inherit";
+export type VectorColor = "vector" | "horizontal" | "vertical" | "result" | "transform" | "teal" | "violet" | "magenta" | "slate" | "inherit";
 
 export interface VectorArrowProps {
   start: MathCoordinates;

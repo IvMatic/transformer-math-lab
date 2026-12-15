@@ -66,7 +66,7 @@ describe("PointMarker", () => {
     expect(() => render({ labelPosition: { u: 0, v: value } })).toThrow(RangeError);
   });
 
-  it.each(["vector", "horizontal", "vertical", "result", "transform"] as VectorColor[])("uses the %s color token", (color) => {
+  it.each(["vector", "horizontal", "vertical", "result", "transform", "teal", "violet", "magenta", "slate"] as VectorColor[])("uses the %s color token", (color) => {
     expect(render({ color })).toContain(`style="color:var(--math-${color})"`);
   });
 

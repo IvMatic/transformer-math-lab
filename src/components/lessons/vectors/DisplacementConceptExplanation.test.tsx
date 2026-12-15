@@ -62,10 +62,12 @@ describe("Group A displacement discovery", () => {
     expect(html).toContain('x1="296" y1="262" x2="160" y2="160"');
     expect(html).not.toContain('<button');
   });
-  it("uses the representative heading, brief intro, one plane and one conclusion with only Continue", () => {
+  it("uses one reading column, concise mathematical sections and one plane with only Continue", () => {
     const a = illustration(), html = a.html();
-    expect(html).toContain("A vector describes a displacement."); expect(html).toContain("Watch the journey from A to B, then back.");
-    expect(html).toContain("A displacement vector describes the change from an initial position to a final position.");
+    expect(html).toContain("A vector describes a displacement."); expect(html).toContain("Watch the change from A to B, then the return journey.");
+    expect(html).toContain("Points describe positions.");
+    expect(html).toContain("Reading the directed arrow"); expect(html).toContain("Reversing the movement");
+    expect(html).toContain("same length"); expect(html).toContain("opposite direction");
     expect(nodes(a.tree(), "svg")).toHaveLength(1);
     expect(nodes(a.tree(), "button").map(b => b.children)).toEqual(["Continue"]);
     for (const text of ['aria-pressed', 'Start over', 'Replay', 'Play', 'type="range"', 'type="number"']) expect(html).not.toContain(text);
@@ -127,8 +129,18 @@ describe("Group A displacement discovery", () => {
     expect(outward).toContain('\\overrightarrow{AB}'); expect(outward).toContain('<math');
     const reverse = renderToStaticMarkup(<PositionDisplacementFigure scene={positionDisplacementScene(A, B, 1)} />);
     expect(reverse).toContain('x1="398" y1="92" x2="262" y2="194"');
-    expect(reverse).toContain('\\overrightarrow{BA}'); expect(reverse).toContain('discover-reference');
+    expect(reverse).toContain('\\overrightarrow{BA}'); expect(reverse).toContain('position-forward-reference');
+    expect(reverse).toContain('position-reverse-notation'); expect(reverse).toContain('color:var(--math-violet)');
     expect(reverse).not.toContain('katex-error'); expect(reverse.match(/class="free-vector-concept-figure discover-cartesian-field"/g)).toHaveLength(1);
+  });
+  it("reveals directed notation with the scene and preserves arrow length on reversal", () => {
+    const A={x:1,y:1},B={x:5,y:4};
+    const early=renderToStaticMarkup(<PositionDisplacementFigure scene={positionDisplacementScene(A,B,0.4)} />);
+    expect(early).not.toContain('katex-mathml');
+    const outward=positionDisplacementScene(A,B,0.6),reverse=positionDisplacementScene(A,B,1);
+    expect(renderToStaticMarkup(<PositionDisplacementFigure scene={outward} />)).toContain('\\overrightarrow{AB}');
+    expect(renderToStaticMarkup(<PositionDisplacementFigure scene={reverse} />)).toContain('\\overrightarrow{BA}');
+    expect(Math.hypot(outward.arrow.vector.x,outward.arrow.vector.y)).toBe(Math.hypot(reverse.arrow.vector.x,reverse.arrow.vector.y));
   });
   it("has a reusable renderer without Explore controls and does not invent a direction for zero displacement", () => {
     const point = { x: 0, y: 0 };
