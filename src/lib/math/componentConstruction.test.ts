@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { displacementBetween } from "./displacement";
+import { mathematicalMovementDuration } from "../animation/mathematicalTiming";
 import { componentConstructionScene as scene, componentsConceptScene as concept, equivalentDisplacementScene as equivalent } from "./componentConstruction";
 
 describe("Translated component construction", () => {
@@ -81,5 +83,39 @@ describe("One simultaneous equivalent displacement",()=>{
     const s=equivalent(1);s.representatives[0].start.x=99;s.representatives[0].target.y=99;
     expect(equivalent(1).representatives[0]).toMatchObject({start:starts[0],target:targets[0],point:targets[0]});
     expect(concept(1).familiar[0]).toEqual({start:starts[0],end:targets[0]});
+  });
+});
+
+describe("Configurable textbook representatives", () => {
+  it("keeps the approved Explore family unchanged when no configuration is supplied", () => {
+    const scene = equivalent(1);
+    expect(scene.vector).toEqual({ x: -2, y: 3 });
+    expect(scene.representatives.map(p => [p.start, p.target])).toEqual([
+      [{ x: -3, y: 1 }, { x: -5, y: 4 }], [{ x: 0, y: 2 }, { x: -2, y: 5 }], [{ x: 2, y: -3 }, { x: 0, y: 0 }],
+    ]);
+  });
+  it("all editable half-unit vectors fit the shared plane and have identical motion", () => {
+    for (let x = -3; x <= 3; x += 0.5) for (let y = -3; y <= 3; y += 0.5) {
+      const vector = Object.freeze({ x, y });
+      const starts = [{ x: -3, y: 1 }, { x: 0, y: 2 }, { x: 3, y: -3 }] as const;
+      const scene = equivalent(0.5, { vector, starts });
+      for (let i = 0; i < 3; i++) {
+        const p = scene.representatives[i];
+        expect(p.target).toEqual({ x: starts[i].x + x, y: starts[i].y + y });
+        expect(p.point).toEqual({ x: starts[i].x + x / 2, y: starts[i].y + y / 2 });
+        expect(displacementBetween(p.start, p.target)).toEqual(vector);
+        expect(Math.max(Math.abs(p.target.x), Math.abs(p.target.y))).toBeLessThanOrEqual(6);
+      }
+      expect(mathematicalMovementDuration(scene.vector)).toBe(Math.hypot(x, y) * 250);
+    }
+  });
+  it("translating a representative preserves the vector, including zero and fractional cases", () => {
+    for (const vector of [{ x: 0, y: 0 }, { x: 1.5, y: -0.5 }, { x: 2, y: -3 }]) {
+      const scene = equivalent(1, { vector, starts: [{ x: 0, y: 0 }, { x: 1, y: 2 }, { x: -2, y: -1 }] });
+      for (const p of scene.representatives) expect(displacementBetween(p.start, p.target)).toEqual(vector);
+      scene.vector.x = 100;
+      expect(vector.x).not.toBe(100);
+    }
+    expect(() => equivalent(1, { vector: { x: NaN, y: 0 } })).toThrow(RangeError);
   });
 });

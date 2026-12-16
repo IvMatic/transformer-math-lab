@@ -61,15 +61,12 @@ export default function DisplacementConceptExplanation({ canInteract, onContinue
   // SSR, reduced motion and interrupted playback show the same complete geometry.
   const scene = positionDisplacementScene({ x: -2, y: 3 }, { x: 1, y: 1 }, playback.status === "playing" ? discoveryPosition(playback.position) : 1);
   return <div className="free-vector-concept" ref={setRoot}>
-    <ExploreActivityLayout instruction="A vector describes a displacement." hint="Watch one change of position, described by two components."
+    <ExploreActivityLayout instruction="A vector describes a displacement."
       primaryAction={onContinue ? { label: "Continue", onClick: () => { if (active()) { pause(); onContinue(); } } } : undefined}>
       <div className="free-vector-concept-content">
-        <p>Points describe positions. A <strong>displacement vector</strong> describes the change from an initial position A to a final position B.</p>
+        <p>Points describe positions. A <strong>displacement vector</strong> describes the change from one position to another.</p>
         <PositionDisplacementFigure scene={scene} />
-        <h4>One arrow, two changes</h4>
-        <p>From A = (−2, 3) to B = (1, 1), the directed arrow points right and down. Its direction shows which way the position changes; its length shows how far apart the positions are.</p>
-        <p>The <span className="group-b-horizontal-value">horizontal change (3, 0)</span> is three units right. The <span className="group-b-vertical-value">vertical change (0, −2)</span> is two units down. Together they describe the displacement <strong>(3, −2)</strong>: horizontal first, vertical second.</p>
-        <p>The component guides show coordinate differences, not the path the point travelled. The notation above names the directed displacement from A to B.</p>
+        <p>The vector describes a displacement of <span className="group-b-horizontal-value">three units right</span> and <span className="group-b-vertical-value">two units down</span>. The first component represents <span className="group-b-horizontal-value">horizontal change</span>, and the second represents <span className="group-b-vertical-value">vertical change</span>.</p>
         <button type="button" className="concept-replay" onClick={() => { if (active()) playback.replay(); }}>Replay</button>
       </div>
     </ExploreActivityLayout>

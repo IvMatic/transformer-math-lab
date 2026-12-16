@@ -54,8 +54,8 @@ keyboard, native SVG pointer, visibility and reduced-motion safeguards remain.
 The coordinator registers exactly eight steps, including two unassessed discoveries.
 Step 4 continues to Step 5. Explicit Continue after Step 8 shows Explore complete at
 8/8 for the v2.2 Explore sequence; Back to lesson closes the workspace. Closing/reopening preserves the current
-mounted activity or completion view. Math and Transformer remain empty; their completion
-is not claimed. XP and persistent progression are not implemented.
+mounted activity or completion view. Math is an owner-approved continuous interactive textbook; Transformer remains empty. Explore completion does not
+claim completion of the other workspaces. XP and persistent progression are not implemented.
 
 Checkpoint `3445d64704d7be3e41f61b3203e04301800b8c03` preserves the previous 5/13 migration;
 `93307fdf4491f96dd4460a6c96cb9d812dc4a6b7` saves the approved documentation. The current
@@ -69,14 +69,20 @@ Physical-device, native-browser and accessibility QA remain pending; see the
 ## Approved Lesson 01 structure
 
 - **Explore:** exactly eight steps, six challenges and two animated conceptual discoveries.
-- **Math:** one continuous page, six sections and two shared visualization families
-  originating in Explore.
+- **Math:** one continuous textbook organized by its mathematical narrative, using
+  two shared visualization families originating in Explore. Task 05 supersedes the
+  older exact-six-section requirement without extending the mathematical scope.
 - **Transformer:** one continuous scientific page with three connected sections.
 
 All eight v2.2 Explore steps are implemented and owner-approved. Current physical-device
 and accessibility QA remain pending; see the [final checkpoint record](src/docs/learning-architecture.md#explore-v22-final-checkpoint). The complete three-workspace lesson is unfinished. The old arrow questions and Group B remain preserved.
-The old five-activity and 13-experience plans remain historical. Math and Transformer
-content are pending.
+The old five-activity and 13-experience plans remain historical. Math covers positions,
+coordinate differences, components and notation, equality, reversal, zero, real-valued
+components and higher dimensions, anchored in the two Explore discoveries. Both figures offer
+Replay, visible Reset and direct/keyboard manipulation, without coordinate-entry panels or
+extra example presets. Each mathematical result is presented once; essential text and final geometry are available without animation
+or JavaScript. Native browser/device, assistive-technology and contrast QA remain pending.
+Transformer content is pending. See the [Math implementation record](src/docs/learning-architecture.md#math-workspace--task-05).
 The complete [current consolidated handover v2.2](src/docs/lesson-01-handover-v2.2.md)
 is authoritative, with Task 04.1 confirming the range, previews and Movement Check policy.
 The complete historical [Consolidated UX/UI & Engineering Handover v1.0](src/docs/ux-ui-engineering-handover-v1.0.md),

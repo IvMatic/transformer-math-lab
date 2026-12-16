@@ -1,5 +1,24 @@
 # Visualization and animation architecture
 
+## Math reuse — Task 05
+
+Math extends the two existing scene/rendering families, with no change to Explore defaults
+or its approved timing. `equivalentDisplacementScene` optionally accepts a shared finite
+vector and three starting positions; it derives every endpoint with existing mathematical
+operations and returns independent scene geometry. Optional SVG bindings/children let Math
+attach the existing drag hook and local keyboard hit areas without duplicating a renderer.
+
+The textbook starts at complete, readable figures; Replay is optional. Its local composition
+reuses `useExploreReveal` and `useAnimationPlayback`, including visibility/reduced-motion
+settling and cleanup. Each replay derives duration from `mathematicalMovementDuration` at
+4.0 mathematical units/second, linear interpolation. The first figure's point/arrow travel
+together; the second's three equivalent representatives share one normalized timeline.
+Both default vectors have length √13 and movement takes about 901.388ms. Fractional (1.5,−0.5)
+takes about 395.285ms; zero is static. Editing/reset interrupts replay and active capture;
+hidden/closed/inert workspaces do not respond or automatically resume. Native browser and
+physical-device verification remain pending. No new animation controller, per-frame live
+announcements, assessment or Math-specific progression state is introduced.
+
 ## Approved animation pacing — Task 04.3 final refinement
 
 The current standard is **constant mathematical speed**, superseding fixed-duration

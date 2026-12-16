@@ -9,11 +9,11 @@ import "./VectorExploreSequence.css";
 
 type ActivityComponent = ComponentType<VectorExploreActivityCallbacks>;
 export type VectorExploreActivities = Readonly<Partial<Record<VectorExploreActivityId, ActivityComponent>>> & { readonly movement: ActivityComponent };
-interface Props extends Pick<ComponentProps<typeof LearningWorkspace>, "backLink"> { activities: VectorExploreActivities }
+interface Props extends Pick<ComponentProps<typeof LearningWorkspace>, "backLink" | "math"> { activities: VectorExploreActivities }
 
 /** Lesson-local sequence. Close preserves the current mounted activity/result.
  * Explicit Continue after discovery 2 shows Explore completion, never Math/Transformer completion. */
-export default function VectorExploreSequence({ activities, backLink }: Props) {
+export default function VectorExploreSequence({ activities, backLink, math }: Props) {
   const [state, dispatch] = useReducer(vectorExploreReducer, undefined, createVectorExploreState);
   const rootRef = useRef<HTMLDivElement>(null);
   const previous = useRef(state);
@@ -38,7 +38,7 @@ export default function VectorExploreSequence({ activities, backLink }: Props) {
     previous.current = state;
     if (changed && canInteract()) rootRef.current?.closest("dialog")?.querySelector<HTMLHeadingElement>(".learning-workspace-header h2")?.focus({ preventScroll: true });
   }, [state]);
-  return <LearningWorkspace backLink={backLink} exploreProgress={vectorExploreProgress(state)} explore={
+  return <LearningWorkspace backLink={backLink} math={math} exploreProgress={vectorExploreProgress(state)} explore={
     <div key={`${state.run}-${current.id}`} ref={rootRef} className="vector-explore-sequence" role="group" aria-label={current.title}>
       {state.finished ? <ExploreCompletion scope="explore" title="What Is a Vector?" completed={VECTOR_EXPLORE_ACTIVITIES.length} total={VECTOR_EXPLORE_ACTIVITIES.length} actionLabel="Back to lesson"
         onContinue={() => { if (canInteract() && previous.current.finished) rootRef.current?.closest("dialog")?.close(); }} />

@@ -1,5 +1,66 @@
 # Learning experience design system
 
+## Concise mathematical writing
+
+Explore Step 8, **“Two numbers. One vector.”**, is the authoritative mathematical
+writing-style reference for the complete Math workspace and future lessons.
+
+The owner-approved current Math workspace is the reference design for future lessons:
+concise prose, familiar shared figures, centered mathematics and optional proofs. Preserve
+its visual direction without imposing its section count on other mathematical narratives.
+Use bold vector symbols (including **0**) consistently in Math; scalar components remain
+unbolded and directed endpoint notation such as AB retains its arrow. Both expandable
+proofs and keyboard instructions remain essential. “Beyond the plane” introduces numerical
+representations naturally before the Transformer workspace, without adding examples.
+
+- Use short, precise definitions and familiar Explore examples.
+- Let centered equations, step-by-step calculations and the shared interactive figures
+  communicate the mathematics; do not repeat them in long descriptive paragraphs.
+- Introduce definitions, derivations and proofs where the mathematical narrative needs
+  them. Keep the reasoning concise and rigorous; numerical examples are not proofs.
+- Use short conclusions and only useful headings. Avoid long introductions, unnecessary
+  subtitles and independent simulators for individual properties.
+- Organize one continuous interactive textbook naturally, without a fixed section count.
+  Preserve the approved scope, Lovable visual identity, mathematical palette and reusable
+  infrastructure. Keep essential interaction and accessibility instructions clear.
+
+Lesson 01 Math is anchored in the two contextual discoveries: A=(−2,3)→B=(1,1), and
+the three familiar representatives of (−2,3). Do not retell every Explore challenge.
+Present each calculation once: one live difference calculation in the first figure,
+one pair/column equation in the second. General definitions and concise reasoning deepen
+these examples without a catalogue of additional worked cases.
+
+Dragging and local arrow keys replace coordinate-entry panels. Each figure has a visible
+Reset beside Replay; reset restores its original geometry and cancels active interaction
+and animation. Extra example presets are removed. Generalization, reversal and zero remain
+part of the mathematical narrative and use the same figures. The mathematical infrastructure,
+Lovable tokens and animation standard are preserved. The complete Math workspace, including final writing refinements, is owner-approved.
+Native-browser/physical-device/accessibility QA remains pending.
+
+The approved Step 4 copy refinement preserves its title, animated figure, equation,
+mathematical colors and controls. It now contains only an introduction distinguishing
+positions from displacement and a conclusion explaining three units right, two units
+down and component order. The redundant subtitle, intermediate heading and longer
+paragraphs are removed. Step 8 and all animation/geometry remain unchanged. This copy
+amendment supersedes earlier descriptions of Step 4's longer explanation below.
+
+## Math textbook — Task 05
+
+The latest owner direction replaces a mandatory six-section structure with a natural
+mathematical narrative. The implemented continuous textbook starts with familiar Explore
+positions and deepens coordinate differences, signed components, notation, equality,
+reversal and zero before generalizing to real-valued and higher-dimensional representations.
+It preserves the handover's scope and its two principal visualization families.
+
+Essential explanations remain visible; worked calculations and the translation-invariance
+proof use optional native disclosures. Prose and headings share the 640px reading column;
+figures and display equations are centered. No independent simulator per property, assessment,
+score or progress gate is introduced. Meaningful endpoint/component/translation controls
+extend the existing scenes. Reduced motion and interruptions retain complete static geometry.
+Explore behavior is unchanged; its separately approved Step 4 text refinement is included.
+Math is owner-approved and is the reference design for future lessons; Transformer remains pending.
+Earlier “Math pending” and six-section statements below record historical decisions.
+
 ## Current conceptual presentation — Task 04.3
 
 Explore's two v2.2 discoveries now share a textbook reading column: left-aligned

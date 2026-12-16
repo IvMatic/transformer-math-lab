@@ -5,7 +5,22 @@
 **Date:** December 15, 2026\
 **From:** 02 — Mathematics & Curriculum and 03 — UX/UI & Learning Experience\
 **To:** 04 — Software Architecture & Engineering\
-**Status:** Approved source handover with the owner-approved Explore amendments below. Explore implementation and visual review accepted; Math and Transformer implementation remain pending.
+**Status:** Approved source handover with the owner-approved Explore amendments below. Explore and Math implementation and visual review accepted; Transformer implementation remains pending.
+
+---
+
+## Owner Task 05 amendment — Math narrative
+
+The owner authorizes Math as a continuous interactive textbook organized naturally by
+the mathematical narrative, **not forced into exactly six sections**. This supersedes
+the section-count requirements in §§14, 17, 23 and the summary below; the approved
+mathematical scope and two principal shared visualization families remain in force.
+Begin with familiar Explore examples and develop positions/displacement, coordinate
+differences, signed components, pair/column notation, reversal, equality, zero and general
+real-valued/higher-dimensional representations. Do not introduce the excluded later topics.
+Task 05, its final writing and the Explore Step 4 text refinement are owner-approved; Transformer remains pending. Earlier
+pending-Math status statements are checkpoint history. See the
+[current implementation and QA record](learning-architecture.md#math-workspace--task-05).
 
 ---
 

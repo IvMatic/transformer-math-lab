@@ -79,12 +79,20 @@ describe("Group A displacement discovery", () => {
     expect(html).toContain('x1="296" y1="262" x2="160" y2="160"');
     expect(html).not.toContain('<button');
   });
-  it("uses one reading column, concise mathematical sections and one plane with Continue and optional Replay", () => {
+  it("uses the approved concise introduction and conclusion around the unchanged figure and equation", () => {
     const a = illustration(), html = a.html();
-    expect(html).toContain("A vector describes a displacement."); expect(html).toContain("Watch one change of position, described by two components.");
-    expect(html).toContain("Points describe positions.");
-    expect(html).toContain("One arrow, two changes");
-    expect(html).toContain("(3, 0)"); expect(html).toContain("(0, −2)"); expect(html).toContain("(3, −2)");
+    expect(html).toContain("A vector describes a displacement.");
+    const paragraphs = nodes(a.tree(), "p").map(p => renderToStaticMarkup(<p>{p.children}</p>).replace(/<[^>]*>/g, ""));
+    expect(paragraphs).toEqual([
+      "Points describe positions. A displacement vector describes the change from one position to another.",
+      "The vector describes a displacement of three units right and two units down. The first component represents horizontal change, and the second represents vertical change.",
+    ]);
+    expect(nodes(a.tree(), "h4")).toHaveLength(0);
+    expect(html).not.toContain('explore-activity-hint');
+    expect(html).not.toContain("One arrow, two changes");
+    expect(nodes(a.tree(), "span").filter(p => p.className === "group-b-horizontal-value").map(p => p.children)).toEqual(["three units right", "horizontal change"]);
+    expect(nodes(a.tree(), "span").filter(p => p.className === "group-b-vertical-value").map(p => p.children)).toEqual(["two units down", "vertical change"]);
+    expect(html).toContain('\\overrightarrow{AB}=(3,-2)');
     expect(nodes(a.tree(), "svg")).toHaveLength(1);
     expect(nodes(a.tree(), "button").map(b => b.children)).toEqual(["Replay", "Continue"]);
     for (const text of ['aria-pressed', 'Start over', 'Play', 'type="range"', 'type="number"']) expect(html).not.toContain(text);

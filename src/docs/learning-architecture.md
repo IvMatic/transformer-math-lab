@@ -1,5 +1,66 @@
 # Learning architecture
 
+## Math workspace — Task 05
+
+Task 05 authorizes Lesson 01 Math and supersedes the exact-six-section constraint.
+One continuous, naturally ordered textbook develops positions/displacement, coordinate
+differences, signed components, pair/column notation, equality/translation invariance,
+reversal, zero, real values and higher-dimensional representations. It retains the
+approved scope: no general vector operations, norms or later-lesson activities.
+The owner’s subsequent simplification anchors the narrative in the two Explore discoveries,
+not every Explore challenge. Each worked result is presented once. Essential definitions
+remain visible; optional details contain concise reasoning. There is no assessment, game
+progression, reward or completion gate.
+
+`VectorMathWorkspace` is lesson content in a new optional `LearningWorkspace.math` slot.
+The existing coordinator passes this slot through without changing any Explore reducer,
+activity, timing or progression. Math stays mounted on Close/Back/Escape, preserving its
+figure state. The existing native dialogs retain focus containment/restoration; no routes
+or global navigation change. Transformer remains an empty workspace.
+
+Only two principal figures are used. `PositionMathFigure` composes the existing pure
+`positionDisplacementScene`/`PositionDisplacementFigure`: editable A/B, live finish-minus-start
+calculation and swapped positions. Coincident endpoints are explored by moving A/B together.
+`EquivalentMathFigure` extends `equivalentDisplacementScene`/`EquivalentDisplacementFigure`
+with optional components/starting positions. It begins with the exact Step 7 representatives;
+one timeline moves them together. Editing B1 changes all three vectors; moving A3 translates
+only that representative without changing its components. Both figures have visible Replay
+and Reset buttons. Reset restores the complete original example and cancels capture/playback.
+The owner removed numeric panels and extra example presets; the unused input parser was
+removed while its independent mathematical scene tests were retained in the scene suite.
+Existing no-argument Explore geometry and presentation remain unchanged.
+
+Dragging uses `useCoordinateDrag`'s native SVG pointermove path, capture and coordinate
+transforms; local arrow-key handles provide keyboard alternatives to dragging.
+First-figure positions use half-unit steps within −5…5; second-figure components and editable
+third start use half-unit steps within −3…3. Every endpoint fits the existing equal-scale
+[−6,6]² plane. These bounds/steps are explicit interface policies, not mathematical restrictions.
+There are no coordinate-entry fields. The first figure has one live difference calculation;
+the second has one pair/column equation. Static duplicate calculations have been removed.
+
+Replay composes the existing `useExploreReveal`/`useAnimationPlayback` adapters: no new clock
+or controller, constant 4.0 units/second and linear interpolation. Geometry is complete on SSR
+and at rest. Editing/reset cancels replay and capture; closing, hidden/inert ancestors,
+document visibility and reduced motion settle replay to the full result without automatic
+resume. Essential understanding never depends on watching animation.
+
+The owner approved Math and the Explore Step 4 text refinement. This checkpoint preserves
+Explore geometry, controls, animation speed and all eight progression steps; Step 4 changes
+only the approved prose/subtitle. Transformer remains unimplemented.
+
+Final automated verification passed: **1,800 tests across 63 files** and the production
+build. Coverage includes both mathematical families, live geometry, translation/reversal,
+zero/fractional values, Reset/Replay, keyboard contracts, lifecycle cancellation, both proofs,
+notation, SSR content and the eight-step Explore regression suite.
+
+Automated mathematical/SSR/mocked interaction
+coverage and the verification report do not certify native hydration, Safari touch/capture,
+keyboard focus, actual labels/typography, zoom, forced colors, VoiceOver or system reduced
+motion. Check those on desktop/iPad/iPhone, including Close/reopen during replay/drag and
+Math↔Explore switching. Formal contrast/WCAG acceptance and the existing Movement touch-only
+non-dragging alternative remain outstanding. Historical status statements below describe
+earlier checkpoints, not the current Math implementation.
+
 ## Explore v2.2 final checkpoint
 
 The owner approved the complete eight-step Explore experience, including both

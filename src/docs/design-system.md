@@ -1,5 +1,24 @@
 # Design system
 
+## Math presentation — Task 05
+
+Math now uses Lovable Study's continuous 640px reading column, 24px/32px semibold
+section headings, 16px body at 1.625 line-height, restrained separating rules and native
+expandable depth. Figure captions/control explanations use 14px text. All prose shares
+the main column; equations and the two 360px maximum figures are centered. Equations may
+scroll horizontally without widening the page; the textbook scrolls naturally vertically.
+Visible Replay/Reset controls use the existing flat button style and 44px minimum heights.
+
+No interface or mathematical tokens change. Blue arrows, orange endpoints, teal horizontal
+and violet vertical components preserve Explore continuity; magenta identifies reversal
+notation, with explicit signs/text as well. Focused mathematical handles have a local dashed
+neutral stroke and forced-colors equivalent; only their hit areas suppress touch scrolling.
+Keyboard handles supplement dragging. Per owner direction, coordinate-entry panels and extra
+example presets are removed; each figure exposes Reset beside Replay. Half-unit manipulation does not limit
+the definition of a real vector. Math awaits native responsive/zoom/focus, graphical/text
+contrast, forced-colors and assistive-technology review. Transformer remains empty.
+Earlier pending-Math statements below describe prior checkpoints.
+
 ## Current direction — Lovable interface and v2.2 mathematics
 
 The [December 15 consolidated handover v2.2](lesson-01-handover-v2.2.md) is the

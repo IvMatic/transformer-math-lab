@@ -1,4 +1,4 @@
-import { useMemo, type KeyboardEvent } from "react";
+import { useMemo, type KeyboardEvent, type ReactNode, type SVGProps } from "react";
 import katex from "katex";
 import { mathToSvg, type CartesianConfig } from "../../../lib/math/coordinates";
 import { displacementBetween, displacementReveal } from "../../../lib/math/displacement";
@@ -26,18 +26,19 @@ export const pair = (v: Readonly<Vector2>) => `(${v.x}, ${v.y})`;
 
 export const SIGNED_CANDIDATE_CLASSES = ["group-b-vector-one", "group-b-vector-two", "group-b-vector-three", "group-b-vector-four"] as const;
 
-export function VectorNotation({ vector, colored = false }: { vector: Readonly<Vector2>; colored?: boolean }) {
+export function VectorNotation({ vector, colored = false, bold = false }: { vector: Readonly<Vector2>; colored?: boolean; bold?: boolean }) {
   const html = useMemo(() => {
     displacementBetween(ORIGIN, vector);
     const component = (value: number, name: string) => colored ? String.raw`\htmlClass{${name}}{${value > 0 ? "+" : ""}${value}}` : String(value);
     const x = component(vector.x, "group-b-horizontal-value"), y = component(vector.y, "group-b-vertical-value");
-    return katex.renderToString(String.raw`\vec v=(${x},${y})=\begin{pmatrix}${x}\\${y}\end{pmatrix}`, {
+    const symbol = bold ? String.raw`\mathbf{v}` : String.raw`\vec v`;
+    return katex.renderToString(String.raw`${symbol}=(${x},${y})=\begin{pmatrix}${x}\\${y}\end{pmatrix}`, {
       output: "htmlAndMathml", throwOnError: true, strict: "ignore",
       // Only our two literal classes on finite numeric components are trusted.
       // No user-authored TeX, HTML, styles, links or arbitrary class names enter here.
       trust: context => context.command === "\\htmlClass" && (context.class === "group-b-horizontal-value" || context.class === "group-b-vertical-value"),
     });
-  }, [vector.x, vector.y, colored]);
+  }, [vector.x, vector.y, colored, bold]);
   return <div className="group-b-notation" dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
@@ -256,7 +257,7 @@ function endpointsCoincide(a: Readonly<Vector2>, b: Readonly<Vector2>) { return 
 
 /** The concise Explore view of the same family. All three representatives share
  * one supplied scene position; labels reserve final arrows, so they do not drift. */
-export function EquivalentDisplacementFigure({ scene }: { scene: ReturnType<typeof equivalentDisplacementScene> }) {
+export function EquivalentDisplacementFigure({ scene, svgProps, children, showComponents = false }: { scene: ReturnType<typeof equivalentDisplacementScene>; svgProps?: SVGProps<SVGSVGElement>; children?: ReactNode; showComponents?: boolean }) {
   const plane = DISPLACEMENT_PLANE, coordinates = plane.coordinates;
   const endpoints = scene.representatives.flatMap((p, i) => [
     { id: `A${i + 1}`, position: p.start, destination: false },
@@ -269,10 +270,12 @@ export function EquivalentDisplacementFigure({ scene }: { scene: ReturnType<type
     arrows: [...axes.arrows, ...scene.representatives.map(p => ({ start: mathToSvg(p.start, coordinates), end: mathToSvg(p.target, coordinates), strokeWidth: 3, headLength: 13, headWidth: 13 }))],
   });
   return <svg className="free-vector-concept-figure discover-cartesian-field group-b-field" viewBox="0 0 456 456" preserveAspectRatio="xMidYMid meet" role="img"
-    aria-label={`Three points move simultaneously by (−2, 3): ${scene.representatives.map((p, i) => `A${i + 1} ${pair(p.start)} to B${i + 1} ${pair(p.target)}`).join('; ')}. All three blue arrows represent the same free vector. B3 is the origin.`}>
+    aria-label={`Three points move simultaneously by ${pair(scene.vector).replaceAll("-", "−")}: ${scene.representatives.map((p, i) => `A${i + 1} ${pair(p.start)} to B${i + 1} ${pair(p.target)}`).join('; ')}. All three blue arrows represent the same free vector.${scene.representatives[2].target.x === 0 && scene.representatives[2].target.y === 0 ? " B3 is the origin." : ""}`} {...svgProps}>
     <CartesianPlane {...plane} showAxisArrowheads />
+    {showComponents && <ComponentGuides scene={componentConstructionScene(scene.representatives[0].start, scene.representatives[0].arrow.vector, 1)} coordinates={coordinates} colored />}
     {endpoints.map(p => <g key={p.id} className={p.destination ? "discover-destination" : "discover-initial"}><PointMarker position={p.position} coordinates={coordinates} color={p.destination ? "horizontal" : "inherit"} radius={p.destination ? 14 : 6} label={p.id} labelPosition={labels.find(l => l.id === p.id)!.position} /></g>)}
     {scene.position > 0 && scene.representatives.map((p, i) => <VectorArrow key={i} start={p.arrow.start} vector={p.arrow.vector} coordinates={coordinates} />)}
     {scene.representatives.map((p, i) => <PointMarker key={i} position={p.point} coordinates={coordinates} radius={4} outlined />)}
+    {children}
   </svg>;
 }

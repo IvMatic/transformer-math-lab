@@ -1,0 +1,40 @@
+/* Lovable Study: continuous 640px textbook, restrained rules and optional depth.
+   Scoped to Math; frozen Explore dimensions and controls are untouched. */
+[data-workspace="math"] .learning-workspace-inner { width: min(100%, calc(var(--reading-width) + 3rem)); padding-inline: 1.5rem; gap: 1.5rem; }
+[data-workspace="math"] .learning-workspace-header h2 { font-size: 1rem; line-height: 1.5rem; font-weight: 500; }
+.vector-math-textbook { width: 100%; max-width: var(--reading-width); margin-inline: auto; line-height: 1.625; }
+.vector-math-textbook h3 { margin: 0 0 0.75rem; font-size: 1.5rem; line-height: 2rem; font-weight: 600; }
+.vector-math-textbook p { margin: 0 0 1rem; }
+.vector-math-textbook > section { padding-block: 3.5rem; border-top: 1px solid var(--color-border); }
+.math-book-introduction { padding: 1rem 0 2.5rem; }
+.math-equation { max-width: 100%; overflow-x: auto; padding-block: 0.25rem; text-align: center; }
+.math-equation .katex-display { margin: 0.75rem 0; }
+.math-equation .katex { font-size: 1.12em; }
+.math-interactive-figure { margin: 1.5rem 0; min-width: 0; }
+.math-interactive-figure figure { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; margin: 0; }
+.math-interactive-figure .free-vector-concept-figure { width: min(360px, 100%); }
+.math-interactive-figure figcaption { width: 100%; text-align: left; color: var(--color-muted); font-size: 0.875rem; line-height: 1.625; }
+.math-interactive-figure .position-displacement-notation { width: 100%; }
+.math-interactive-figure .position-displacement-notation[aria-hidden="true"] { display: none; }
+.math-figure-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-block: 1rem; }
+.math-figure-actions button { min-height: var(--touch-target); padding: 0.5rem 0.75rem; background: transparent; color: var(--color-muted); font: inherit; font-size: 0.875rem; border: 0; }
+.math-figure-actions button:hover { color: var(--color-text); background: var(--color-accent); }
+.math-depth { margin-block: 1rem; padding-block: 0.75rem; border-block: 1px solid var(--color-border); }
+.math-depth > summary { min-height: var(--touch-target); display: list-item; padding-block: 0.5rem; font-weight: 500; cursor: pointer; }
+.math-depth > summary::marker { color: var(--color-muted); }
+.math-depth[open] > summary { margin-bottom: 0.75rem; }
+.math-depth > p { font-size: 0.875rem; }
+.math-point-handle { fill: transparent; stroke: transparent; cursor: grab; touch-action: none; }
+.math-point-handle:active { cursor: grabbing; }
+.math-point-handle:focus-visible { stroke: var(--color-text); stroke-width: 2; stroke-dasharray: 4 3; }
+.math-live-result { margin-top: 1rem !important; color: var(--color-muted); font-size: 0.875rem; }
+.math-horizontal-text { color: var(--math-teal); }
+.math-vertical-text { color: var(--math-violet); }
+.math-reverse-text { color: var(--math-magenta); }
+@media (max-width: 400px) {
+  .vector-math-textbook > section { padding-block: 2.5rem; }
+}
+@media (forced-colors: active) {
+  .math-point-handle:focus-visible { stroke: Highlight; }
+  .math-horizontal-text, .math-vertical-text, .math-reverse-text { color: CanvasText; }
+}

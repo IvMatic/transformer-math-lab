@@ -29,14 +29,17 @@ const EQUIVALENT_DISPLACEMENTS: readonly { readonly start: Readonly<Vector2>; re
 
 /** One simultaneous displacement, independent of presentation and progression.
  * Finite progress clamps to [0,1]; all points use the same normalized position. */
-export function equivalentDisplacementScene(position: number) {
+export function equivalentDisplacementScene(position: number, options?: {
+  readonly vector: Readonly<Vector2>;
+  readonly starts?: readonly [Readonly<Vector2>, Readonly<Vector2>, Readonly<Vector2>];
+}) {
   if (!Number.isFinite(position)) throw new RangeError("Scene progress must be finite.");
   const u = clampCoordinate(position, 0, 1);
   return {
     position: u,
-    vector: displacementBetween(EQUIVALENT_DISPLACEMENTS[0].start, EQUIVALENT_DISPLACEMENTS[0].end),
-    representatives: EQUIVALENT_DISPLACEMENTS.map(p => {
-      const start = { ...p.start }, target = { ...p.end };
+    vector: options ? { ...options.vector } : displacementBetween(EQUIVALENT_DISPLACEMENTS[0].start, EQUIVALENT_DISPLACEMENTS[0].end),
+    representatives: EQUIVALENT_DISPLACEMENTS.map((p, i) => {
+      const start = { ...(options?.starts?.[i] ?? p.start) }, target = options ? addVectors(start, options.vector) : { ...p.end };
       const arrow = displacementReveal(start, target, u);
       return { start, target, arrow, point: { ...arrow.end } };
     }),
