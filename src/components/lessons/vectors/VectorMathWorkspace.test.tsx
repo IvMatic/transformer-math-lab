@@ -14,12 +14,14 @@ describe("Continuous Lesson 01 Math textbook", () => {
     expect(html.match(/<details class="math-depth">/g)).toHaveLength(2);
     expect(html).toContain("Why finish minus start?");
     expect(html).toContain("Why does the starting position not matter?");
-    expect(html).toContain("projection");
     expect(html).toContain("Displacement is one interpretation");
-    expect(html).toContain("Transformers use high-dimensional vectors to represent token information");
+    expect(html).toContain("vectors also represent tokens and other model states");
+    expect(html).toContain("Vectors can also have complex components");
+    expect(html).toContain("In this course, we primarily work with real vectors");
+    expect(html).toContain(String.raw`\mathbb{C}^n`);
     expect(html).not.toContain("katex-error");
     expect(html).toContain('encoding="application/x-tex"');
-    for (const tex of [String.raw`\overrightarrow{AB}=(x_B-x_A,\;y_B-y_A)`, String.raw`\Delta x=x_B-x_A`, String.raw`\Delta y=y_B-y_A`, String.raw`(x_B+s)-(x_A+s)`, String.raw`=-\overrightarrow{AB}`, String.raw`\mathbf{0}=(0,0)`, String.raw`\in\mathbb R^n`]) expect(html).toContain(tex);
+    for (const tex of [String.raw`\overrightarrow{AB}=(x_B-x_A,\;y_B-y_A)`, String.raw`\Delta x=x_B-x_A`, String.raw`\Delta y=y_B-y_A`, String.raw`(x_B+s)-(x_A+s)`, String.raw`=-\overrightarrow{AB}`, String.raw`\mathbf{0}=(0,0)`, String.raw`\mathbf{v}=\begin{pmatrix}v_1\\\vdots\\v_n\end{pmatrix}\in\mathbb{R}^n`]) expect(html).toContain(tex);
     // Exactly one live worked calculation; no repeated numerical examples below it.
     expect(html.split(String.raw`\overrightarrow{AB}=(1-(-2),\;1-3)=(3,-2)`)).toHaveLength(2);
     for (const obsolete of ["Recall the first movement", "Explore’s horizontal and vertical examples", "Three equal displacements", "Fractional (1.5, −0.5)"]) expect(html).not.toContain(obsolete);

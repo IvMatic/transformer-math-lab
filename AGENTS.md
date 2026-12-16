@@ -9,7 +9,7 @@ Long-term objectives include university-level mathematical education, interactiv
 ## Project scope
 
 - The active `site/` application is the sole source of truth.
-- Explore v2.2, its simplified Step 8 and final 4.0-unit/second mathematical speed are owner-approved and frozen. Preserve the approved design/functionality; further refinements require subsequent owner authorization. Task 05 implements Math as a continuous textbook around the two shared figures; Math is owner-approved, including its final writing refinements. Transformer remains empty. Task 05 supersedes the older exact-six-section requirement: follow the mathematical narrative naturally while preserving its scope. See the [Math implementation and QA record](src/docs/learning-architecture.md#math-workspace--task-05) and [Explore checkpoint](src/docs/learning-architecture.md#explore-v22-final-checkpoint).
+- Explore v2.2, its simplified Step 8 and final 4.0-unit/second mathematical speed are owner-approved and frozen. Preserve the approved design/functionality; further refinements require subsequent owner authorization. Task 05 implements Math as a continuous textbook around the two shared figures. Math's content, design and functionality are mathematically and visually owner-approved and frozen, including the corrected real/complex coordinate-vector explanation. Further Math changes require explicit owner authorization. Transformer remains empty. Task 05 supersedes the older exact-six-section requirement: follow the mathematical narrative naturally while preserving its scope. See the [Math implementation and QA record](src/docs/learning-architecture.md#math-workspace--task-05) and [Explore checkpoint](src/docs/learning-architecture.md#explore-v22-final-checkpoint).
 - Do not inspect, recover, merge or copy historical backup directories unless explicitly requested.
 - Preserve the existing Astro, React, TypeScript, MDX, CSS and KaTeX architecture.
 - Do not introduce dependencies, frameworks or major architectural changes without approval.
@@ -26,6 +26,24 @@ Long-term objectives include university-level mathematical education, interactiv
 - Prefer small, reusable components where actual requirements justify them; avoid premature abstractions and unnecessary complexity.
 - Preserve existing functionality unless a change is explicitly approved.
 - Explain significant architectural decisions and trade-offs.
+
+## Mathematical and Scientific Accuracy
+
+Mathematical correctness takes precedence over visual simplicity, implementation convenience and educational brevity.
+
+Simplify explanations, never mathematical truth.
+
+Clearly distinguish general mathematical definitions from special cases. State relevant assumptions, domains, fields and conditions.
+
+Verify all definitions, equations, derivations, proofs, numerical examples and visualizations before implementation and acceptance.
+
+Distinguish established scientific results from hypotheses and educational simplifications in the Transformer workspace.
+
+Every lesson must undergo a mathematical accuracy review in addition to engineering and visual verification.
+
+Maintain university-level mathematical rigor through concise, accessible explanations.
+
+Shared policy: [Mathematical and Scientific Accuracy](src/docs/learning-experience-design-system.md#mathematical-and-scientific-accuracy).
 
 ## Mathematical standards
 
@@ -95,7 +113,7 @@ features or educational content.
 1. Plan: inspect relevant active files and dependencies; state assumptions and obtain approval for the implementation sequence.
 2. Design: follow the approved structure and identify the smallest implementation.
 3. Engineer and Build: implement only the authorized scope, preserving reusable mathematics and engineering.
-4. Review and Test: review the complete changes, run appropriate tests/build/checks and report actual results and limitations.
+4. Review and Test: conduct a mathematical accuracy review alongside engineering and visual verification, run appropriate tests/build/checks and report actual results and limitations.
 5. Save only with explicit authorization. Stop for owner review before further development or scope expansion.
 
 Use existing validation commands where applicable:

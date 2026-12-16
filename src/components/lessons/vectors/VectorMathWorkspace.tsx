@@ -51,11 +51,12 @@ export default function VectorMathWorkspace() {
 
     <section aria-labelledby="vector-math-general">
       <h3 id="vector-math-general">Beyond the plane</h3>
-      <p>A <strong>scalar</strong> is a real number. A real coordinate vector is an ordered collection of scalars.</p>
-      <p>Real coordinate pairs form <Symbol tex={String.raw`\mathbb R^2`} />. With n real components:</p>
-      <Equation tex={String.raw`\mathbf{v}=(v_1,\ldots,v_n)=\begin{pmatrix}v_1\\\vdots\\v_n\end{pmatrix}\in\mathbb R^n,\qquad v_i\in\mathbb R.`} />
-      <p>The positive integer n gives the <strong>dimension</strong>; i identifies a component.</p>
-      <p>Displacement is one interpretation. Transformers use high-dimensional vectors to represent token information. A two-coordinate <strong>projection</strong> omits the remaining components.</p>
+      <p>A coordinate vector is an ordered collection of scalars called <strong>components</strong>.</p>
+      <p>In real coordinate spaces, these components are real numbers:</p>
+      <Equation tex={String.raw`\mathbf{v}=\begin{pmatrix}v_1\\\vdots\\v_n\end{pmatrix}\in\mathbb{R}^n`} />
+      <p>The number of components determines the dimension (<Symbol tex="n" />).</p>
+      <p>Vectors can also have complex components, forming the space <Symbol tex={String.raw`\mathbb{C}^n`} />. In this course, we primarily work with real vectors.</p>
+      <p>Displacement is one interpretation of a vector. In Transformers, vectors also represent tokens and other model states.</p>
     </section>
   </article>;
 }

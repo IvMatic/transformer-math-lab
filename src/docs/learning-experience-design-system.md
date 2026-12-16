@@ -1,5 +1,26 @@
 # Learning experience design system
 
+## Mathematical and Scientific Accuracy
+
+Mathematical correctness takes precedence over visual simplicity, implementation
+convenience and educational brevity.
+
+Simplify explanations, never mathematical truth.
+
+Clearly distinguish general mathematical definitions from special cases. State
+relevant assumptions, domains, fields and conditions.
+
+Verify all definitions, equations, derivations, proofs, numerical examples and
+visualizations before implementation and acceptance.
+
+Distinguish established scientific results from hypotheses and educational
+simplifications in the Transformer workspace.
+
+Every lesson must undergo a mathematical accuracy review in addition to engineering
+and visual verification.
+
+Maintain university-level mathematical rigor through concise, accessible explanations.
+
 ## Concise mathematical writing
 
 Explore Step 8, **“Two numbers. One vector.”**, is the authoritative mathematical
@@ -8,6 +29,10 @@ writing-style reference for the complete Math workspace and future lessons.
 The owner-approved current Math workspace is the reference design for future lessons:
 concise prose, familiar shared figures, centered mathematics and optional proofs. Preserve
 its visual direction without imposing its section count on other mathematical narratives.
+Its complete content, design and functionality are mathematically and visually approved
+and frozen, including the corrected distinction between real and complex coordinate vectors.
+Further Math refinements require explicit owner authorization. This approval does not
+replace the separately pending physical-device and accessibility QA.
 Use bold vector symbols (including **0**) consistently in Math; scalar components remain
 unbolded and directed endpoint notation such as AB retains its arrow. Both expandable
 proofs and keyboard instructions remain essential. “Beyond the plane” introduces numerical
