@@ -5,7 +5,27 @@
 **Date:** December 15, 2026\
 **From:** 02 — Mathematics & Curriculum and 03 — UX/UI & Learning Experience\
 **To:** 04 — Software Architecture & Engineering\
-**Status:** Approved source handover with the owner-approved Explore amendments below. Explore and Math implementation and visual review accepted; Transformer implementation remains pending.
+**Status:** Approved source handover with the owner-approved amendments below. Explore and Math implementation and visual review accepted; Task 06.2 Transformer implementation awaits owner visual/browser acceptance.
+
+---
+
+## Owner Task 06.2 implementation record
+
+Subsequent Task 06.3 makes the approved production Explore/Math presentation authoritative
+for Transformer. One connected scientific narrative reuses its exact styles/components.
+Principal vector notation and signed bars are blue; violet-positive/slate-negative is
+retained for heatmaps/legends. One selected-token heatmap replaces duplicate token rows;
+exact component inspection and all approved data/dimensions are preserved. See the
+[refinement record](learning-architecture.md#transformer-refinement--task-063).
+This supersedes conflicting presentation choices below; visual acceptance remains pending.
+
+The Transformer workspace now implements the three scientific themes and approved synthetic
+dataset in §19, with dimensions 6/32/128/768, one shared token choice, signed component
+inspection and independent deterministic larger examples. Scientific presentation follows
+Lovable `f1d1664e83295679819721be1f615f971993bd4d`; its provisional data and scientific
+claims do not override this curriculum. Explore and Math are unchanged. See the
+[implementation and pending QA record](learning-architecture.md#transformer-workspace--task-062).
+This is implementation status, not owner visual approval or accessibility acceptance.
 
 ---
 
@@ -18,7 +38,7 @@ mathematical scope and two principal shared visualization families remain in for
 Begin with familiar Explore examples and develop positions/displacement, coordinate
 differences, signed components, pair/column notation, reversal, equality, zero and general
 real-valued/higher-dimensional representations. Do not introduce the excluded later topics.
-Task 05, its final writing and the Explore Step 4 text refinement are owner-approved; Transformer remains pending. Earlier
+Task 05, its final writing and the Explore Step 4 text refinement are owner-approved; Transformer was pending at that checkpoint. Earlier
 pending-Math status statements are checkpoint history. See the
 [current implementation and QA record](learning-architecture.md#math-workspace--task-05).
 

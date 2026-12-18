@@ -143,6 +143,18 @@ describe("Empty learning workspace structure", () => {
   it.each(['Math', 'Transformer'])('returns from %s with Back', title => {
     const w = workspace(); w.click(title); w.click('Back'); expect(w.active).toBeNull();
   });
+  it('keeps supplied Transformer content mounted through Close, Escape and Back', () => {
+    const content = <article aria-label="Scientific fixture">Synthetic token reference</article>;
+    const w = workspace(true, { transformer: content });
+    const body = () => nodes(w.tree(), 'dialog')[2].children;
+    expect(nodes(body(), 'article')[0]['aria-label']).toBe('Scientific fixture');
+    w.click('Transformer'); w.escape(); expect(w.active).toBeNull();
+    expect(nodes(body(), 'article')[0]).toBe(content.props);
+    w.click('Transformer'); w.click('Back'); expect(w.active).toBeNull();
+    w.click('Transformer'); w.click('Close'); expect(w.active).toBeNull();
+    expect(nodes(body(), 'article')[0]).toBe(content.props);
+    expect(w.entries[2].focus).toHaveBeenCalled(); w.unmount();
+  });
   it('uses zero progress and inactive navigation rather than inventing an Explore activity', () => {
     const w = workspace(); w.click('Explore');
     expect(nodes(w.tree(), 'progress')[0]).toMatchObject({ value: 0, max: 1 });

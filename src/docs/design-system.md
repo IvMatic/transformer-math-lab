@@ -1,5 +1,63 @@
 # Design system
 
+## Production-consistent Transformer — Task 06.3
+
+The approved production Explore and Math workspaces govern Transformer presentation.
+Task 06.3 supersedes the earlier independent 720px/28px/17px scientific styling below.
+Reuse **the actual** `vector-math-textbook`, `math-book-introduction`, `math-equation`,
+`math-interactive-figure`, `math-figure-actions` and `math-depth` classes from
+`VectorMathWorkspace.css`. The reading column is `--reading-width` (640px), body type
+inherits the production 16px/1.625, and headings use Math's 24px/32px semibold style.
+Section spacing, captions, native disclosures and action styling are the same rules,
+not approximations. The Transformer container mirrors Math's existing gutters/header.
+Native choice buttons are `ExploreChoiceTile`, preserving its surfaces, radius, 44px
+minimum targets, blue inset selection and focus states. Local CSS covers only scientific
+tables, bars, heatmap/legend and indexed input. Explore/Math styles are not modified.
+
+Use blue for principal notation, component bars and selected component values. The former
+pink appearance was the violet-positive token applied broadly to mathematical text and
+figures, not a new magenta interface token. Violet/slate now distinguish positive/negative
+**heatmap cells and legend swatches only**; zero remains neutral and outlined. The full
+six-color palette is preserved. Numeric signs, baseline direction, underlining, indices
+and exact readouts supplement color. No mathematical color decorates unrelated controls.
+
+One token selector and one selected-token heatmap replace duplicate row selectors.
+Six-dimensional component buttons also inspect six-dimensional heatmap cells; an indexed
+field is shown for larger vectors where it is necessary. Three concise linked subsections
+share one synthetic-data notice and one disclosure each for Maths, Science and Data.
+Visual/browser, contrast, forced-colors and assistive-technology review remain pending.
+
+## Transformer scientific presentation — Task 06.2
+
+Historical first implementation: Task 06.3 above supersedes its presentation choices.
+
+The scientific interior follows Lovable `f1d1664e83295679819721be1f615f971993bd4d`,
+especially `TransformerLab.tsx` and `Study.tsx`; the interface outside it and the
+owner-approved Explore/Math screens are unchanged. Implementation awaits owner visual
+and physical-browser acceptance. Older empty-workspace statements below are history.
+
+Use the existing light theme: a maximum 720px reading column plus responsive gutters,
+28px semibold scientific questions, 17px/1.7 desktop prose (16px on small screens),
+360px mathematical figures and restrained hairline section separation. Native disclosure
+rows provide The Maths, The Science and About the Data. Token and dimension tiles use
+44px minimum targets, mono labels, existing card surfaces and blue inset selection.
+Native focus indicators remain visible. There is no global harmonization or dark mode.
+
+The approved six-color mathematical palette is reused without new tokens: signed data
+uses `--math-violet` positive, `--math-slate` negative and neutral outlined zero. Signed
+numbers, index labels, underlining and explicit sign text prevent color-only inspection.
+Every heatmap cell uses opacity `0.15 + 0.85 × |value|` for nonzero values in [−1,1];
+zero is unfilled. The seven numerical legend samples use the identical scale. Low-opacity
+cells are visual summaries; exact numerical inspection remains available for every cell.
+Forced-colors rules preserve selected/zero outlines and numerical alternatives, without
+claiming verified contrast or intensity differentiation in that environment.
+
+At 768 dimensions, each token wraps into 24 rows of 32 cells rather than compressing
+768 cells into one strip. Native indexed controls supplement small pointer targets.
+The six-dimensional table and equations allow local horizontal scrolling where needed;
+the scientific page allows natural vertical scrolling. Actual responsive/zoom rendering,
+graphical/text contrast, forced colors, VoiceOver and physical-device input remain pending.
+
 ## Math presentation — Task 05
 
 Math now uses Lovable Study's continuous 640px reading column, 24px/32px semibold
@@ -16,7 +74,7 @@ neutral stroke and forced-colors equivalent; only their hit areas suppress touch
 Keyboard handles supplement dragging. Per owner direction, coordinate-entry panels and extra
 example presets are removed; each figure exposes Reset beside Replay. Half-unit manipulation does not limit
 the definition of a real vector. Math awaits native responsive/zoom/focus, graphical/text
-contrast, forced-colors and assistive-technology review. Transformer remains empty.
+contrast, forced-colors and assistive-technology review. Transformer is implemented for review above.
 Earlier pending-Math statements below describe prior checkpoints.
 
 ## Current direction — Lovable interface and v2.2 mathematics

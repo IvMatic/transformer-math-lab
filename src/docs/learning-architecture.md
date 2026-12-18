@@ -1,5 +1,110 @@
 # Learning architecture
 
+## Transformer refinement — Task 06.3
+
+Implemented for owner visual review. The approved **production Explore and Math** are
+now the authoritative presentation reference. This supersedes Task 06.2's standalone
+Transformer typography, color application, repeated controls and optional-depth layout.
+Its pure dataset, deterministic generation, native workspace composition and indexed
+inspection remain preserved. Explore and Math source and behavior are unchanged.
+
+The page develops one idea: a real coordinate vector can represent information as well
+as displacement. Token lookup introduces the selected six-component vector; bars inspect
+the same ordered values; a heatmap connects these to higher dimensions. All examples
+stay inside Lesson 01's ordered/signed components, equality and real coordinate spaces.
+The three themes are linked subsections, not independent experiments or learning modes.
+
+`VectorTransformerWorkspace` imports the existing `VectorMathWorkspace.css` and uses
+its actual textbook, introduction, equation, figure/action and disclosure classes.
+Native token/component/dimension buttons are the existing `ExploreChoiceTile` component.
+Only data-table, SVG and indexed-field presentation remains local; no new shared
+framework or global harmonization is introduced. Existing Close/Back/Escape and retained
+state behavior are unchanged.
+
+One token selector controls lookup, bars and the **single selected-token heatmap**.
+The heatmap no longer repeats three token buttons/rows. At six dimensions, component
+buttons already provide the accessible alternative to clicking bars/cells; the redundant
+indexed field is omitted. At 32/128/768 dimensions, the exact indexed field and Previous/Next
+controls expose every cell. Signed scalar outputs, neutral zero outlines, selected
+underlining and live announcements remain. The Maths, The Science and About the Data
+each appear once as native Math-style disclosures. Synthetic provenance is stated
+once in the introduction, with generation details in About the Data.
+
+Pink prominence came from applying `--math-violet` to positive entries throughout the
+lookup table, vector notation, bars and heatmap; `--math-magenta` was not used there.
+Principal vector notation and bars now use existing learner blue. Violet positive and
+slate negative remain a meaningful signed-heatmap distinction only, with the same
+numeric legend/opacity scale. No palette tokens, scientific data or calculations change.
+
+Targeted tests cover exact data, signed geometry, every heatmap coordinate, shared
+selection/inspection, input validation, state retention and existing Explore/Math
+composition. SSR checks verify reuse of production classes/components and removal of
+duplicate controls. Native responsive rendering, contrast, keyboard focus, touch,
+VoiceOver and forced-colors acceptance still require browser/device review. No visual
+approval or formal accessibility compliance is claimed by this implementation record.
+Task 06.3 targeted verification passed: **57 tests across five files**, production build,
+tracked/untracked whitespace and changed-document local links. The full suite was not
+rerun for this refinement. Browser automation was unavailable.
+
+## Transformer workspace — Task 06.2
+
+Initial implementation record (presentation superseded by Task 06.3 above): one continuous scientific page with three connected
+themes, using Lovable `f1d1664e83295679819721be1f615f971993bd4d` (`TransformerLab.tsx`
+and `Study.tsx`) for scientific presentation. This record supersedes historical empty or
+pending-Transformer implementation statements below; it does not certify browser parity,
+accessibility acceptance or whole-lesson mastery. Explore and Math remain frozen.
+
+`VectorTransformerWorkspace` fills an optional `LearningWorkspace.transformer` slot,
+passed through the existing lesson coordinator. Native dialogs, Close/Back/Escape,
+focus containment/restoration and mounted-state retention are unchanged. No new routes,
+framework, dependency, reward, persistence or model execution are introduced.
+
+One lesson-local selection owns the token ID, dimension and inspected component indices.
+Choosing a token anywhere synchronizes all three themes. The six-dimensional table,
+column-vector equation, signed bars and heatmap share the approved cat/dog/tree data
+and component selection. Larger heatmaps retain a separate valid component index;
+dimension changes reset out-of-range indices. Hidden, closed, detached and document-hidden
+references reject interaction callbacks. No playback or asynchronous update is introduced.
+
+`src/lib/math/syntheticEmbeddings.ts` separates readonly teaching data, keyed lookup,
+dimension validation, deterministic generation, sign/formatting, magnitude opacity and
+row-major layout from rendering. IDs 12, 18 and 25 are vocabulary keys, never array offsets
+or inputs to numerical generation. Six dimensions uses the exact approved vectors.
+Dimensions 32, 128 and 768 use separate token/dimension seeds and unsigned integer
+arithmetic, yielding reproducible tenths in [−1,1]. These are independent illustrative
+vectors, not extensions of the six-component embedding or trained-model measurements.
+
+Scientific scope: initial token lookup, signed scalar components and higher-dimensional
+real representations. The prose distinguishes learned embedding tables from our synthetic
+data and initial token embeddings from later contextual representations. Coordinate meanings
+are not inferred. A heatmap is a numerical arrangement, not a geometric projection; higher
+dimensions retain geometric meaning. No similarity, attention operation or later mathematics
+is taught. Background for learned embeddings: [the original Transformer paper, §3.4](https://arxiv.org/html/1706.03762v7#S3.SS4).
+
+Native token/component/dimension buttons supplement pointer selection. The indexed number
+field and Previous/Next controls expose every coordinate, including all 768 components.
+Empty, fractional and out-of-range input preserves the last valid selection and displays
+an associated error; blur restores the valid index. Exact signed values and sign words
+supplement color. Violet means positive, slate negative, outlined neutral zero; cell
+opacity and numerical legend share the same absolute-magnitude scale. Dense cells are
+an overview, with numerical inspection as the usable alternative. Table/equation overflow
+is local; reading and heatmap rows scroll naturally vertically.
+
+Automated coverage checks the approved data, all generated coordinates/dimensions,
+immutability, non-prefix generation, signed geometry, cell coverage, notation, shared
+selection, safe indices, hidden callback rejection and retained dialog content. SSR and
+controlled-hook tests do **not** establish native browser interaction or screen-reader
+behavior. Owner visual review, desktop/iPhone/iPad responsive and touch QA, keyboard focus,
+Close/Back/Escape/reopen, zoom, forced colors, VoiceOver and formal graphical/text contrast
+acceptance remain outstanding. Reduced-motion behavior introduces no new animation;
+existing Explore/Math system-preference QA is still pending. The existing unexplained
+Safari Console error and dependency security maintenance are separate outstanding work.
+
+Task 06.2 verification: **1,823 tests across 65 files**, production build, tracked and
+untracked whitespace checks and changed-document local links passed. The local lesson
+returned HTTP 200 with all three scientific themes server-rendered. Browser automation
+was unavailable; these results do not imply rendered visual or native interaction QA.
+
 ## Math workspace — Task 05
 
 Task 05 authorizes Lesson 01 Math and supersedes the exact-six-section constraint.
@@ -16,7 +121,7 @@ progression, reward or completion gate.
 The existing coordinator passes this slot through without changing any Explore reducer,
 activity, timing or progression. Math stays mounted on Close/Back/Escape, preserving its
 figure state. The existing native dialogs retain focus containment/restoration; no routes
-or global navigation change. Transformer remains an empty workspace.
+or global navigation change. Transformer implementation is now described in Task 06.2 above.
 
 Only two principal figures are used. `PositionMathFigure` composes the existing pure
 `positionDisplacementScene`/`PositionDisplacementFigure`: editable A/B, live finish-minus-start
@@ -46,7 +151,7 @@ resume. Essential understanding never depends on watching animation.
 
 The owner approved Math and the Explore Step 4 text refinement. This checkpoint preserves
 Explore geometry, controls, animation speed and all eight progression steps; Step 4 changes
-only the approved prose/subtitle. Transformer remains unimplemented.
+only the approved prose/subtitle. Transformer was unimplemented at the Task 05 checkpoint.
 
 Final automated verification passed: **1,800 tests across 63 files** and the production
 build. Coverage includes both mathematical families, live geometry, translation/reversal,

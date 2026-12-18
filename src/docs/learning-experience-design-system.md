@@ -1,5 +1,46 @@
 # Learning experience design system
 
+## Transformer educational continuity — Task 06.3
+
+Apply the approved production Math writing and presentation reference. The central
+discovery is **vectors can represent information, not only displacement**. Token IDs
+and lookup serve this idea; they are not a separate mathematical topic or experiment.
+Follow the same selected vector through its ordered numbers, signed bars and heatmap.
+Teach only already-introduced ordered/signed components, equality, real coordinate
+vectors and higher dimensions. Keep concise scientific boundaries: synthetic examples,
+learned tables versus illustrative data, and initial embeddings versus contextual states.
+Do not infer semantic meanings from a coordinate or sign.
+
+Keep one token choice and remove repeated badges, selectors and optional explanations.
+Use the existing Math textbook, figure, equation and disclosure styles and Explore choice
+component. Blue identifies the main vector; violet/slate communicates signed heatmap
+values only. This is implemented for review; Explore and Math remain unchanged and
+native/accessibility acceptance is not established by automated tests.
+
+## Lesson 01 scientific writing and interaction — Task 06.2
+
+Historical initial presentation: Task 06.3 above supersedes its repeated disclosures
+and broad signed-color application; mathematical/scientific safeguards still apply.
+
+Transformer is one continuous page: token ID and lookup → signed components → higher
+dimensions. One synchronized token choice connects all figures. Follow the concise Math
+writing style and Lovable's scientific question/lead/figure/expandable-depth presentation.
+The Maths, The Science and About the Data provide optional detail, not competing navigation.
+
+Every figure is labeled synthetic. The six-component cat/dog/tree dataset is fixed;
+larger dimensions are independent deterministic examples. Dimensionality switching selects
+a different illustrative vector, not an expanding embedding. IDs are lookup keys; token
+embeddings are distinguished from contextual model states. Signs identify scalar coordinates,
+not semantic concepts or correctness. Higher-dimensional vectors retain geometric meaning;
+a row-major heatmap is not a projection. State these boundaries without teaching later
+operations or inventing evidence about component meanings.
+
+All component indices have exact signed numerical inspection and accessible native controls.
+Violet-positive/slate-negative/neutral-zero color is supplemented by index, signed value,
+zero outlines and sign text. No assessment, progression gate, XP or model computation is
+part of this reference. Implementation and automated checks do not replace owner visual,
+physical-browser, assistive-technology or formal accessibility acceptance.
+
 ## Mathematical and Scientific Accuracy
 
 Mathematical correctness takes precedence over visual simplicity, implementation

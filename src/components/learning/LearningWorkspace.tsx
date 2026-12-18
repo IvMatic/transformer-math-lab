@@ -12,10 +12,11 @@ type WorkspaceId = typeof WORKSPACES[number]["id"];
 /** Native dialogs provide background inertness and focus containment. Hidden frames
  * stay mounted; a lesson may supply Explore content without an activity framework.
  * Before hydration, native links open readable inline sections on the same page. */
-export default function LearningWorkspace({ backLink, explore, math, exploreProgress = { value: 0, max: 1 } }: {
+export default function LearningWorkspace({ backLink, explore, math, transformer, exploreProgress = { value: 0, max: 1 } }: {
   backLink?: { title: string; href: string };
   explore?: ReactNode;
   math?: ReactNode;
+  transformer?: ReactNode;
   /** Presentation only; the lesson owns completion and the approved activity count. */
   exploreProgress?: Readonly<{ value: number; max: number }>;
 } = {}) {
@@ -109,7 +110,7 @@ export default function LearningWorkspace({ backLink, explore, math, exploreProg
         </header>
         {workspace.id === "explore" && <progress className="learning-workspace-progress" value={exploreProgress.value} max={exploreProgress.max} aria-label="Activity progress" aria-describedby={explore ? undefined : `${id}-explore-empty`} />}
         <div className="learning-workspace-content">
-          {workspace.id === "explore" && explore ? explore : workspace.id === "math" && math ? math : <p id={workspace.id === "explore" ? `${id}-explore-empty` : undefined} className="learning-workspace-empty">{workspace.id === "explore" ? "No activities yet." : "No content yet."}</p>}
+          {workspace.id === "explore" && explore ? explore : workspace.id === "math" && math ? math : workspace.id === "transformer" && transformer ? transformer : <p id={workspace.id === "explore" ? `${id}-explore-empty` : undefined} className="learning-workspace-empty">{workspace.id === "explore" ? "No activities yet." : "No content yet."}</p>}
         </div>
         {!(workspace.id === "explore" && explore) && <footer className="learning-workspace-navigation">
           {workspace.id === "explore" ? <>

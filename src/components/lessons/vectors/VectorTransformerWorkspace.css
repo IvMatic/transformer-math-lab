@@ -1,0 +1,54 @@
+/* Reuse the production Math textbook and ExploreChoiceTile styles.
+   Only scientific diagrams, data tables and indexed inspection are local. */
+[data-workspace="transformer"] .learning-workspace-inner { width: min(100%, calc(var(--reading-width) + 3rem)); padding-inline: 1.5rem; gap: 1.5rem; }
+[data-workspace="transformer"] .learning-workspace-header h2 { font-size: 1rem; line-height: 1.5rem; font-weight: 500; }
+.transformer-vector, .transformer-inspected { color: var(--color-learner); }
+.transformer-token-picker, .transformer-component-picker, .transformer-dimensions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem; }
+.transformer-token-picker .explore-choice-tile, .transformer-component-picker .explore-choice-tile, .transformer-dimensions .explore-choice-tile { min-width: var(--touch-target); padding: 0.5rem 0.75rem; font-family: var(--font-mono); }
+.transformer-table-scroll { width: 100%; max-width: 420px; overflow-x: auto; }
+.transformer-lookup { width: 100%; min-width: 360px; border-collapse: collapse; font-family: var(--font-mono); font-size: 0.75rem; line-height: 1.4; text-align: center; }
+.transformer-lookup th, .transformer-lookup td { padding: 0.75rem 0.25rem; white-space: nowrap; }
+.transformer-lookup thead { color: var(--color-muted); }
+.transformer-lookup th { font-weight: 500; }
+.transformer-lookup tbody tr { border-top: 1px solid var(--color-border); }
+.transformer-lookup tr[data-selected="true"] { background: var(--color-surface); }
+.transformer-inspected { text-decoration: underline; text-underline-offset: 4px; font-weight: 600; }
+.transformer-bars { display: block; width: min(360px, 100%); overflow: visible; }
+.transformer-bars text { fill: currentColor; font-family: var(--font-mono); font-size: 13px; }
+.transformer-bar { color: var(--color-learner); cursor: pointer; }
+.transformer-bar-value { fill: currentColor; }
+.transformer-bar-hit { fill: transparent; }
+.transformer-bar-zero { fill: var(--color-background); stroke: var(--color-muted); }
+.transformer-bar-axis { stroke: var(--color-border); stroke-width: 1; }
+.transformer-bars .transformer-coordinate-label { fill: var(--color-muted); }
+.transformer-bar-selection, .transformer-cell-selection { fill: none; stroke: var(--color-text); stroke-width: 1.5; pointer-events: none; }
+.transformer-inspection { max-width: 100%; font-family: var(--font-mono); font-size: 0.875rem; overflow-wrap: anywhere; }
+.transformer-heatmap { width: min(360px, 100%); }
+.transformer-heatmap svg { display: block; width: 100%; }
+/* Sign color is meaningful only in the signed heatmap and its legend.
+   Principal notation and component bars remain blue; zero has no colored fill. */
+.transformer-cell.transformer-positive, .transformer-swatch.transformer-positive { color: var(--math-violet); }
+.transformer-cell.transformer-negative, .transformer-swatch.transformer-negative { color: var(--math-slate); }
+.transformer-cell { fill: currentColor; cursor: pointer; }
+.transformer-cell.transformer-zero { fill: none; stroke: var(--color-muted); stroke-width: 0.5; }
+.transformer-legend { width: min(360px, 100%); font-size: 0.75rem; color: var(--color-muted); text-align: center; }
+.vector-transformer-textbook .transformer-legend p { margin: 0; }
+.transformer-legend > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-block: 0.5rem; }
+.transformer-legend > div > span { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; font-family: var(--font-mono); color: var(--color-text); }
+.transformer-swatch { display: block; width: 16px; height: 16px; }
+.transformer-swatch.transformer-zero { border: 1px solid var(--color-muted); }
+.transformer-index-control { width: min(360px, 100%); }
+.transformer-index-control label { display: block; font-size: 0.875rem; }
+.transformer-index-control > .math-figure-actions { margin-block: 0.5rem; align-items: center; }
+.transformer-index-control input { width: 80px; min-height: var(--touch-target); padding: 0.5rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text); background: var(--color-background); font-family: var(--font-mono); }
+.transformer-index-control input[aria-invalid="true"] { border-style: dashed; }
+.vector-transformer-textbook .transformer-index-control p { margin: 0; color: var(--color-muted); font-size: 0.875rem; }
+.vector-transformer-textbook .math-figure-actions button:disabled { opacity: 0.45; cursor: default; }
+.learning-workspace .vector-transformer-textbook a { display: inline; min-height: auto; padding: 0; color: var(--color-text); background: transparent; text-decoration: underline; }
+@media (forced-colors: active) {
+  .transformer-cell { fill: CanvasText; fill-opacity: 1; }
+  .transformer-cell.transformer-negative { fill: GrayText; }
+  .transformer-cell.transformer-zero { fill: none; stroke: CanvasText; }
+  .transformer-bar-zero, .transformer-swatch.transformer-zero { border-color: CanvasText; stroke: CanvasText; }
+  .transformer-bar-selection, .transformer-cell-selection { stroke: Highlight; }
+}

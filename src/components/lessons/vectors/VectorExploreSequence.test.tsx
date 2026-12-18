@@ -70,11 +70,12 @@ describe("Eight-step Explore sequence integration", () => {
     expect(s.activity().type).toBe(ExploreCompletion); expect(s.activity().props).toMatchObject({ scope: "explore", completed: 8, total: 8 });
     s.advance(); expect(s.closeDialog).toHaveBeenCalledOnce();
   });
-  it("server-renders Movement, real 0/8 progress, the Math textbook and an empty Transformer", () => {
+  it("server-renders Movement, real 0/8 progress, Math and the scientific Transformer reference", () => {
     const html = renderToStaticMarkup(<VectorLessonWorkspaces />);
     expect(html).toContain("Move the blue point to the destination."); expect(html).toContain('value="0" max="8"');
-    expect(html.match(/No content yet\./g)).toHaveLength(1);
+    expect(html).not.toContain("No content yet.");
     expect(html).toContain('What Is a Vector? Mathematical reference');
+    expect(html).toContain('What Is a Vector? Transformer reference');
     for (const absent of ["data-arrow-choice", "Explore complete", "Lesson complete", "Restart lesson", "data-directional-controls"]) expect(html).not.toContain(absent);
   });
   it("does not expose unavailable next activities or manufacture completion", () => {
