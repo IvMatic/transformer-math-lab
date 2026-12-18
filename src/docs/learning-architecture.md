@@ -1,5 +1,76 @@
 # Learning architecture
 
+## Generative Explore decisions
+
+GE-D01–GE-D12 are project-owner approved, December 18, 2026, for
+Linear Algebra → Vectors → Explore. Approval does not imply implementation or
+browser/accessibility acceptance. GE-003.1 authorizes data, validation and tests only.
+
+| Decision | Approved requirement | GE-003.1 status |
+| --- | --- | --- |
+| GE-D01 | Typed, versioned, serializable lessons contain objectives, ordered steps, mathematical parameters and supported content; runtime interaction state stays separate. | Implemented in the isolated specification. |
+| GE-D02 | Support only Movement, numerical displacement prediction, position/displacement discovery and equivalent-vector discovery. | Implemented; no additional families. |
+| GE-D03 | Select trusted visualization presets, preserving the existing visual identity, mathematical palette, coordinates, responsive presentation and interactions; no arbitrary UI code or styling. | Preset contracts validated; production presentation unchanged. Structured rendering deferred. |
+| GE-D04 | Trusted mathematics derives correctness and validates solvability, bounds, component constraints, relationships and supported precision; generated answer keys are never authoritative. | Implemented through existing mathematical functions and exhaustive permitted predictions. |
+| GE-D05 | Trusted explanation templates use computed substitutions; reject contradictory assumptions and preserve reference wording and meaning. | Implemented as plain-text parity contracts; existing rendered emphasis and notation remain authoritative. |
+| GE-D06 | Preserve stable component identities, immutable submissions, cancellation, reduced motion, reset, retry, retained workspace state and explicit continuation. Existing reducers/playback execute interactions. | Existing runtime untouched; structured-renderer lifecycle equivalence remains deferred. |
+| GE-D07 | Derive progression from validated ordered steps, preserving readiness, Check, Continue and completion semantics; activate only during renderer implementation. | Ordered steps validated; configurable progression intentionally inactive. |
+| GE-D08 | Develop on `feature/generative-explore` from `9946e8587273264a05288dc4e491e23a93f5d55c`, preserving `feature/lovable-design-migration` and recovery artifacts. | Verified starting branch/checkpoint; no branch or recovery operations in this stage. |
+| GE-D09 | Timing, precision, coordinate transforms, accessibility, tolerances and styling remain trusted engineering policies; preserve 4.0 mathematical units/second. | No such overrides in lesson data; existing policies unchanged. |
+| GE-D10 | Reproduce the reference's eight steps exactly without making eight a universal constraint. Future length follows objectives and demonstrated understanding. | Reference parity tested; bounded 1–32-step documents supported. No adaptive progression implemented. |
+| GE-D11 | Separate structural, mathematical and educational validation. Automate supported structural/mathematical checks; educational effectiveness initially needs human review. | Separate issue categories implemented; educational approval remains independent. |
+| GE-D12 | Add capabilities only for approved subsequent lessons; reuse tested components/math and avoid speculative abstractions, dependencies, UI builders and premature adaptation. | Existing four-family scope only; no dependencies, AI or adaptation added. |
+
+GE-003.2 renderer/progression activation requires subsequent authorization. Math and
+Transformer are outside this initiative's current implementation boundary.
+
+## Structured Explore specification — GE-003.1
+
+Implemented as an isolated validation boundary on `feature/generative-explore`, starting
+from preservation checkpoint `9946e8587273264a05288dc4e491e23a93f5d55c`.
+`src/lib/activities/exploreLessonSpec.ts` defines schema version 1 through the existing
+`astro/zod` runtime. It supports Movement, displacement prediction, position/displacement
+discovery and equivalent-vector discovery. Learning objectives and references are metadata.
+Lessons contain 1–32 ordered steps, up to 32 objectives, 1,000-character text fields and
+at most 64 KiB of serialized UTF-8 data, with depth/node limits. These are bounded proof-of-concept
+implementation choices. The reference lesson alone requires the approved eight-step order.
+
+`src/content/explore/linear-algebra/vectors.json` records actual production coordinates,
+questions, hints, notation and template/preset identities. It is outside the existing MDX
+collection and has no production import. Regression fixtures compare it with the active
+configuration, rendered prose and plane constants. Preset geometry currently mirrors the
+production constants under regression coverage; consolidation belongs to later renderer
+integration. Existing precision, bounds, choices and timing policies remain trusted code.
+
+`validateExploreLesson(unknown)` returns a frozen, cloned lesson or field-addressed
+structural/mathematical issues. It rejects non-JSON values, accessors, cycles, unsupported
+fields/IDs, duplicate identities and invalid references. Mathematical validation reuses
+`initialDisplacementValues`, `displacementPrediction`, `displacementBetween`,
+`componentConstructionScene`, both discovery scene functions, `mathToSvg`,
+`constrainMovementPoint` and `mathematicalMovementDuration`. Correct answers are derived
+from endpoints. Every permitted numerical prediction is checked, including incorrect
+endpoints and coordinate-difference corners. Numerical/discovery parameters use integer
+coordinates; Movement start/target points must lie on the existing bounded tenth-unit
+lattice, which is connected by the existing keyboard increments. Movement tolerance stays
+in its existing mathematical module. Unsupported precision is rejected explicitly.
+
+Trusted explanation templates derive numbers, directions and comparison vectors from
+validated geometry. They preserve the reference wording, with precise zero/singular/sign
+handling for supported alternatives. Return explanations require an earlier single-pair
+reference with exactly swapped endpoints. Equivalent discoveries require three distinct
+starting positions and identical displacement components. Numerical prediction accepts
+one or three pairs with template-compatible editable/fixed components and notation.
+The reference has 161 permitted submissions producing 259 individual endpoints, verified
+against independently written expectations. No generated answer key participates.
+
+Validation establishes supported structure and mathematical consistency, not educational
+approval, prose quality or universal label readability. Plain-text questions/hints need
+curriculum review. Template text is a parity contract; the future renderer must preserve
+the existing emphasis, mathematical colors, controls and animation lifecycle. Active
+Explore, Math and Transformer renderers, progression and shared mathematics are unchanged.
+There is no structured renderer, adaptation, AI interface or new dependency in this stage.
+Existing native-device/accessibility acceptance limitations remain open.
+
 ## Transformer refinement — Task 06.3
 
 Implemented for owner visual review. The approved **production Explore and Math** are

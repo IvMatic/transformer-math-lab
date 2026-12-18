@@ -1,0 +1,344 @@
+{
+  "schemaVersion": 1,
+  "id": "linear-algebra/vectors",
+  "revision": 1,
+  "title": "What Is a Vector?",
+  "course": "linear-algebra",
+  "chapter": "vectors",
+  "workspace": "explore",
+  "learningObjectives": [
+    {
+      "id": "positions-and-displacement",
+      "statement": "Distinguish positions from displacement."
+    },
+    {
+      "id": "signed-components",
+      "statement": "Describe displacement using ordered signed horizontal and vertical components."
+    },
+    {
+      "id": "reversal",
+      "statement": "Identify the component changes for a return displacement."
+    },
+    {
+      "id": "vector-equality",
+      "statement": "Recognize equal displacement vectors at different starting positions."
+    }
+  ],
+  "steps": [
+    {
+      "id": "movement",
+      "title": "Movement",
+      "objectiveIds": [
+        "positions-and-displacement"
+      ],
+      "type": "movement",
+      "question": "Move the blue point to the destination.",
+      "start": {
+        "x": 1,
+        "y": 1
+      },
+      "target": {
+        "x": 5,
+        "y": 4
+      },
+      "hint": "Drag the point or use the arrow keys.",
+      "visualization": "movement-v1",
+      "explanation": {
+        "template": "movement-v1"
+      }
+    },
+    {
+      "id": "horizontal-displacement",
+      "title": "Horizontal displacement",
+      "objectiveIds": [
+        "signed-components"
+      ],
+      "type": "displacement-prediction",
+      "question": "Complete the horizontal component to move the point to its target.",
+      "pairs": [
+        {
+          "id": "journey",
+          "start": {
+            "x": -1,
+            "y": 3
+          },
+          "target": {
+            "x": 2,
+            "y": 3
+          }
+        }
+      ],
+      "answer": {
+        "choices": "integers-minus3-plus3-v1",
+        "components": [
+          {
+            "kind": "editable"
+          },
+          {
+            "kind": "fixed",
+            "value": 0
+          }
+        ],
+        "notation": "pair"
+      },
+      "hint": "Choose the horizontal change. The other component is fixed at zero. Preview your arrow, then Check to move the point.",
+      "visualization": "displacement-v1",
+      "explanation": {
+        "template": "horizontal-v1"
+      }
+    },
+    {
+      "id": "vertical-displacement",
+      "title": "Vertical displacement",
+      "objectiveIds": [
+        "signed-components"
+      ],
+      "type": "displacement-prediction",
+      "question": "Complete the vertical component to move the point to its target.",
+      "pairs": [
+        {
+          "id": "journey",
+          "start": {
+            "x": 2,
+            "y": 4
+          },
+          "target": {
+            "x": 2,
+            "y": 2
+          }
+        }
+      ],
+      "answer": {
+        "choices": "integers-minus3-plus3-v1",
+        "components": [
+          {
+            "kind": "fixed",
+            "value": 0
+          },
+          {
+            "kind": "editable"
+          }
+        ],
+        "notation": "pair"
+      },
+      "hint": "Choose the vertical change. The other component is fixed at zero. Preview your arrow, then Check to move the point.",
+      "visualization": "displacement-v1",
+      "explanation": {
+        "template": "vertical-v1"
+      }
+    },
+    {
+      "id": "displacement-discovery",
+      "title": "A vector describes a displacement.",
+      "objectiveIds": [
+        "positions-and-displacement",
+        "signed-components"
+      ],
+      "type": "position-discovery",
+      "question": "A vector describes a displacement.",
+      "start": {
+        "x": -2,
+        "y": 3
+      },
+      "target": {
+        "x": 1,
+        "y": 1
+      },
+      "visualization": "position-discovery-v1",
+      "explanation": {
+        "template": "position-discovery-v1"
+      }
+    },
+    {
+      "id": "both-components",
+      "title": "Both components",
+      "objectiveIds": [
+        "signed-components"
+      ],
+      "type": "displacement-prediction",
+      "question": "Complete both components to move the point to its target.",
+      "pairs": [
+        {
+          "id": "journey",
+          "start": {
+            "x": -2,
+            "y": 0
+          },
+          "target": {
+            "x": 1,
+            "y": 2
+          }
+        }
+      ],
+      "answer": {
+        "choices": "integers-minus3-plus3-v1",
+        "components": [
+          {
+            "kind": "editable"
+          },
+          {
+            "kind": "editable"
+          }
+        ],
+        "notation": "column"
+      },
+      "hint": "The top entry is horizontal change; the bottom entry is vertical change. Preview your vector, then Check to move the point.",
+      "visualization": "displacement-v1",
+      "explanation": {
+        "template": "components-v1"
+      }
+    },
+    {
+      "id": "reverse-displacement",
+      "title": "Reverse the displacement",
+      "objectiveIds": [
+        "signed-components",
+        "reversal"
+      ],
+      "type": "displacement-prediction",
+      "question": "Find the vector that moves the point back to its original position.",
+      "pairs": [
+        {
+          "id": "journey",
+          "start": {
+            "x": 1,
+            "y": 2
+          },
+          "target": {
+            "x": -2,
+            "y": 0
+          }
+        }
+      ],
+      "answer": {
+        "choices": "integers-minus3-plus3-v1",
+        "components": [
+          {
+            "kind": "editable"
+          },
+          {
+            "kind": "editable"
+          }
+        ],
+        "notation": "column"
+      },
+      "hint": "Use the same two entries for the return journey. Preview your vector, then Check to move the point.",
+      "visualization": "displacement-v1",
+      "explanation": {
+        "template": "return-displacement-v1",
+        "referenceStepId": "both-components"
+      }
+    },
+    {
+      "id": "multiple-point-displacement",
+      "title": "One vector, multiple points",
+      "objectiveIds": [
+        "signed-components",
+        "vector-equality"
+      ],
+      "type": "displacement-prediction",
+      "question": "Find one vector that moves all three points to their targets.",
+      "pairs": [
+        {
+          "id": "point-1",
+          "start": {
+            "x": -3,
+            "y": 1
+          },
+          "target": {
+            "x": -5,
+            "y": 4
+          }
+        },
+        {
+          "id": "point-2",
+          "start": {
+            "x": 0,
+            "y": 2
+          },
+          "target": {
+            "x": -2,
+            "y": 5
+          }
+        },
+        {
+          "id": "point-3",
+          "start": {
+            "x": 2,
+            "y": -3
+          },
+          "target": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ],
+      "answer": {
+        "choices": "integers-minus3-plus3-v1",
+        "components": [
+          {
+            "kind": "editable"
+          },
+          {
+            "kind": "editable"
+          }
+        ],
+        "notation": "column"
+      },
+      "hint": "One column controls all three blue points. Match each A with its orange target B of the same number. B3 is the origin O.",
+      "visualization": "displacement-v1",
+      "explanation": {
+        "template": "shared-displacement-v1"
+      }
+    },
+    {
+      "id": "component-discovery",
+      "title": "Two numbers. One vector.",
+      "objectiveIds": [
+        "signed-components",
+        "vector-equality"
+      ],
+      "type": "equivalent-discovery",
+      "question": "Two numbers. One vector.",
+      "pairs": [
+        {
+          "id": "point-1",
+          "start": {
+            "x": -3,
+            "y": 1
+          },
+          "target": {
+            "x": -5,
+            "y": 4
+          }
+        },
+        {
+          "id": "point-2",
+          "start": {
+            "x": 0,
+            "y": 2
+          },
+          "target": {
+            "x": -2,
+            "y": 5
+          }
+        },
+        {
+          "id": "point-3",
+          "start": {
+            "x": 2,
+            "y": -3
+          },
+          "target": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ],
+      "visualization": "equivalent-discovery-v1",
+      "explanation": {
+        "template": "equivalent-discovery-v1"
+      }
+    }
+  ]
+}
