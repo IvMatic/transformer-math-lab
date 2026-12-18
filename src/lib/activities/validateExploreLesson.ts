@@ -80,7 +80,7 @@ function freezeData<T>(value: T): T {
 }
 
 /** Structural and deterministic mathematical validation. A valid document still
- * requires educational approval. This boundary is not connected to rendering. */
+ * requires educational approval. Rendering must pass through this boundary. */
 export function validateExploreLesson(input: unknown): LessonValidationResult {
   const budgetIssue = checkDocumentBudget(input);
   if (budgetIssue) return { valid: false, issues: [budgetIssue] };

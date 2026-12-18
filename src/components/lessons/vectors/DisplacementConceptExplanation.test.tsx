@@ -1,3 +1,4 @@
+import type { ExploreStep } from "../../../lib/activities/exploreLessonSpec";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { isValidElement, useCallback, useEffect, useId, useRef, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -10,6 +11,7 @@ import PositionDisplacementFigure from "./PositionDisplacementFigure";
 import FreeVectorConceptFigure from "./FreeVectorConceptFigure";
 import { positionDisplacementScene } from "../../../lib/math/positionDisplacementScene";
 import { displacementConceptScene, freeVectorConceptScene } from "../../../lib/activities/displacementConcept";
+import ExploreConceptText from "./ExploreConceptText";
 import DisplacementConceptExplanation, { DISPLACEMENT_DISCOVERY_DURATION_MS } from "./DisplacementConceptExplanation";
 vi.mock("react", async original => {
   const actual = await original<typeof import("react")>();
@@ -25,12 +27,13 @@ function nodes(tree: ReactNode, type: unknown): any[] {
   if (!isValidElement<{ children?: ReactNode }>(tree)) return [];
   if (tree.type === type) return [tree.props];
   if (tree.type === ExploreActivityLayout) return nodes(ExploreActivityLayout(tree.props as Parameters<typeof ExploreActivityLayout>[0]), type);
+  if (tree.type === ExploreConceptText) return nodes(ExploreConceptText(tree.props as Parameters<typeof ExploreConceptText>[0]), type);
   if (tree.type === PositionDisplacementFigure) return nodes(PositionDisplacementFigure(tree.props as Parameters<typeof PositionDisplacementFigure>[0]), type);
   if (tree.type === ExploreActionBar) return nodes(ExploreActionBar(tree.props as Parameters<typeof ExploreActionBar>[0]), type);
   return [...(tree.type === type ? [tree.props] : []), ...nodes(tree.props.children, type)];
 }
 // Controlled lifecycle/SSR contracts, not actual DOM, browser scheduling or AT.
-function illustration({ reduced = false, hidden = false, mediaAvailable = true } = {}) {
+function illustration({ reduced = false, hidden = false, mediaAvailable = true, configuration = undefined as Extract<ExploreStep, { type: "position-discovery" }> } = {}) {
   let position = 0, status: "paused" | "playing" | "completed" = "paused", active = true;
   let effect: () => void | (() => void) = () => {}, cleanup: void | (() => void);
   const documentEvents = new Set<() => void>(), motionEvents = new Set<() => void>(), mutations = new Set<() => void>();
@@ -46,7 +49,7 @@ function illustration({ reduced = false, hidden = false, mediaAvailable = true }
   vi.mocked(useId).mockReturnValue("concept-test"); vi.mocked(useCallback).mockImplementation(fn => fn);
   vi.mocked(useRef).mockReturnValue({ current: node });
   vi.mocked(useEffect).mockImplementation(fn => { effect = fn; });
-  const tree = () => DisplacementConceptExplanation({ canInteract: () => active && !doc.hidden && dialog.open, onContinue });
+  const tree = () => DisplacementConceptExplanation({ canInteract: () => active && !doc.hidden && dialog.open, onContinue, configuration });
   return { tree, player, onContinue, motion, doc, dialog, node, documentEvents, motionEvents, mutations,
     html: () => renderToStaticMarkup(tree()),
     frame(u: number) { position = u; status = "playing"; },
@@ -186,4 +189,18 @@ describe("Group A displacement discovery", () => {
     illustration(); const html = renderToStaticMarkup(<DisplacementConceptExplanation canInteract={() => true} />);
     expect(html).not.toContain('explore-action-bar'); expect(html).not.toContain('Lesson complete');
   });
+});
+
+it.each([{ x: 0, y: 0 }, { x: 2, y: 0 }, { x: 0, y: -2 }, { x: -1, y: 2 }])("derives configured concept timing and handles zero phases safely for %j", vector => {
+  const configuration = { type: "position-discovery", start: { x: 0, y: 0 }, target: vector, question: "Configured discovery" } as Extract<ExploreStep, { type: "position-discovery" }>;
+  const a = illustration({ configuration }); a.tree();
+  const duration = 500 * Math.hypot(vector.x, vector.y) + 250 * (Math.abs(vector.x) + Math.abs(vector.y)) + 1040;
+  expect(vi.mocked(useAnimationPlayback).mock.calls.at(-1)![0].durationMs).toBeCloseTo(duration, 10);
+  for (const u of [0, 0.25, 0.5, 0.75, 1]) {
+    a.frame(u);
+    const scene = nodes(a.tree(), PositionDisplacementFigure)[0].scene;
+    expect(Number.isFinite(scene.point.x) && Number.isFinite(scene.point.y)).toBe(true);
+    expect(scene.vector).toEqual(vector);
+  }
+  expect(nodes(a.tree(), PositionDisplacementFigure)[0].scene.point).toEqual(vector);
 });

@@ -1,33 +1,42 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useAnimationPlayback } from "../../../hooks/useAnimationPlayback";
 import { mathematicalMovementDuration } from "../../../lib/animation/mathematicalTiming";
+import { displacementBetween } from "../../../lib/math/displacement";
+import { exploreExplanation } from "../../../lib/activities/exploreLessonTemplates";
+import type { ExploreStep } from "../../../lib/activities/exploreLessonSpec";
+import ExploreConceptText from "./ExploreConceptText";
 import { positionDisplacementScene } from "../../../lib/math/positionDisplacementScene";
 import type { VectorExploreActivityCallbacks } from "../../../lib/activities/vectorExploreSequence";
 import ExploreActivityLayout from "../../learning/ExploreActivityLayout";
 import PositionDisplacementFigure from "./PositionDisplacementFigure";
 
-// Geometric reveals use the same speed; the final reading pause is independent.
-const MOVEMENT_MS = mathematicalMovementDuration({ x: 3, y: -2 });
-const ARROW_MS = mathematicalMovementDuration({ x: 3, y: -2 });
-const HORIZONTAL_MS = mathematicalMovementDuration({ x: 3, y: 0 });
-const VERTICAL_MS = mathematicalMovementDuration({ x: 0, y: -2 });
-const EXPLANATION_HOLD_MS = 1040;
-export const DISPLACEMENT_DISCOVERY_DURATION_MS = MOVEMENT_MS + ARROW_MS + HORIZONTAL_MS + VERTICAL_MS + EXPLANATION_HOLD_MS;
+const DEFAULT_START = { x: -2, y: 3 };
+const DEFAULT_TARGET = { x: 1, y: 1 };
 
-/** Timing composition only: preserve the pure scene's five mathematical stages. */
-function discoveryPosition(position: number) {
-  const elapsed = position * DISPLACEMENT_DISCOVERY_DURATION_MS;
-  if (elapsed < MOVEMENT_MS) return 0.25 * elapsed / MOVEMENT_MS;
-  if (elapsed < MOVEMENT_MS + ARROW_MS) return 0.25 + 0.15 * (elapsed - MOVEMENT_MS) / ARROW_MS;
-  if (elapsed < MOVEMENT_MS + ARROW_MS + HORIZONTAL_MS) return 0.4 + 0.2 * (elapsed - MOVEMENT_MS - ARROW_MS) / HORIZONTAL_MS;
-  if (elapsed < MOVEMENT_MS + ARROW_MS + HORIZONTAL_MS + VERTICAL_MS) return 0.6 + 0.2 * (elapsed - MOVEMENT_MS - ARROW_MS - HORIZONTAL_MS) / VERTICAL_MS;
-  return 0.8 + 0.2 * (elapsed - MOVEMENT_MS - ARROW_MS - HORIZONTAL_MS - VERTICAL_MS) / EXPLANATION_HOLD_MS;
+// Same five approved phases; skip zero-length reveals without dividing by zero.
+function discoveryTiming(vector: { x: number; y: number }) {
+  const movement = mathematicalMovementDuration(vector), arrow = movement;
+  const horizontal = mathematicalMovementDuration({ x: vector.x, y: 0 });
+  const vertical = mathematicalMovementDuration({ x: 0, y: vector.y });
+  const hold = 1040, duration = movement + arrow + horizontal + vertical + hold;
+  return { duration, positionAt(position: number) {
+    const elapsed = position * duration;
+    if (elapsed < movement) return 0.25 * elapsed / movement;
+    if (elapsed < movement + arrow) return 0.25 + 0.15 * (elapsed - movement) / arrow;
+    if (elapsed < movement + arrow + horizontal) return 0.4 + 0.2 * (elapsed - movement - arrow) / horizontal;
+    if (elapsed < movement + arrow + horizontal + vertical) return 0.6 + 0.2 * (elapsed - movement - arrow - horizontal) / vertical;
+    return 0.8 + 0.2 * (elapsed - movement - arrow - horizontal - vertical) / hold;
+  } };
 }
+export const DISPLACEMENT_DISCOVERY_DURATION_MS = discoveryTiming(displacementBetween(DEFAULT_START, DEFAULT_TARGET)).duration;
 
 /** Lovable's concise concept composition. The shared adapter owns all timing;
  * this wrapper starts once and settles interruptions to a complete static scene. */
-export default function DisplacementConceptExplanation({ canInteract, onContinue, onCompletionChange }: Partial<VectorExploreActivityCallbacks> & { canInteract?: () => boolean } = {}) {
-  const playback = useAnimationPlayback({ durationMs: DISPLACEMENT_DISCOVERY_DURATION_MS, maxFrameMs: 100 });
+export default function DisplacementConceptExplanation({ canInteract, onContinue, onCompletionChange, configuration }: Partial<VectorExploreActivityCallbacks> & { canInteract?: () => boolean; configuration?: Extract<ExploreStep, { type: "position-discovery" }> } = {}) {
+  const start = configuration?.start ?? DEFAULT_START, target = configuration?.target ?? DEFAULT_TARGET;
+  const vector = displacementBetween(start, target), timing = discoveryTiming(vector);
+  const explanation = exploreExplanation({ type: "position-discovery", start, target });
+  const playback = useAnimationPlayback({ durationMs: timing.duration, maxFrameMs: 100 });
   const root = useRef<HTMLDivElement | null>(null);
   const { containerRef, play, pause, seek } = playback;
   const setRoot = useCallback((node: HTMLDivElement | null) => { root.current = node; containerRef(node); }, [containerRef]);
@@ -59,14 +68,14 @@ export default function DisplacementConceptExplanation({ canInteract, onContinue
     };
   }, [play, pause, seek]);
   // SSR, reduced motion and interrupted playback show the same complete geometry.
-  const scene = positionDisplacementScene({ x: -2, y: 3 }, { x: 1, y: 1 }, playback.status === "playing" ? discoveryPosition(playback.position) : 1);
+  const scene = positionDisplacementScene(start, target, playback.status === "playing" ? timing.positionAt(playback.position) : 1);
   return <div className="free-vector-concept" ref={setRoot}>
-    <ExploreActivityLayout instruction="A vector describes a displacement."
+    <ExploreActivityLayout instruction={configuration?.question ?? "A vector describes a displacement."}
       primaryAction={onContinue ? { label: "Continue", onClick: () => { if (active()) { pause(); onContinue(); } } } : undefined}>
       <div className="free-vector-concept-content">
-        <p>Points describe positions. A <strong>displacement vector</strong> describes the change from one position to another.</p>
+        <p><ExploreConceptText text={explanation.introduction!} vector={vector} family="position" /></p>
         <PositionDisplacementFigure scene={scene} />
-        <p>The vector describes a displacement of <span className="group-b-horizontal-value">three units right</span> and <span className="group-b-vertical-value">two units down</span>. The first component represents <span className="group-b-horizontal-value">horizontal change</span>, and the second represents <span className="group-b-vertical-value">vertical change</span>.</p>
+        <p><ExploreConceptText text={explanation.conclusion!} vector={vector} family="position" /></p>
         <button type="button" className="concept-replay" onClick={() => { if (active()) playback.replay(); }}>Replay</button>
       </div>
     </ExploreActivityLayout>

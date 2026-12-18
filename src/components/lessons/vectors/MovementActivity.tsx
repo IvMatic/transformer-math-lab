@@ -3,7 +3,10 @@ import { useCoordinateDrag } from "../../../hooks/useCoordinateDrag";
 import { useDirectionalKeyboard } from "../../../hooks/useDirectionalKeyboard";
 import { mathToSvg } from "../../../lib/math/coordinates";
 import { displacementBetween } from "../../../lib/math/displacement";
-import { createMovementState, movementReducer, MOVEMENT_DESTINATION, MOVEMENT_STEP } from "../../../lib/activities/movement";
+import { createMovementState, movementReducer, DEFAULT_MOVEMENT, MOVEMENT_STEP } from "../../../lib/activities/movement";
+import { EXPLORE_LESSON_PRESETS } from "../../../lib/activities/exploreLessonPresets";
+import { exploreExplanation } from "../../../lib/activities/exploreLessonTemplates";
+import type { ExploreStep } from "../../../lib/activities/exploreLessonSpec";
 import type { Vector2 } from "../../../lib/math/vectors";
 import type { VectorExploreActivityCallbacks } from "../../../lib/activities/vectorExploreSequence";
 import ExploreActivityLayout from "../../learning/ExploreActivityLayout";
@@ -13,13 +16,14 @@ import PointMarker from "../../visualization/PointMarker";
 import "./MovementActivity.css";
 
 // Bounds [0,6] × [0,5] and this uniform transform leave room for every hit area.
-const COORDINATES = { originX: 48, originY: 384, scale: 60 };
+const COORDINATES = EXPLORE_LESSON_PRESETS.movement.coordinates;
 
 /** One local mathematical position serves dragging, native keyboard controls,
  * validation and reset. The host keeps this activity mounted on workspace exit. */
-export default function MovementActivity({ onCompletionChange, onContinue }: Partial<VectorExploreActivityCallbacks> = {}) {
+export default function MovementActivity({ onCompletionChange, onContinue, configuration }: Partial<VectorExploreActivityCallbacks> & { configuration?: Extract<ExploreStep, { type: "movement" }> } = {}) {
   const id = `movement-${useId().replace(/:/g, "")}`;
-  const [state, dispatch] = useReducer(movementReducer, undefined, createMovementState);
+  const geometry = configuration ?? DEFAULT_MOVEMENT;
+  const [state, dispatch] = useReducer((current: ReturnType<typeof createMovementState>, action: Parameters<typeof movementReducer>[1]) => movementReducer(current, action, geometry), geometry, createMovementState);
   useEffect(() => { onCompletionChange?.(state.feedback === true); }, [state.feedback, onCompletionChange]);
   const rootRef = useRef<HTMLDivElement>(null);
   const pointRef = useRef<SVGGElement>(null);
@@ -52,16 +56,17 @@ export default function MovementActivity({ onCompletionChange, onContinue }: Par
   }, [cancel]);
 
   const point = mathToSvg(state.point, COORDINATES);
-  const destination = mathToSvg(MOVEMENT_DESTINATION, COORDINATES);
-  const remaining = displacementBetween(state.point, MOVEMENT_DESTINATION);
+  const destination = mathToSvg(geometry.target, COORDINATES);
+  const remaining = displacementBetween(state.point, geometry.target);
+  const explanation = exploreExplanation({ type: "movement" });
   const feedback: ActivityFeedbackValue | null = state.feedback === null ? null : {
     status: state.feedback ? "correct" : "incorrect",
-    message: state.feedback ? "You moved from one position to another." : "Move the blue point closer to the orange point.",
+    message: state.feedback ? explanation.success! : explanation.retry!,
   };
 
   return <div className="movement-activity" ref={rootRef}>
-    <ExploreActivityLayout instruction="Move the blue point to the destination." feedback={feedback}
-      hint={<span id={`${id}-keyboard-help`}>Drag the point or use the arrow keys.</span>}
+    <ExploreActivityLayout instruction={configuration?.question ?? "Move the blue point to the destination."} feedback={feedback}
+      hint={<span id={`${id}-keyboard-help`}>{configuration?.hint ?? "Drag the point or use the arrow keys."}</span>}
       primaryAction={state.feedback === true && onContinue
         ? { label: "Continue", onClick: () => { if (canInteract()) { cancel(); onContinue(); } } }
         : { label: "Check", disabled: !state.hasInput, onClick: () => { if (canInteract()) { cancel(); dispatch({ type: "check" }); } } }}
@@ -74,7 +79,7 @@ export default function MovementActivity({ onCompletionChange, onContinue }: Par
           if ((event.target as Element).closest?.("[data-movement-handle]")) handlers.onPointerDown(event);
         }}>
         <circle className="movement-destination-ring" cx={destination.u} cy={destination.v} r="21" />
-        <PointMarker position={MOVEMENT_DESTINATION} coordinates={COORDINATES} color="horizontal" radius={14} outlined />
+        <PointMarker position={geometry.target} coordinates={COORDINATES} color="horizontal" radius={14} outlined />
         <g ref={pointRef} data-movement-handle="true" tabIndex={0} role="group" aria-label="Blue point"
           aria-describedby={`${id}-keyboard-help ${id}-destination-help`}>
           <circle className="movement-hit" cx={point.u} cy={point.v} r="46" />

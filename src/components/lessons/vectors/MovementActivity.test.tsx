@@ -8,6 +8,8 @@ import { createMovementState, movementReducer, MOVEMENT_DESTINATION, type Moveme
 import ExploreActivityLayout from "../../learning/ExploreActivityLayout";
 import ExploreActionBar from "../../learning/ExploreActionBar";
 import { ExploreResetButton } from "../../learning/ExploreInputs";
+import reference from "../../../content/explore/linear-algebra/vectors.json";
+import { validateExploreLesson } from "../../../lib/activities/validateExploreLesson";
 import MovementActivity from "./MovementActivity";
 
 vi.mock("react", async original => {
@@ -34,12 +36,12 @@ function nodes(tree: ReactNode, type: string): any[] {
 // Retained state with mocked hook/DOM boundaries, not a browser mount or native
 // pointer/keyboard dispatch. The shared controller independently tests capture/CTM.
 function activity(props: Parameters<typeof MovementActivity>[0] = {}) {
-  let state = createMovementState(), effect: (() => void | (() => void)) | undefined;
+  let state = createMovementState(props?.configuration), effect: (() => void | (() => void)) | undefined;
   let effects: (() => void | (() => void))[] = [];
   const cancel = vi.fn(), down = vi.fn(), svgRef = vi.fn();
   const root = { isConnected: true, ownerDocument: { hidden: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }, parentElement: { parentElement: null }, closest: vi.fn(() => null as object | null) };
   vi.mocked(useId).mockReturnValue("movement-test");
-  vi.mocked(useReducer).mockImplementation((() => [state, (action: MovementAction) => { state = movementReducer(state, action); }]) as typeof useReducer);
+  vi.mocked(useReducer).mockImplementation((() => [state, (action: MovementAction) => { state = movementReducer(state, action, props?.configuration); }]) as typeof useReducer);
   vi.mocked(useRef).mockReturnValue({ current: root });
   vi.mocked(useEffect).mockImplementation(callback => { effect = callback; effects.push(callback); });
   vi.mocked(useCoordinateDrag).mockReturnValue({ svgRef, cancel, dragging: false, handlers: { onPointerDown: down } as unknown as ReturnType<typeof useCoordinateDrag>["handlers"] });
@@ -245,4 +247,21 @@ describe("Movement activity", () => {
     expect(new Set(ids).size).toBe(ids.length);
     for (const label of html.matchAll(/\bfor="([^"]+)"/g)) expect(ids).toContain(label[1]);
   });
+});
+
+it("uses validated non-default Movement positions for dragging, keyboard, Check and Reset", () => {
+  const input = structuredClone(reference);
+  Object.assign(input.steps[0], { start: { x: 2, y: 1 }, target: { x: 4, y: 2 }, question: "Move to the destination.", hint: "Drag or use arrow keys." });
+  const result = validateExploreLesson(input);
+  if (!result.valid || result.lesson.steps[0].type !== "movement") throw Error("Invalid fixture");
+  const a = activity({ configuration: result.lesson.steps[0], onContinue: vi.fn() });
+  expect(a.state().point).toEqual({ x: 2, y: 1 });
+  expect(a.html()).toContain("Move to the destination.");
+  a.keyboard("ArrowUp"); expect(a.state().point).toEqual({ x: 2, y: 1.1 });
+  a.click("Check"); expect(a.state().feedback).toBe(false);
+  a.drag(4, 2); expect(a.state().feedback).toBeNull();
+  a.click("Check"); expect(a.state().feedback).toBe(true);
+  expect(a.html()).toContain("You moved from one position to another.");
+  a.click("Start over"); expect(a.state()).toEqual({ point: { x: 2, y: 1 }, feedback: null, hasInput: false });
+  expect(nodes(a.tree(), "button").find(b => b.children === "Check").disabled).toBe(true);
 });

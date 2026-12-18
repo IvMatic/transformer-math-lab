@@ -13,10 +13,17 @@ function change(value: number, axis: "horizontal" | "vertical") {
   const direction = axis === "horizontal" ? value > 0 ? "right" : "left" : value > 0 ? "up" : "down";
   return `${count} ${Math.abs(value) === 1 ? "unit" : "units"} ${direction}`;
 }
+export function displacementChangeWords(vector: Readonly<Vector2>) {
+  return { horizontal: change(vector.x, "horizontal"), vertical: change(vector.y, "vertical") };
+}
+type ExplanationStep = { readonly type: "movement" }
+  | Pick<DisplacementStep, "type" | "pairs" | "explanation">
+  | Pick<Extract<ExploreStep, { type: "position-discovery" }>, "type" | "start" | "target">
+  | { readonly type: "equivalent-discovery"; readonly pairs: readonly { readonly start: Readonly<Vector2>; readonly target: Readonly<Vector2> }[] };
 
-/** Plain-text parity contract for trusted, versioned templates. The future
- * renderer supplies the existing emphasis and mathematical-color spans. */
-export function exploreExplanation(step: ExploreStep, reference?: DisplacementStep): Readonly<{
+/** Trusted, versioned text templates. ExploreConceptText supplies the existing
+ * emphasis and mathematical-color spans without accepting generated markup. */
+export function exploreExplanation(step: ExplanationStep, reference?: DisplacementStep): Readonly<{
   success?: string;
   retry?: string;
   introduction?: string;
@@ -28,8 +35,7 @@ export function exploreExplanation(step: ExploreStep, reference?: DisplacementSt
   };
   const first = "pairs" in step ? step.pairs[0] : step;
   const vector = displacementBetween(first.start, first.target);
-  const horizontal = change(vector.x, "horizontal");
-  const vertical = change(vector.y, "vertical");
+  const { horizontal, vertical } = displacementChangeWords(vector);
   const description = `${horizontal} and ${vertical}`;
   const zero = vector.x === 0 && vector.y === 0;
   if (step.type === "position-discovery") return {

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { readFileSync } from "node:fs";
 import document from "../../content/explore/linear-algebra/vectors.json";
 import { validateExploreLesson } from "./validateExploreLesson";
 import { exploreExplanation } from "./exploreLessonTemplates";
@@ -42,9 +41,7 @@ describe("Existing eight-step lesson regression fixture", () => {
     expect(EXPLORE_LESSON_PRESETS.movement.tolerance).toBe(MOVEMENT_TOLERANCE);
     const html = renderToStaticMarkup(<MovementActivity />);
     expect(html).toContain(step.question); expect(html).toContain(step.hint);
-    const source = readFileSync(new URL("../../components/lessons/vectors/MovementActivity.tsx", import.meta.url), "utf8");
-    expect(source).toContain(JSON.stringify(exploreExplanation(step).success));
-    expect(source).toContain(JSON.stringify(exploreExplanation(step).retry));
+    expect(exploreExplanation(step)).toEqual({ success: "You moved from one position to another.", retry: "Move the blue point closer to the orange point." });
     expect(html).toContain('cx="108" cy="324"');
     expect(html).toContain('cx="348" cy="144"');
     expect(html).toContain('disabled=""');

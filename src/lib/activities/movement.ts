@@ -6,6 +6,8 @@ export const MOVEMENT_INITIAL = Object.freeze({ x: 1, y: 1 });
 export const MOVEMENT_DESTINATION = Object.freeze({ x: 5, y: 4 });
 export const MOVEMENT_STEP = 0.1;
 export const MOVEMENT_TOLERANCE = 0.3;
+export interface MovementConfiguration { readonly start: Readonly<Vector2>; readonly target: Readonly<Vector2> }
+export const DEFAULT_MOVEMENT: MovementConfiguration = Object.freeze({ start: MOVEMENT_INITIAL, target: MOVEMENT_DESTINATION });
 
 /** Local interaction policy: bounded tenths for both pointer and native controls.
  * This discretization belongs to this activity, never to coordinate transforms. */
@@ -19,10 +21,10 @@ export function constrainMovementPoint(point: Readonly<Vector2>): Vector2 {
 }
 /** Euclidean center distance; inclusive tolerance with an eight-ulp input-scale
  * allowance for decimal subtraction at the boundary, not a visual rounding rule. */
-export function reachedMovementDestination(point: Readonly<Vector2>): boolean {
-  const distance = vectorMagnitude(displacementBetween(point, MOVEMENT_DESTINATION));
+export function reachedMovementDestination(point: Readonly<Vector2>, target: Readonly<Vector2> = MOVEMENT_DESTINATION): boolean {
+  const distance = vectorMagnitude(displacementBetween(point, target));
   if (!Number.isFinite(distance)) throw new RangeError("Movement distance must be finite.");
-  const rounding = 8 * Number.EPSILON * Math.max(1, Math.abs(point.x), Math.abs(point.y), Math.abs(MOVEMENT_DESTINATION.x), Math.abs(MOVEMENT_DESTINATION.y));
+  const rounding = 8 * Number.EPSILON * Math.max(1, Math.abs(point.x), Math.abs(point.y), Math.abs(target.x), Math.abs(target.y));
   return distance <= MOVEMENT_TOLERANCE + rounding;
 }
 export interface MovementState {
@@ -33,8 +35,8 @@ export interface MovementState {
   /** null until Check; edits clear submitted feedback. No score or attempt limit. */
   readonly feedback: boolean | null;
 }
-export function createMovementState(): MovementState {
-  return { point: { ...MOVEMENT_INITIAL }, hasInput: false, feedback: null };
+export function createMovementState(configuration: MovementConfiguration = DEFAULT_MOVEMENT): MovementState {
+  return { point: { ...configuration.start }, hasInput: false, feedback: null };
 }
 export type MovementAction =
   | { readonly type: "move"; readonly point: Readonly<Vector2> }
@@ -47,12 +49,12 @@ function moved(state: MovementState, point: Readonly<Vector2>): MovementState {
   if (constrained.x === state.point.x && constrained.y === state.point.y) return state;
   return { point: constrained, hasInput: true, feedback: null };
 }
-export function movementReducer(state: MovementState, action: MovementAction): MovementState {
+export function movementReducer(state: MovementState, action: MovementAction, configuration: MovementConfiguration = DEFAULT_MOVEMENT): MovementState {
   switch (action.type) {
     case "move": return moved(state, action.point);
     case "component": return moved(state, { ...state.point, [action.axis]: action.value });
     case "translate": return moved(state, addVectors(state.point, action.displacement));
-    case "check": return state.hasInput ? { ...state, feedback: reachedMovementDestination(state.point) } : state;
-    case "reset": return createMovementState();
+    case "check": return state.hasInput ? { ...state, feedback: reachedMovementDestination(state.point, configuration.target) } : state;
+    case "reset": return createMovementState(configuration);
   }
 }

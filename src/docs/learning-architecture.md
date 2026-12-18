@@ -4,7 +4,7 @@
 
 GE-D01–GE-D12 are project-owner approved, December 18, 2026, for
 Linear Algebra → Vectors → Explore. Approval does not imply implementation or
-browser/accessibility acceptance. GE-003.1 authorizes data, validation and tests only.
+browser/accessibility acceptance. GE-003.1 authorized data, validation and tests only; its checkpoint status is recorded below.
 
 | Decision | Approved requirement | GE-003.1 status |
 | --- | --- | --- |
@@ -21,8 +21,93 @@ browser/accessibility acceptance. GE-003.1 authorizes data, validation and tests
 | GE-D11 | Separate structural, mathematical and educational validation. Automate supported structural/mathematical checks; educational effectiveness initially needs human review. | Separate issue categories implemented; educational approval remains independent. |
 | GE-D12 | Add capabilities only for approved subsequent lessons; reuse tested components/math and avoid speculative abstractions, dependencies, UI builders and premature adaptation. | Existing four-family scope only; no dependencies, AI or adaptation added. |
 
-GE-003.2 renderer/progression activation requires subsequent authorization. Math and
-Transformer are outside this initiative's current implementation boundary.
+## Structured Explore rendering — GE-003.2
+
+Owner-authorized implementation starts from `4239397333d4d35d898413bec932d805d2df31e1`
+on `feature/generative-explore`. `VectorLessonWorkspaces` now passes the committed
+reference JSON to `StructuredExploreLesson`. Its unknown-data boundary runs the
+GE-003.1 validator before mounting any activity. Invalid documents show an alert
+inside the existing workspace shell; unsupported mathematical content never mounts.
+Validated data is cloned/frozen. Equivalent documents retain the same sequence key;
+a content change starts a fresh sequence rather than mixing new geometry with old answers.
+Callers must replace changed specification inputs rather than mutate prop objects.
+
+`StructuredExploreActivity` is a fixed four-case mapping to `MovementActivity`,
+`GroupBChallenge`, `DisplacementConceptExplanation` and `ComponentsConceptExplanation`.
+Stable React component types and step IDs preserve identity on ordinary rerenders and
+workspace closure. Numerical configuration is memoized from the validated step and its
+return reference; approved success wording comes from the trusted explanation templates.
+The existing mathematical reducers, preview/reveal hooks and feedback still execute
+submissions, retries, resets, interruption and reduced motion. Movement accepts initial
+and target positions while retaining its existing bounds, tenths and tolerance policy.
+Its target-aware validation delegates to the same Euclidean distance calculation.
+
+Both discoveries accept mathematical parameters and trusted template prose. A small
+trusted formatter preserves the existing bold/color spans without accepting generated
+HTML or CSS. Position discovery derives each of its five phase timings from configured
+geometry at 4.0 units/second and retains the independent 1040ms reading hold. Zero-length
+phases are skipped safely. Equivalent discovery shares one timeline across its three
+representatives; a zero vector settles statically. Existing figure rendering, coordinate
+transforms, equal scales, labels, colors and notation remain unchanged.
+
+`VectorExploreSequence` and its existing reducer/progress helpers now accept the validated
+ordered steps. The active sequence uses their IDs, order, titles and count, preserving
+explicit readiness, Continue, stale-callback guards, heading focus and final Explore-only
+completion. Default helpers still support the retained historical eight-step composition.
+`LegacyVectorLessonWorkspaces` exposes that composition only as a local regression export;
+there is no second learner route or selector. It remains retained after GE-003.3;
+removal is not part of the checkpoint authorization.
+
+Integration tests cover all four mappings, reference markup/template parity, alternate
+mathematical configurations, 1/3/9-step sequences, reordered steps, stable identities,
+invalid data, stale callbacks, workspace retention and explicit completion. Existing
+interaction tests exercise the real structured entry for all five numerical configurations,
+including immutable submissions, delayed feedback, preview/movement timing, retry and reset.
+These controlled hook/reducer tests and static rendering do not establish native browser,
+physical touch, focus, VoiceOver, forced-colors or complete accessibility acceptance.
+GE-003.3's targeted owner acceptance is recorded below; broader device/accessibility
+verification remains outstanding.
+
+Math/Transformer content, the reference JSON, GE-003.1 validation rules, dependencies,
+platform routes and interface styling are unchanged. No AI, adaptation or new activity
+families are implemented. The GE-003.1 record below describes its earlier isolated stage.
+
+## Structured Explore equivalence review — GE-003.3
+
+Recorded December 18, 2026. The project owner reports **nine passed, zero failed,
+zero pending** in the targeted manual browser equivalence review. Reported coverage
+includes Movement, horizontal and vertical challenges, incorrect-answer animation
+and retry, both conceptual discoveries, the remaining component challenges,
+constant-speed animation, reset, workspace-state retention, eight-step completion
+and unchanged Math/Transformer entry behavior. The owner did not supply individual
+case titles or a device/browser matrix; these are coverage areas, not a reconstructed
+numbered checklist. Do not combine this count with earlier overlapping QA totals.
+
+Fresh automated verification passed **2,068 tests across 68 files** and the production
+build. Automated evidence includes exact static reference-markup/template parity,
+all 161 numerical submissions producing 259 endpoints, invalid-data rejection,
+configurable ordering/length, stable identity, stale callbacks, zero geometry,
+reset/retry, playback interruption and reduced-motion contracts. Controlled hook/reducer
+tests are not native browser or assistive-technology tests.
+
+The source review found no blocking mathematical or architectural findings within
+GE-D01–GE-D12. The reference document is validated before rendering; only four trusted
+families can mount through the production entry. Existing deterministic mathematics,
+visualization primitives, interaction/playback hooks and the 4.0-unit/second policy
+remain authoritative. The legacy composition stays unexposed. Math/Transformer content,
+routes, styling, dependencies and the approved reference data remain unchanged.
+
+The nine owner-reported checks establish targeted reference-experience acceptance,
+not comprehensive accessibility certification or educational effectiveness for other
+validated lessons. Broader physical iPhone/iPad regression, native focus/accessibility
+coverage, VoiceOver, forced-colors, system reduced-motion verification, formal contrast
+and accessibility acceptance, and the touch-only non-dragging alternative remain
+outstanding where previously documented. Unchanged Transformer entry behavior does
+not establish final acceptance of its pending scientific/visual refinements.
+
+The reviewed 19-file scope is authorized for a local checkpoint after whitespace,
+documentation-link and staged-content verification. GE-004 work, new activity families,
+dependencies, AI APIs and adaptation are not authorized by this save operation.
 
 ## Structured Explore specification — GE-003.1
 

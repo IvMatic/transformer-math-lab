@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { isValidElement, useEffect, useId, useLayoutEffect, useReducer, useRef, useState, type ReactNode } from "react";
+import { isValidElement, useMemo, useEffect, useId, useLayoutEffect, useReducer, useRef, useState, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { useExploreReveal } from "../../../hooks/useExploreReveal";
 import { useDisplacementPreview } from "../../../hooks/useDisplacementPreview";
@@ -10,15 +10,16 @@ import { ExploreChoiceTile, ExploreComponentSlots, ExploreNumberTiles, ExploreRe
 import { COMPONENT_PLANE, EquivalentDisplacementFigure, ComponentPredictionFigure, DestinationFigure, SignedVectorsFigure, SIGNED_CANDIDATE_CLASSES } from "./GroupBFigures";
 import { HORIZONTAL_DISPLACEMENT, VERTICAL_DISPLACEMENT, BOTH_COMPONENTS_DISPLACEMENT, REVERSE_DISPLACEMENT, MULTIPLE_POINTS_DISPLACEMENT, type DisplacementActivityConfig } from "../../../lib/activities/displacementActivity";
 import { mathToSvg } from "../../../lib/math/coordinates";
+import StructuredExploreLesson, { StructuredExploreActivity } from "./StructuredExploreLesson";
 import VectorLessonWorkspaces from "./VectorLessonWorkspaces";
 import { GroupBChallenge, ComponentsConceptExplanation } from "./GroupBActivities";
 vi.mock("react", async original => {
   const actual = await original<typeof import("react")>();
-  return { ...actual, useId: vi.fn(actual.useId), useEffect: vi.fn(actual.useEffect), useLayoutEffect: vi.fn(actual.useLayoutEffect), useReducer: vi.fn(actual.useReducer), useRef: vi.fn(actual.useRef), useState: vi.fn(actual.useState) };
+  return { ...actual, useMemo: vi.fn(actual.useMemo), useId: vi.fn(actual.useId), useEffect: vi.fn(actual.useEffect), useLayoutEffect: vi.fn(actual.useLayoutEffect), useReducer: vi.fn(actual.useReducer), useRef: vi.fn(actual.useRef), useState: vi.fn(actual.useState) };
 });
 vi.mock("../../../hooks/useExploreReveal", () => ({ useExploreReveal: vi.fn() }));
 vi.mock("../../../hooks/useDisplacementPreview", async original => ({ ...await original<typeof import("../../../hooks/useDisplacementPreview")>(), useDisplacementPreview: vi.fn() }));
-afterEach(() => { for(const hook of [useId,useEffect,useLayoutEffect,useReducer,useRef,useState,useExploreReveal,useDisplacementPreview]) vi.mocked(hook).mockReset(); });
+afterEach(() => { for(const hook of [useMemo,useId,useEffect,useLayoutEffect,useReducer,useRef,useState,useExploreReveal,useDisplacementPreview]) vi.mocked(hook).mockReset(); });
 function nodes(tree: ReactNode, type: unknown): any[] {
   if(Array.isArray(tree)) return tree.flatMap(n=>nodes(n,type));
   if(!isValidElement<{children?:ReactNode}>(tree)) return [];
@@ -314,8 +315,12 @@ it.each([
   {step:6,id:'reverse-displacement',config:REVERSE_DISPLACEMENT},
   {step:7,id:'multiple-point-displacement',config:MULTIPLE_POINTS_DISPLACEMENT},
 ] as const)('Step $step: actual lesson entry enables shared preview and submits with the shared movement timing',({id,config})=>{
-  const entry=VectorLessonWorkspaces({}).props.activities[id];
-  expect(entry({}).type).toBe(GroupBChallenge);expect(entry({}).props.configuration).toBe(config);
+  vi.mocked(useMemo).mockImplementation(factory => factory());
+  const structured=StructuredExploreLesson(VectorLessonWorkspaces({}).props);
+  const lesson=structured.props.lesson;
+  const step=lesson.steps.find((step:any)=>step.id===id);
+  const entry=(callbacks:any)=>StructuredExploreActivity({step,lesson,...callbacks});
+  expect(entry({}).type).toBe(GroupBChallenge);expect(entry({}).props.configuration).toMatchObject(config);
   const a=activity('components',config,entry);
   for(const index of [0,1] as const)if(config.components[index].kind==='editable'){a.slot(index);a.number(1);}
   a.tree();

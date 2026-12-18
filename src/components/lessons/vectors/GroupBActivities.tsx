@@ -2,6 +2,10 @@ import { useEffect, useLayoutEffect, useReducer, useRef, useState } from "react"
 import { useExploreReveal } from "../../../hooks/useExploreReveal";
 import { mathematicalMovementDuration } from "../../../lib/animation/mathematicalTiming";
 import { useDisplacementPreview } from "../../../hooks/useDisplacementPreview";
+import { displacementBetween } from "../../../lib/math/displacement";
+import { exploreExplanation } from "../../../lib/activities/exploreLessonTemplates";
+import type { ExploreStep } from "../../../lib/activities/exploreLessonSpec";
+import ExploreConceptText from "./ExploreConceptText";
 import { equivalentDisplacementScene } from "../../../lib/math/componentConstruction";
 import { COMPONENT_VALUES, DESTINATIONS, REFERENCE_VECTOR, SIGNED_VECTORS, createGroupBState, groupBFeedback, groupBReady, groupBReducer, type GroupBCommand, type GroupBKind } from "../../../lib/activities/vectorComponents";
 import { DISPLACEMENT_VALUES, HORIZONTAL_DISPLACEMENT, VERTICAL_DISPLACEMENT, BOTH_COMPONENTS_DISPLACEMENT, REVERSE_DISPLACEMENT, MULTIPLE_POINTS_DISPLACEMENT, displacementDraftVector, type DisplacementActivityConfig } from "../../../lib/activities/displacementActivity";
@@ -114,19 +118,24 @@ export function PredictDestinationActivity(props: Props) { return <GroupBChallen
 export const COMPONENTS_DISCOVERY_DURATION_MS = mathematicalMovementDuration(equivalentDisplacementScene(1).vector);
 
 /** One presentation timeline, independent of educational completion. */
-export function ComponentsConceptExplanation({ onCompletionChange, onContinue }: Props) {
+export function ComponentsConceptExplanation({ onCompletionChange, onContinue, configuration }: Props & { configuration?: Extract<ExploreStep, { type: "equivalent-discovery" }> }) {
+  const defaultScene = equivalentDisplacementScene(1);
+  const pairs = configuration?.pairs ?? defaultScene.representatives;
+  const vector = displacementBetween(pairs[0].start, pairs[0].target);
+  const options = { vector, starts: [pairs[0].start, pairs[1].start, pairs[2].start] as const };
+  const explanation = exploreExplanation({ type: "equivalent-discovery", pairs });
   const [replay, setReplay] = useState(0);
-  const reveal = useExploreReveal(`components-discovery-${replay}`, COMPONENTS_DISCOVERY_DURATION_MS);
+  const reveal = useExploreReveal(`components-discovery-${replay}`, mathematicalMovementDuration(vector) || 1, vector.x === 0 && vector.y === 0);
   useEffect(() => { onCompletionChange?.(true); }, [onCompletionChange]);
-  const scene = equivalentDisplacementScene(reveal.status === "playing" ? reveal.position : 1);
+  const scene = equivalentDisplacementScene(reveal.status === "playing" ? reveal.position : 1, options);
   return <div className="free-vector-concept group-b-activity" ref={reveal.ref}>
-    <ExploreActivityLayout instruction="Two numbers. One vector."
+    <ExploreActivityLayout instruction={configuration?.question ?? "Two numbers. One vector."}
       primaryAction={onContinue ? { label: "Continue", onClick: () => { if (reveal.active()) { reveal.pause(); onContinue(); } } } : undefined}>
       <div className="free-vector-concept-content">
-        <p>Three different starting positions. Each point moves <strong>two units left and three units up</strong>.</p>
+        <p><ExploreConceptText text={explanation.introduction!} vector={vector} family="equivalent" /></p>
         <EquivalentDisplacementFigure scene={scene} />
         <div className="group-b-concept-notation"><VectorNotation vector={scene.vector} /></div>
-        <p>The arrows have identical displacement components, so they represent the <strong>same free vector</strong>, independently of their starting positions.</p>
+        <p><ExploreConceptText text={explanation.conclusion!} vector={vector} family="equivalent" /></p>
         <button type="button" className="concept-replay" onClick={() => { if (reveal.active()) setReplay(n => n + 1); }}>Replay</button>
       </div>
     </ExploreActivityLayout>

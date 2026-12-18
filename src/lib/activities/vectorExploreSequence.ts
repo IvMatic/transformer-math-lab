@@ -1,4 +1,4 @@
-/** Exactly eight lesson-local learning steps; completion is a result, not a ninth step. */
+/** Retained eight-step regression reference; active progression uses the validated document. */
 export const VECTOR_EXPLORE_ACTIVITIES = [
   { id: "movement", title: "Movement", implemented: true },
   { id: "horizontal-displacement", title: "Horizontal displacement", implemented: true },
@@ -21,22 +21,23 @@ export interface VectorExploreState {
   readonly finished: boolean;
 }
 export type VectorExploreAction =
-  | { readonly type: "completion"; readonly activityId: VectorExploreActivityId; readonly run: number; readonly completed: boolean }
-  | { readonly type: "advance"; readonly activityId: VectorExploreActivityId; readonly run: number };
+  | { readonly type: "completion"; readonly activityId: string; readonly run: number; readonly completed: boolean }
+  | { readonly type: "advance"; readonly activityId: string; readonly run: number };
+export interface ExploreSequenceStep { readonly id: string; readonly title: string; readonly implemented?: boolean }
 export function createVectorExploreState(): VectorExploreState {
   return { activeIndex: 0, readyToAdvance: false, run: 0, finished: false };
 }
 /** Progress is educational steps, including discoveries, not attempts or frames.
  * Activity mathematics and playback remain outside the coordinator. */
-export function vectorExploreReducer(state: VectorExploreState, action: VectorExploreAction): VectorExploreState {
-  const activity = VECTOR_EXPLORE_ACTIVITIES[state.activeIndex];
-  if (state.finished || !activity?.implemented || action.run !== state.run || action.activityId !== activity.id) return state;
+export function vectorExploreReducer(state: VectorExploreState, action: VectorExploreAction, steps: readonly ExploreSequenceStep[] = VECTOR_EXPLORE_ACTIVITIES): VectorExploreState {
+  const activity = steps[state.activeIndex];
+  if (state.finished || !activity || activity.implemented === false || action.run !== state.run || action.activityId !== activity.id) return state;
   if (action.type === "completion") return state.readyToAdvance === action.completed ? state : { ...state, readyToAdvance: action.completed };
   if (!state.readyToAdvance) return state;
-  return VECTOR_EXPLORE_ACTIVITIES[state.activeIndex + 1]?.implemented
+  return steps[state.activeIndex + 1] && steps[state.activeIndex + 1].implemented !== false
     ? { ...state, activeIndex: state.activeIndex + 1, readyToAdvance: false }
-    : state.activeIndex === VECTOR_EXPLORE_ACTIVITIES.length - 1 ? { ...state, finished: true } : state;
+    : state.activeIndex === steps.length - 1 ? { ...state, finished: true } : state;
 }
-export function vectorExploreProgress(state: VectorExploreState): { value: number; max: number } {
-  return { value: state.activeIndex + (state.readyToAdvance ? 1 : 0), max: VECTOR_EXPLORE_ACTIVITIES.length };
+export function vectorExploreProgress(state: VectorExploreState, steps: readonly ExploreSequenceStep[] = VECTOR_EXPLORE_ACTIVITIES): { value: number; max: number } {
+  return { value: state.activeIndex + (state.readyToAdvance ? 1 : 0), max: steps.length };
 }

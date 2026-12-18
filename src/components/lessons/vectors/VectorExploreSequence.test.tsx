@@ -6,7 +6,7 @@ import MovementActivity from "./MovementActivity";
 import DisplacementConceptExplanation from "./DisplacementConceptExplanation";
 import { HorizontalDisplacementActivity, VerticalDisplacementActivity, BothComponentsDisplacementActivity, ReverseDisplacementActivity, MultiplePointsDisplacementActivity, ComponentsConceptExplanation } from "./GroupBActivities";
 import ExploreCompletion from "../../learning/ExploreCompletion";
-import VectorLessonWorkspaces from "./VectorLessonWorkspaces";
+import VectorLessonWorkspaces, { LegacyVectorLessonWorkspaces } from "./VectorLessonWorkspaces";
 import VectorExploreSequence, { type VectorExploreActivities } from "./VectorExploreSequence";
 import {
   createVectorExploreState, vectorExploreReducer, type VectorExploreAction, type VectorExploreActivityCallbacks,
@@ -58,7 +58,7 @@ function sequence(activities: VectorExploreActivities = allActivities) {
 
 describe("Eight-step Explore sequence integration", () => {
   it("registers exactly the eight approved interfaces and never mounts placeholders", () => {
-    const composition = VectorLessonWorkspaces({}), s = sequence(composition.props.activities);
+    const composition = LegacyVectorLessonWorkspaces({}), s = sequence(composition.props.activities);
     expect(Object.keys(composition.props.activities)).toEqual(["movement", "horizontal-displacement", "vertical-displacement", "displacement-discovery", "both-components", "reverse-displacement", "multiple-point-displacement", "component-discovery"]);
     for (const [index, type] of [MovementActivity, HorizontalDisplacementActivity, VerticalDisplacementActivity, DisplacementConceptExplanation, BothComponentsDisplacementActivity, ReverseDisplacementActivity, MultiplePointsDisplacementActivity, ComponentsConceptExplanation].entries()) {
       expect(s.activity().type).toBe(type); expect(s.state().activeIndex).toBe(index);
