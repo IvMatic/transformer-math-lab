@@ -109,6 +109,62 @@ The reviewed 19-file scope is authorized for a local checkpoint after whitespace
 documentation-link and staged-content verification. GE-004 work, new activity families,
 dependencies, AI APIs and adaptation are not authorized by this save operation.
 
+## External Explore candidate preview — GE-004.2
+
+The externally generated nine-step candidate is stored separately as
+[`vectors-beginner-v1.json`](../content/explore/linear-algebra/vectors-beginner-v1.json),
+ID `linear-algebra/vectors-beginner-v1`, revision 1. Its supplied JSON was preserved
+verbatim and passed the unchanged structural/mathematical validator without correction.
+It remains an experimental lesson; GE-004.3 records the owner's visual and functional
+approval below. It does not replace the approved eight-step reference, establish
+adaptive/AI capabilities or imply comprehensive educational certification.
+
+`astro.config.mjs` injects `src/dev/explore-preview.astro` at `/_dev/explore-preview/`
+only when Astro's command is `dev`. The page reuses `BaseLayout` and
+`StructuredExploreLesson`; no activity components, mathematical engines, styling,
+curriculum renderer or workspace functionality were changed. It supplies Explore
+content only; the public Math/Transformer workspaces remain unchanged. The page is
+outside `src/pages`, has no published navigation link and is not registered for
+`build`, `preview` or `sync`. Keep the candidate isolated from production imports.
+
+Independent fixtures verify the nine-step order, endpoint data and template wording,
+all 210 numerical submissions producing 308 individual endpoints, fixed/null/zero
+behavior, immutable submissions, delayed feedback, retries/reset, stale completion
+guards, shared mathematical speed, simultaneous geometry and explicit completion.
+Fresh verification passed 2,309 tests across 70 files and the production build.
+Build-artifact inspection found only the approved HTML routes, with no experimental
+route or candidate/preview markers anywhere in the output. Development HTTP checks
+returned 200 for both URLs: the preview presents 0/9 and the public lesson remains 0/8.
+
+During GE-004.2, browser automation was unavailable because its access host was offline. Static React
+rendering and controlled mathematical/reducer tests do not establish native animation,
+dragging, focus, touch, reduced-motion or assistive-technology acceptance for this
+candidate. GE-004.3 records the owner's subsequent preview review; comprehensive
+physical-device, educational and accessibility verification remains separate. Existing
+accessibility limitations remain open. No manual mathematical/content corrections,
+new dependencies, new activity families or AI APIs were required.
+
+### GE-004.3 — final review and local checkpoint
+
+Recorded December 22, 2026: the project owner reports satisfactory visual appearance
+and functionality after reviewing the experimental nine-step preview. This is
+owner-reported preview approval, not comprehensive educational or accessibility
+certification. No new test count, device matrix or assistive-technology coverage is
+inferred from that report.
+
+Final source review found no blocking findings. The candidate still matches the
+supplied JSON verbatim, all nine steps pass the unchanged validator, and the approved
+reference remains unchanged. No new mathematical or interaction components were
+required. Public Math/Transformer functionality, dependencies and API infrastructure
+are unchanged. The dev-only route remains absent from published navigation and
+production output, including candidate data markers.
+
+Fresh verification passed **2,309 tests across 70 files**, the production build and
+production-artifact exclusion checks. The six-file local checkpoint preserves this
+engineering demonstration and owner approval; it does not authorize publication,
+new activity families, integrated AI services or GE-005 implementation. Broader
+physical-device/accessibility acceptance and educational effectiveness remain open.
+
 ## Structured Explore specification — GE-003.1
 
 Implemented as an isolated validation boundary on `feature/generative-explore`, starting

@@ -1,0 +1,13 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import StructuredExploreLesson from "../components/lessons/vectors/StructuredExploreLesson";
+import candidate from "../content/explore/linear-algebra/vectors-beginner-v1.json";
+---
+
+<BaseLayout title="Experimental Explore preview" pageType="lesson">
+  <article class="lesson-entry">
+    <h1>{candidate.title}</h1>
+    <p class="lesson-introduction">Development preview: externally generated nine-step candidate, awaiting educational and visual approval.</p>
+    <StructuredExploreLesson specification={candidate} client:load />
+  </article>
+</BaseLayout>
