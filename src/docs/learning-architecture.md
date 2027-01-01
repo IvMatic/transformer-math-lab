@@ -179,6 +179,96 @@ Warnings remain visible in the isolated preview and block the normal rendering
 boundary; their specific configurations need documented human review before
 publication. The eight-check acceptance report is not evidence of that clearance.
 
+## First generated Vector Addition lesson — GE-005.4
+
+Starting checkpoint: `843265b135937b7d7d8add82d0f0b22b2e7963f8` on
+`feature/generative-explore`, initially clean. The owner supplied a nine-step
+document generated externally by ChatGPT. Its JSON block is preserved verbatim in
+[vector-addition-beginner-v1.json](../dev/fixtures/vector-addition-beginner-v1.json),
+including whitespace and its final newline. SHA-256:
+`f214b38441da4aaebfd36e7f53c3bfa79533e67da5c09e34fd19a2063eabee51`.
+
+The existing version-two validator accepts it **without corrections**, with no
+structural or mathematical errors and eleven deduplicated visual-readiness
+warnings. No validator, mathematical engine, activity, rendering component or
+engineering policy was changed. The existing development preview page now selects
+this candidate at `/_dev/vector-addition/beginner`, preserving the two fixture
+previews and the version-one generated preview. The new route is registered only
+for Astro development; production must contain neither the route nor candidate data.
+Existing approved lesson documents, Math, Transformer and dependencies remain unchanged.
+
+### Independently verified mathematics
+
+All seven predictions retain the fixed equal-scale [−8,8]² plane. Both
+construction orders and all **301** permitted submitted vectors fit the required
+[−7,7]² endpoint margin. A wrong answer retains its actual A + w endpoint.
+The following expected positions/results are independently recorded in the
+[candidate regression tests](../lib/activities/generatedVectorAdditionLesson.test.tsx).
+
+| Step | A | B after u | C after v | D after v first | Resultant | Predictions |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 `horizontal-addition` | (0,0) | (1,0) | (3,0) | (2,0) | (3,0) | 7 |
+| 2 `perpendicular-addition` | (0,0) | (2,0) | (2,2) | (0,2) | (2,2) | 49 |
+| 3 `combined-components` | (0,0) | (2,1) | (3,1) | (1,0) | (3,1) | 49 |
+| 5 `larger-resultant` | (0,0) | (3,1) | (5,3) | (2,2) | (5,3) | 49 |
+| 6 `signed-addition` | (−1,1) | (1,2) | (0,−1) | (−2,−2) | (1,−2) | 49 |
+| 7 `reversed-order` | (−1,1) | (−2,−2) | (0,−1) | (1,2) | (1,−2) | 49 |
+| 8 `opposite-vectors` | (1,1) | (3,2) | (1,1) | (−1,0) | (0,0) | 49 |
+
+Step 4 references `combined-components`; Step 9 references `signed-addition` and
+`opposite-vectors`. The reference relationships satisfy the existing template
+prerequisites. Cancellation retains nonzero outward-and-return movement and no
+directional arrowhead for its zero resultant. The existing coordinator requires
+explicit continuation through all nine ordered steps before Explore-only completion.
+
+### Exact outstanding candidate warnings
+
+These are conservative **static mathematical-layout** findings, separate from
+mathematical validation failure or confirmed browser glyph overlap. Let
+S = {−3,−2,−1,0,1,2,3}; w = (x,y) is the selected/submitted displacement, and
+P = A + w. An incomplete draft means there is no complete prediction yet.
+
+| Step | Label | Exact triggering configuration |
+| --- | --- | --- |
+| 1 `horizontal-addition` | u | w = (0,0), (1,0). |
+| 2 `perpendicular-addition` | u | Incomplete draft; or x ∈ {−3,−2,−1,0}, y ∈ S; or x = 1, y ∈ {0,1,2,3}; or x = 2, y ∈ {−2,0,1,2,3}; or x = 3, y ∈ {−3,0,1,2,3}. |
+| 2 `perpendicular-addition` | v | w = (2,3). |
+| 3 `combined-components` | u | w = (0,1), (0,2), (1,0), (1,1), (1,2), (1,3), (2,1), (2,3), (3,2), (3,3), (4,2), (4,3). |
+| 3 `combined-components` | v | w = (4,1). |
+| 6 `signed-addition` | v | w = (1,−2), (2,−2), (2,−1), (3,−2). |
+| 7 `reversed-order` | u | w = (−3,0), (−3,1), (−2,−1), (−2,0), (−2,1), (−1,−1), (−1,0), (0,−2), (0,−1), (0,0). |
+| 7 `reversed-order` | O | w = (3,1). |
+| 8 `opposite-vectors` | v | Incomplete draft and every w ∈ S × S. |
+| 8 `opposite-vectors` | u | w = (−1,1), (−1,3), (0,1), (0,2), (0,3), (1,0), (1,1), (1,2), (2,0). |
+| 9 `addition-properties-discovery` | v | Completed cancellation construction: A = C = (1,1), u = (2,1), v = (−2,−1), zero resultant. |
+
+There are **121 warned submitted configurations** across the seven challenges,
+plus the two incomplete-draft layouts and the final discovery cancellation layout.
+Eleven is the count of deduplicated step/label messages, not the number of affected
+states. Some correct submissions are included. Steps 4 and 5 have no warning in
+the enumerated static layouts; the ordinary u→v and v→u portions of Step 9 are
+also clear in that enumeration. Animated retargeting sweeps are not exhaustively
+visually certified. The candidate was not changed to remove any warning, and
+normal rendering remains blocked until visual-readiness clearance.
+
+The preview displays these warnings through the existing development-only
+admission path. Owner visual/educational acceptance, specific label clearance,
+desktop/mobile/physical Safari interaction, VoiceOver, forced colors, system
+reduced motion and formal accessibility review remain pending. Passing automated
+validation does not establish educational quality or publication acceptance.
+No additional mathematical/rendering capability is required for this candidate;
+confirmed overlap would require separately reviewed shared label-layout work,
+preserving all mathematical endpoints and the supplied data.
+
+GE-005.4 automated verification: **2,822 tests across 75 files passed**, including
+338 new candidate-specific checks. Production build, development Astro compilation,
+tracked/untracked whitespace and relevant local documentation links passed.
+Production output contains no experimental candidate, fixture data or routes.
+A local development HTTP request returned 200 with the supplied first question
+and initial 0/9 progress; this is not browser/interaction acceptance. The supplied
+JSON remained byte-identical to the attachment. No staging, commit or remote Git
+operation is authorized by this task.
+
 ## Generative Explore decisions
 
 GE-D01–GE-D12 are project-owner approved, December 18, 2026, for

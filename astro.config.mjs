@@ -15,7 +15,7 @@ const generatedExplorePreview = {
           pattern: '/_dev/explore-preview',
           entrypoint: './src/dev/explore-preview.astro',
         });
-        for (const fixture of ['ordinary', 'cancellation']) injectRoute({
+        for (const fixture of ['ordinary', 'cancellation', 'beginner']) injectRoute({
           pattern: `/_dev/vector-addition/${fixture}`,
           entrypoint: './src/dev/vector-addition-preview.astro',
         });

@@ -3,16 +3,21 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import StructuredExploreLesson from "../components/lessons/vectors/StructuredExploreLesson";
 import ordinary from "./fixtures/vector-addition-ordinary.json";
 import cancellation from "./fixtures/vector-addition-cancellation.json";
+import generated from "./fixtures/vector-addition-beginner-v1.json";
 import { validateExploreLesson } from "../lib/activities/validateExploreLesson";
 
-const candidate = Astro.url.pathname.replace(/\/$/, "").endsWith("/cancellation") ? cancellation : ordinary;
+const pathname = Astro.url.pathname.replace(/\/$/, "");
+const isGenerated = pathname.endsWith("/beginner");
+const candidate = isGenerated ? generated : pathname.endsWith("/cancellation") ? cancellation : ordinary;
 const result = validateExploreLesson(candidate);
 ---
 
 <BaseLayout title={candidate.title} pageType="lesson">
   <article class="lesson-entry">
     <h1>{candidate.title}</h1>
-    <p class="lesson-introduction">Development-only capability fixture. Educational, visual and accessibility acceptance remain pending.</p>
+    <p class="lesson-introduction">{isGenerated
+      ? "Development-only externally generated lesson. Structural and mathematical validation do not establish educational, visual or accessibility acceptance."
+      : "Development-only capability fixture. Educational, visual and accessibility acceptance remain pending."}</p>
     {result.valid && result.warnings.length > 0 && <details>
       <summary>Visual-readiness warnings — require clearance before publication</summary>
       <ul>{result.warnings.map(warning => <li>{warning.stepId}: {warning.message}</li>)}</ul>

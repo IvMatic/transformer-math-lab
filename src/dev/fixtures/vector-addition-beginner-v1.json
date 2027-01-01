@@ -1,0 +1,286 @@
+{
+  "schemaVersion": 2,
+  "id": "linear-algebra/vector-addition-beginner-v1",
+  "revision": 1,
+  "title": "Vector Addition",
+  "course": "linear-algebra",
+  "chapter": "vectors",
+  "workspace": "explore",
+  "learningObjectives": [
+    {
+      "id": "resultant",
+      "statement": "Represent two successive displacements by one resultant vector."
+    },
+    {
+      "id": "component-addition",
+      "statement": "Add vector components, including positive, negative and zero values."
+    },
+    {
+      "id": "commutativity",
+      "statement": "Recognize that reversing the order of addition preserves the resultant."
+    },
+    {
+      "id": "cancellation",
+      "statement": "Recognize that opposite displacements sum to the zero vector."
+    }
+  ],
+  "steps": [
+    {
+      "id": "horizontal-addition",
+      "title": "Combine two movements",
+      "type": "vector-addition-prediction",
+      "question": "What single vector gives the same displacement as these two movements?",
+      "objectiveIds": ["resultant"],
+      "start": {"x": 0, "y": 0},
+      "addends": [
+        {"x": 1, "y": 0},
+        {"x": 2, "y": 0}
+      ],
+      "answer": {
+        "components": [
+          {
+            "kind": "editable",
+            "choices": [-2, -1, 0, 1, 2, 3, 4]
+          },
+          {"kind": "fixed", "value": 0}
+        ],
+        "notation": "pair"
+      },
+      "hint": "Combine the two horizontal changes.",
+      "visualization": "vector-addition-v1",
+      "explanation": {
+        "template": "addition-horizontal-v1"
+      }
+    },
+    {
+      "id": "perpendicular-addition",
+      "title": "Two directions",
+      "type": "vector-addition-prediction",
+      "question": "Which vector combines the horizontal and vertical movements?",
+      "objectiveIds": [
+        "resultant",
+        "component-addition"
+      ],
+      "start": {"x": 0, "y": 0},
+      "addends": [
+        {"x": 2, "y": 0},
+        {"x": 0, "y": 2}
+      ],
+      "answer": {
+        "components": [
+          {
+            "kind": "editable",
+            "choices": [-3, -2, -1, 0, 1, 2, 3]
+          },
+          {
+            "kind": "editable",
+            "choices": [-3, -2, -1, 0, 1, 2, 3]
+          }
+        ],
+        "notation": "column"
+      },
+      "hint": "Find the total horizontal change and the total vertical change.",
+      "visualization": "vector-addition-v1",
+      "explanation": {
+        "template": "addition-components-v1"
+      }
+    },
+    {
+      "id": "combined-components",
+      "title": "Find the resultant",
+      "type": "vector-addition-prediction",
+      "question": "Find one vector that replaces these two successive displacements.",
+      "objectiveIds": [
+        "resultant",
+        "component-addition"
+      ],
+      "start": {"x": 0, "y": 0},
+      "addends": [
+        {"x": 2, "y": 1},
+        {"x": 1, "y": 0}
+      ],
+      "answer": {
+        "components": [
+          {
+            "kind": "editable",
+            "choices": [-2, -1, 0, 1, 2, 3, 4]
+          },
+          {
+            "kind": "editable",
+            "choices": [-3, -2, -1, 0, 1, 2, 3]
+          }
+        ],
+        "notation": "column"
+      },
+      "hint": "Add the corresponding components of the two vectors.",
+      "visualization": "vector-addition-v1",
+      "explanation": {
+        "template": "addition-components-v1"
+      }
+    },
+    {
+      "id": "addition-discovery",
+      "title": "Two displacements. One resultant.",
+      "type": "vector-addition-discovery",
+      "question": "Two displacements. One resultant.",
+      "objectiveIds": [
+        "resultant",
+        "component-addition"
+      ],
+      "visualization": "vector-addition-v1",
+      "explanation": {
+        "template": "addition-head-to-tail-v1",
+        "referenceStepId": "combined-components"
+      }
+    },
+    {
+      "id": "larger-resultant",
+      "title": "Add both components",
+      "type": "vector-addition-prediction",
+      "question": "Find the resultant of these two vectors.",
+      "objectiveIds": [
+        "resultant",
+        "component-addition"
+      ],
+      "start": {"x": 0, "y": 0},
+      "addends": [
+        {"x": 3, "y": 1},
+        {"x": 2, "y": 2}
+      ],
+      "answer": {
+        "components": [
+          {
+            "kind": "editable",
+            "choices": [-1, 0, 2, 3, 4, 5, 6]
+          },
+          {
+            "kind": "editable",
+            "choices": [-2, -1, 0, 1, 2, 3, 4]
+          }
+        ],
+        "notation": "column"
+      },
+      "hint": "Combine the horizontal components, then combine the vertical components.",
+      "visualization": "vector-addition-v1",
+      "explanation": {
+        "template": "addition-components-v1"
+      }
+    },
+    {
+      "id": "signed-addition",
+      "title": "Adding negative components",
+      "type": "vector-addition-prediction",
+      "question": "What is the resultant when the vectors move in different directions?",
+      "objectiveIds": [
+        "resultant",
+        "component-addition"
+      ],
+      "start": {"x": -1, "y": 1},
+      "addends": [
+        {"x": 2, "y": 1},
+        {"x": -1, "y": -3}
+      ],
+      "answer": {
+        "components": [
+          {
+            "kind": "editable",
+            "choices": [-3, -2, -1, 0, 1, 2, 3]
+          },
+          {
+            "kind": "editable",
+            "choices": [-3, -2, -1, 0, 1, 2, 3]
+          }
+        ],
+        "notation": "column"
+      },
+      "hint": "Include the sign of each component when adding.",
+      "visualization": "vector-addition-v1",
+      "explanation": {
+        "template": "addition-components-v1"
+      }
+    },
+    {
+      "id": "reversed-order",
+      "title": "Change the order",
+      "type": "vector-addition-prediction",
+      "question": "The same two vectors are added in the opposite order. What is their resultant?",
+      "objectiveIds": [
+        "component-addition",
+        "commutativity"
+      ],
+      "start": {"x": -1, "y": 1},
+      "addends": [
+        {"x": -1, "y": -3},
+        {"x": 2, "y": 1}
+      ],
+      "answer": {
+        "components": [
+          {
+            "kind": "editable",
+            "choices": [-3, -2, -1, 0, 1, 2, 3]
+          },
+          {
+            "kind": "editable",
+            "choices": [-3, -2, -1, 0, 1, 2, 3]
+          }
+        ],
+        "notation": "column"
+      },
+      "hint": "Compare the total changes with the previous journey.",
+      "visualization": "vector-addition-v1",
+      "explanation": {
+        "template": "addition-components-v1"
+      }
+    },
+    {
+      "id": "opposite-vectors",
+      "title": "Opposite movements",
+      "type": "vector-addition-prediction",
+      "question": "What single vector represents these two opposite movements?",
+      "objectiveIds": [
+        "resultant",
+        "cancellation"
+      ],
+      "start": {"x": 1, "y": 1},
+      "addends": [
+        {"x": 2, "y": 1},
+        {"x": -2, "y": -1}
+      ],
+      "answer": {
+        "components": [
+          {
+            "kind": "editable",
+            "choices": [-3, -2, -1, 0, 1, 2, 3]
+          },
+          {
+            "kind": "editable",
+            "choices": [-3, -2, -1, 0, 1, 2, 3]
+          }
+        ],
+        "notation": "column"
+      },
+      "hint": "Compare the starting position with the final position.",
+      "visualization": "vector-addition-v1",
+      "explanation": {
+        "template": "addition-cancellation-v1"
+      }
+    },
+    {
+      "id": "addition-properties-discovery",
+      "title": "Different constructions. Same result.",
+      "type": "vector-addition-discovery",
+      "question": "Different constructions. Same result.",
+      "objectiveIds": [
+        "commutativity",
+        "cancellation",
+        "component-addition"
+      ],
+      "visualization": "vector-addition-v1",
+      "explanation": {
+        "template": "addition-commutativity-cancellation-v1",
+        "referenceStepId": "signed-addition",
+        "cancellationStepId": "opposite-vectors"
+      }
+    }
+  ]
+}
