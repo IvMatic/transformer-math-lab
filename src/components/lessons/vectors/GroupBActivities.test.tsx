@@ -13,6 +13,12 @@ import { mathToSvg } from "../../../lib/math/coordinates";
 import StructuredExploreLesson, { StructuredExploreActivity } from "./StructuredExploreLesson";
 import VectorLessonWorkspaces from "./VectorLessonWorkspaces";
 import { GroupBChallenge, ComponentsConceptExplanation } from "./GroupBActivities";
+import ordinaryAddition from "../../../dev/fixtures/vector-addition-ordinary.json";
+import cancellationAddition from "../../../dev/fixtures/vector-addition-cancellation.json";
+import { validateExploreLesson } from "../../../lib/activities/validateExploreLesson";
+import { additionActivityConfiguration } from "../../../lib/activities/vectorAdditionActivity";
+import { VectorAdditionPrediction } from "./VectorAdditionActivities";
+import VectorAdditionFigure from "./VectorAdditionFigure";
 vi.mock("react", async original => {
   const actual = await original<typeof import("react")>();
   return { ...actual, useMemo: vi.fn(actual.useMemo), useId: vi.fn(actual.useId), useEffect: vi.fn(actual.useEffect), useLayoutEffect: vi.fn(actual.useLayoutEffect), useReducer: vi.fn(actual.useReducer), useRef: vi.fn(actual.useRef), useState: vi.fn(actual.useState) };
@@ -61,6 +67,49 @@ function activity(kind:GroupBKind, configuration?: DisplacementActivityConfig, e
     hide(){active=false;},show(){active=true;},
   };
 }
+
+describe("Addition reuses the actual numerical challenge composition", () => {
+  function addition(cancel = false) {
+    const result = validateExploreLesson(cancel ? cancellationAddition : ordinaryAddition);
+    if (!result.valid) throw Error(JSON.stringify(result.issues));
+    const step = result.lesson.steps[cancel ? 1 : 0];
+    if (step.type !== "vector-addition-prediction") throw Error("Missing addition step");
+    vi.mocked(useMemo).mockImplementation(factory => factory());
+    return activity("components", additionActivityConfiguration(step), callbacks => VectorAdditionPrediction({ ...callbacks, onCompletionChange: callbacks.onCompletionChange!, step }));
+  }
+  it("shows independently configured seven-choice strips, previews exact values and captures Check mid-preview", () => {
+    const a = addition(); expect(a.check().disabled).toBe(true);
+    const choices = () => nodes(a.tree(), ExploreNumberTiles)[0].values;
+    expect(choices()).toEqual([0,1,2,3,4,5,6]); a.number(6);
+    expect(choices()).toEqual([-3,-2,-1,0,1,2,3]); a.number(-3);
+    a.preview({x:1.5,y:-0.75});
+    expect(nodes(a.tree(), VectorAdditionFigure)[0]).toMatchObject({ submitted: false, prediction: {x:6,y:-3}, preview: {vector:{x:1.5,y:-0.75}} });
+    a.click("Check"); expect(a.state().submission).toMatchObject({ vector:{x:6,y:-3}, end:{x:6,y:-3}, correct:false });
+    expect(a.previewPause).toHaveBeenCalledOnce(); expect(a.html()).toContain('data-status="none"');
+    a.click("Check"); a.finish(); expect(a.html()).toContain('data-status="incorrect"');
+    a.click("Try again"); expect(a.state().draft).toMatchObject({values:[6,-3]});
+    expect(nodes(a.tree(), VectorAdditionFigure)[0].submitted).toBe(false);
+    a.slot(0); a.number(5); a.slot(1); a.number(2); a.click("Check"); a.tree();
+    expect(vi.mocked(useExploreReveal).mock.calls.at(-1)![1]).toBeCloseTo(Math.sqrt(29)*250);
+    a.finish(); expect(a.html()).toContain('data-status="correct"'); a.click("Continue"); expect(a.next).toHaveBeenCalledOnce();
+  });
+  it("retains cancellation targets and uses a static zero submission, without suppressing reference addends", () => {
+    const a = addition(true); a.number(0); expect(a.check().disabled).toBe(true); a.number(0);
+    a.click("Check"); a.tree(); expect(vi.mocked(useExploreReveal).mock.calls.at(-1)![2]).toBe(true);
+    a.finish(); const html = a.html();
+    expect(html).toContain('data-addend="u"'); expect(html).toContain('data-addend="v"'); expect(html).toContain('data-resolution="zero"');
+    expect(html).toContain('data-status="correct"');
+    a.click("Start over"); expect(a.check().disabled).toBe(true);
+  });
+  it("preserves addition state on close/reopen and rejects hidden and stale event handlers", () => {
+    const a = addition(); a.number(6); a.number(3);
+    const old = a.check().onClick, before = a.state();
+    a.hide(); a.click("Check"); a.click("Start over"); expect(a.state()).toBe(before);
+    a.show(); a.click("Check"); a.click("Start over"); a.tree(); old(); a.finish();
+    expect(a.state().submission).toBeNull(); expect(a.check().disabled).toBe(true);
+    expect(a.previewPause).toHaveBeenCalled(); expect(a.pause).toHaveBeenCalled();
+  });
+});
 describe('Group B challenges',()=>{
   it.each(['components','signed','destination'] as const)('starts %s with disabled Check and no submitted geometry',kind=>{
     const a=activity(kind);expect(a.check().disabled).toBe(true);a.click('Check');expect(a.state().submission).toBeNull();

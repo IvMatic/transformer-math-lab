@@ -9,6 +9,7 @@ import MovementActivity from "./MovementActivity";
 import DisplacementConceptExplanation from "./DisplacementConceptExplanation";
 import { GroupBChallenge, ComponentsConceptExplanation } from "./GroupBActivities";
 import VectorExploreSequence from "./VectorExploreSequence";
+import { VectorAdditionPrediction, VectorAdditionDiscovery } from "./VectorAdditionActivities";
 
 /** Stable component types, never generated closures used as component identities. */
 export function StructuredExploreActivity({ step, lesson, ...callbacks }: VectorExploreActivityCallbacks & { step: ExploreStep; lesson: ExploreLessonSpec }) {
@@ -26,15 +27,18 @@ export function StructuredExploreActivity({ step, lesson, ...callbacks }: Vector
     case "displacement-prediction": return <GroupBChallenge {...callbacks} kind="components" configuration={configuration!} />;
     case "position-discovery": return <DisplacementConceptExplanation {...callbacks} configuration={step} />;
     case "equivalent-discovery": return <ComponentsConceptExplanation {...callbacks} configuration={step} />;
+    case "vector-addition-prediction": return <VectorAdditionPrediction {...callbacks} step={step} />;
+    case "vector-addition-discovery": return <VectorAdditionDiscovery {...callbacks} step={step} previousSteps={lesson.steps.slice(0, lesson.steps.indexOf(step))} />;
   }
 }
 
 type WorkspaceProps = Pick<ComponentProps<typeof LearningWorkspace>, "backLink" | "math" | "transformer">;
 
 /** Only this boundary accepts unknown data. Unsupported data mounts no activities. */
-export default function StructuredExploreLesson({ specification, ...workspace }: WorkspaceProps & { specification: unknown }) {
+export default function StructuredExploreLesson({ specification, developmentPreview = false, ...workspace }: WorkspaceProps & { specification: unknown; developmentPreview?: boolean }) {
   const validation = useMemo(() => validateExploreLesson(specification), [specification]);
   if (!validation.valid) return <LearningWorkspace {...workspace} explore={<p role="alert">This Explore lesson is unavailable because its specification is invalid.</p>} />;
+  if (validation.warnings.length && !(import.meta.env.DEV && developmentPreview)) return <LearningWorkspace {...workspace} explore={<p role="alert">This Explore lesson requires documented visual-readiness clearance before publication.</p>} />;
   const lesson = validation.lesson;
   // Equal documents preserve identity; changed content starts a fresh sequence.
   return <VectorExploreSequence key={JSON.stringify(lesson)} {...workspace} lesson={lesson}

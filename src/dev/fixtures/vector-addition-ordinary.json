@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 2,
+  "id": "linear-algebra/vector-addition-ordinary-fixture",
+  "revision": 1,
+  "title": "Vector addition — ordinary fixture",
+  "course": "linear-algebra",
+  "chapter": "vectors",
+  "workspace": "explore",
+  "learningObjectives": [
+    { "id": "addition", "statement": "Represent two successive displacements by their resultant." }
+  ],
+  "steps": [
+    {
+      "id": "combine",
+      "title": "Combine two displacements",
+      "objectiveIds": ["addition"],
+      "type": "vector-addition-prediction",
+      "question": "What single vector gives the same displacement?",
+      "start": { "x": 0, "y": 0 },
+      "addends": [{ "x": 3, "y": 0 }, { "x": 2, "y": 2 }],
+      "answer": {
+        "components": [
+          { "kind": "editable", "choices": [0, 1, 2, 3, 4, 5, 6] },
+          { "kind": "editable", "choices": [-3, -2, -1, 0, 1, 2, 3] }
+        ],
+        "notation": "column"
+      },
+      "hint": "Add the horizontal changes and the vertical changes.",
+      "visualization": "vector-addition-v1",
+      "explanation": { "template": "addition-components-v1" }
+    },
+    {
+      "id": "construction",
+      "title": "Two displacements. One resultant.",
+      "objectiveIds": ["addition"],
+      "type": "vector-addition-discovery",
+      "question": "Two displacements. One resultant.",
+      "visualization": "vector-addition-v1",
+      "explanation": { "template": "addition-head-to-tail-v1", "referenceStepId": "combine" }
+    }
+  ]
+}

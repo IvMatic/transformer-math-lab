@@ -1,0 +1,12 @@
+.vector-addition-field .addition-v .vector-arrow-line { stroke-dasharray: 6 3; }
+.vector-addition-field .addition-vector-label { font: 600 18px var(--font-mono); }
+.addition-u .addition-vector-label { fill: var(--math-teal); }
+.addition-v .addition-vector-label { fill: var(--math-violet); }
+.addition-u-value { color: var(--math-teal); }
+.addition-v-value { color: var(--math-violet); }
+.addition-reference { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; font-family: var(--font-mono); }
+.addition-equation { width: 100%; color: var(--math-vector); }
+@media (forced-colors: active) {
+  .addition-u .addition-vector-label, .addition-v .addition-vector-label { fill: CanvasText; }
+  .addition-u-value, .addition-v-value { color: CanvasText; }
+}

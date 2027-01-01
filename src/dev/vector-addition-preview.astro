@@ -1,0 +1,22 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import StructuredExploreLesson from "../components/lessons/vectors/StructuredExploreLesson";
+import ordinary from "./fixtures/vector-addition-ordinary.json";
+import cancellation from "./fixtures/vector-addition-cancellation.json";
+import { validateExploreLesson } from "../lib/activities/validateExploreLesson";
+
+const candidate = Astro.url.pathname.replace(/\/$/, "").endsWith("/cancellation") ? cancellation : ordinary;
+const result = validateExploreLesson(candidate);
+---
+
+<BaseLayout title={candidate.title} pageType="lesson">
+  <article class="lesson-entry">
+    <h1>{candidate.title}</h1>
+    <p class="lesson-introduction">Development-only capability fixture. Educational, visual and accessibility acceptance remain pending.</p>
+    {result.valid && result.warnings.length > 0 && <details>
+      <summary>Visual-readiness warnings — require clearance before publication</summary>
+      <ul>{result.warnings.map(warning => <li>{warning.stepId}: {warning.message}</li>)}</ul>
+    </details>}
+    <StructuredExploreLesson specification={candidate} developmentPreview client:load />
+  </article>
+</BaseLayout>

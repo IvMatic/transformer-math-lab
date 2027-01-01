@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useReducer, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { useExploreReveal } from "../../../hooks/useExploreReveal";
 import { mathematicalMovementDuration } from "../../../lib/animation/mathematicalTiming";
 import { useDisplacementPreview } from "../../../hooks/useDisplacementPreview";
@@ -8,11 +8,11 @@ import type { ExploreStep } from "../../../lib/activities/exploreLessonSpec";
 import ExploreConceptText from "./ExploreConceptText";
 import { equivalentDisplacementScene } from "../../../lib/math/componentConstruction";
 import { COMPONENT_VALUES, DESTINATIONS, REFERENCE_VECTOR, SIGNED_VECTORS, createGroupBState, groupBFeedback, groupBReady, groupBReducer, type GroupBCommand, type GroupBKind } from "../../../lib/activities/vectorComponents";
-import { DISPLACEMENT_VALUES, HORIZONTAL_DISPLACEMENT, VERTICAL_DISPLACEMENT, BOTH_COMPONENTS_DISPLACEMENT, REVERSE_DISPLACEMENT, MULTIPLE_POINTS_DISPLACEMENT, displacementDraftVector, type DisplacementActivityConfig } from "../../../lib/activities/displacementActivity";
+import { displacementChoices, HORIZONTAL_DISPLACEMENT, VERTICAL_DISPLACEMENT, BOTH_COMPONENTS_DISPLACEMENT, REVERSE_DISPLACEMENT, MULTIPLE_POINTS_DISPLACEMENT, displacementDraftVector, type DisplacementActivityConfig } from "../../../lib/activities/displacementActivity";
 import type { VectorExploreActivityCallbacks } from "../../../lib/activities/vectorExploreSequence";
 import ExploreActivityLayout from "../../learning/ExploreActivityLayout";
 import { ExploreChoiceTile, ExploreComponentSlots, ExploreNumberTiles, ExploreResetButton } from "../../learning/ExploreInputs";
-import { ComponentPredictionFigure, EquivalentDisplacementFigure, DestinationFigure, SignedVectorsFigure, VectorNotation, pair, SIGNED_CANDIDATE_CLASSES } from "./GroupBFigures";
+import { ComponentPredictionFigure, ConfiguredDisplacementFigure, EquivalentDisplacementFigure, DestinationFigure, SignedVectorsFigure, VectorNotation, pair, SIGNED_CANDIDATE_CLASSES } from "./GroupBFigures";
 import "./DiscoverDisplacementActivity.css";
 import "./FreeVectorConceptFigure.css";
 import "./GroupBActivities.css";
@@ -26,7 +26,7 @@ const QUESTIONS = {
 
 /** Configured displacement and retained v2.1 challenges share one lifecycle. Mathematical
  * drafts/reducers and shared playback remain independent of this presentation. */
-export function GroupBChallenge({ kind, configuration, onCompletionChange, onContinue }: Props & { kind: GroupBKind; configuration?: DisplacementActivityConfig }) {
+export function GroupBChallenge({ kind, configuration, renderFigure, onCompletionChange, onContinue }: Props & { kind: GroupBKind; configuration?: DisplacementActivityConfig; renderFigure?: (props: ComponentProps<typeof ConfiguredDisplacementFigure>) => ReactNode }) {
   const [state, dispatch] = useReducer((current: ReturnType<typeof createGroupBState>, action: Parameters<typeof groupBReducer>[1]) => groupBReducer(current, action, configuration), kind, value => createGroupBState(value, configuration));
   const { draft, submission, stage } = state;
   const complete = stage === "evaluated" && submission?.correct === true;
@@ -78,12 +78,13 @@ export function GroupBChallenge({ kind, configuration, onCompletionChange, onCon
           : draft.kind === "signed" ? "In (x, y), x is horizontal change and y is vertical change. Select all that apply; distance is unrestricted."
           : "Start at A = (−3, 3). Orange dashed arrow: required reference. Blue arrow after Check: your submitted change."}>
         {draft.kind === "components" && <>
-          <ComponentPredictionFigure submission={geometry} position={position} configuration={configuration} values={draft.values} preview={livePreview.preview} />
+          {configuration && renderFigure ? renderFigure({ submission: geometry, position, configuration, values: draft.values, preview: livePreview.preview })
+            : <ComponentPredictionFigure submission={geometry} position={position} configuration={configuration} values={draft.values} preview={livePreview.preview} />}
           <div className="group-b-components">
             <div className="group-b-slots"><span>Change =</span><ExploreComponentSlots values={draft.values} activeIndex={draft.active} onActivate={index => send({ type: "slot", index })} disabled={locked}
               format={configuration?.notation ?? (configuration ? "pair" : "column")} fixed={configuration ? [configuration.components[0].kind === "fixed", configuration.components[1].kind === "fixed"] : undefined}
               label={configuration ? configuration.notation === "column" ? "Displacement column: horizontal change above vertical change" : "Displacement: horizontal change, then vertical change" : "Horizontal change above vertical change"} /></div>
-            <ExploreNumberTiles values={configuration ? DISPLACEMENT_VALUES : COMPONENT_VALUES} value={draft.values[draft.active]} onChange={value => send({ type: "component", value })} disabled={locked} label={`Choose ${draft.active === 0 ? "horizontal" : "vertical"} change`} />
+            <ExploreNumberTiles values={configuration ? displacementChoices(configuration.components[draft.active]) : COMPONENT_VALUES} value={draft.values[draft.active]} onChange={value => send({ type: "component", value })} disabled={locked} label={`Choose ${draft.active === 0 ? "horizontal" : "vertical"} change`} />
           </div>
         </>}
         {draft.kind === "signed" && <>

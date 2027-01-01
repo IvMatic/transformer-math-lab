@@ -35,7 +35,7 @@ describe("Bounded serializable Explore specification", () => {
     input.steps[0].start.x = 2;
     expect((lesson.steps[0] as any).start.x).toBe(1);
   });
-  it.each([0, 2, "1", null])("rejects unsupported schema version %s", value => {
+  it.each([0, 3, "1", null])("rejects unsupported schema version %s", value => {
     const input = draft(); input.schemaVersion = value; rejected(input, "$.schemaVersion");
   });
   it.each(["title", "id", "steps", "learningObjectives", "revision", "workspace"])("requires %s", key => {

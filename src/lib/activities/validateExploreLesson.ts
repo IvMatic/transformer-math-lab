@@ -10,6 +10,7 @@ import { positionDisplacementScene } from "../math/positionDisplacementScene";
 import { mathToSvg } from "../math/coordinates";
 import { mathematicalMovementDuration } from "../animation/mathematicalTiming";
 import type { Vector2 } from "../math/vectors";
+import { validateVectorAddition } from "./validateVectorAddition";
 
 export interface LessonValidationIssue {
   readonly path: string;
@@ -17,8 +18,12 @@ export interface LessonValidationIssue {
   readonly message: string;
   readonly stepId?: string;
 }
+export interface LessonVisualWarning {
+  readonly path: string; readonly code: "visual-readiness";
+  readonly message: string; readonly stepId: string;
+}
 export type LessonValidationResult =
-  | Readonly<{ valid: true; lesson: ExploreLessonSpec }>
+  | Readonly<{ valid: true; lesson: ExploreLessonSpec; warnings: readonly LessonVisualWarning[] }>
   | Readonly<{ valid: false; issues: readonly LessonValidationIssue[] }>;
 
 function fieldPath(parts: readonly PropertyKey[]) {
@@ -88,6 +93,7 @@ export function validateExploreLesson(input: unknown): LessonValidationResult {
   if (!parsed.success) return { valid: false, issues: schemaIssues(parsed.error.issues).slice(0, 32) };
   const lesson: ExploreLessonSpec = parsed.data;
   const issues: LessonValidationIssue[] = [];
+  const warnings: LessonVisualWarning[] = [];
   const add = (path: string, message: string, stepId?: string, code: LessonValidationIssue["code"] = "mathematics") => {
     if (issues.length < 32) issues.push({ path, code, message, ...(stepId ? { stepId } : {}) });
   };
@@ -118,6 +124,14 @@ export function validateExploreLesson(input: unknown): LessonValidationResult {
     step.objectiveIds.forEach((id, i) => {
       if (!objectiveIds.has(id)) add(`${path}.objectiveIds[${i}]`, `Unknown objective '${id}'.`, step.id, "structure");
     });
+    if (step.type === "vector-addition-prediction" || step.type === "vector-addition-discovery") {
+      try {
+        for (const message of validateVectorAddition(step, lesson.steps.slice(0, index))) {
+          warnings.push({ path, code: "visual-readiness", stepId: step.id, message });
+        }
+      } catch (error) { add(path, error instanceof Error ? error.message : "Addition validation failed.", step.id, error instanceof ReferenceError ? "structure" : "mathematics"); }
+      continue;
+    }
     if ("pairs" in step) unique(step.pairs.map(pair => pair.id), `${path}.pairs`);
     const preset = step.type === "movement" ? EXPLORE_LESSON_PRESETS.movement
       : step.type === "displacement-prediction" ? EXPLORE_LESSON_PRESETS.displacement : EXPLORE_LESSON_PRESETS.discovery;
@@ -198,5 +212,5 @@ export function validateExploreLesson(input: unknown): LessonValidationResult {
       add(path, error instanceof Error ? error.message : "Mathematical validation failed.", step.id);
     }
   }
-  return issues.length ? { valid: false, issues } : { valid: true, lesson: freezeData(lesson) };
+  return issues.length ? { valid: false, issues } : { valid: true, lesson: freezeData(lesson), warnings: Object.freeze(warnings) };
 }

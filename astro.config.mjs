@@ -10,10 +10,16 @@ const generatedExplorePreview = {
   name: 'generated-explore-preview',
   hooks: {
     'astro:config:setup': ({ command, injectRoute }) => {
-      if (command === 'dev') injectRoute({
-        pattern: '/_dev/explore-preview',
-        entrypoint: './src/dev/explore-preview.astro',
-      });
+      if (command === 'dev') {
+        injectRoute({
+          pattern: '/_dev/explore-preview',
+          entrypoint: './src/dev/explore-preview.astro',
+        });
+        for (const fixture of ['ordinary', 'cancellation']) injectRoute({
+          pattern: `/_dev/vector-addition/${fixture}`,
+          entrypoint: './src/dev/vector-addition-preview.astro',
+        });
+      }
     },
   },
 };

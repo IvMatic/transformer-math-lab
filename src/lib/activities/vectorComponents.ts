@@ -1,7 +1,7 @@
 import { addVectors, type Vector2 } from "../math/vectors";
 import { displacementBetween } from "../math/displacement";
 import { GROUP_A_START, GROUP_A_END } from "./displacementPrediction";
-import { DISPLACEMENT_VALUES, displacementDraftVector, displacementPrediction, initialDisplacementValues, type DisplacementActivityConfig, type DisplacementResult } from "./displacementActivity";
+import { displacementChoices, displacementDraftVector, displacementPrediction, initialDisplacementValues, type DisplacementActivityConfig, type DisplacementResult } from "./displacementActivity";
 
 export const COMPONENT_VALUES = Object.freeze(Array.from({ length: 13 }, (_, i) => i - 6));
 export const COMPONENT_START = GROUP_A_START;
@@ -87,7 +87,7 @@ export function groupBReducer(state: GroupBState, action: GroupBAction, config?:
   if (action.type === "retry") return state.stage === "evaluated" && !state.submission?.correct ? { ...state, stage: "predict", submission: null } : state;
   if (state.stage !== "predict") return state;
   const draft = state.draft;
-  if (action.type === "component" && draft.kind === "components" && (config ? DISPLACEMENT_VALUES : COMPONENT_VALUES).includes(action.value) && config?.components[draft.active].kind !== "fixed") {
+  if (action.type === "component" && draft.kind === "components" && (config ? displacementChoices(config.components[draft.active]) : COMPONENT_VALUES).includes(action.value) && config?.components[draft.active].kind !== "fixed") {
     const values: [number | null, number | null] = [...draft.values]; values[draft.active] = action.value;
     return { ...state, draft: { ...draft, values, active: draft.active === 0 && values[1] === null ? 1 : draft.active } };
   }

@@ -1,6 +1,19 @@
 import { displacementBetween } from "../math/displacement";
 import type { Vector2 } from "../math/vectors";
-import type { DisplacementStep, ExploreStep } from "./exploreLessonSpec";
+import type { AdditionDiscoveryStep, DisplacementStep, ExploreStep } from "./exploreLessonSpec";
+import type { VectorAdditionScene } from "../math/vectorAdditionScene";
+
+/** Fixed trusted narrative; mathematical substitutions come from validated scenes. */
+export function additionDiscoveryExplanation(step: AdditionDiscoveryStep, scene: VectorAdditionScene) {
+  if (step.explanation.template === "addition-head-to-tail-v1") return {
+    introduction: "Place the second displacement at the end of the first. The resultant joins the initial and final positions.",
+    conclusion: `Add corresponding components: ${pair(scene.u)} + ${pair(scene.v)} = ${pair(scene.resultant)}. The resultant gives the same final change in position.`,
+  };
+  return {
+    introduction: "Changing the order changes the construction, but not the resultant. Opposite displacements return to the start.",
+    conclusion: "Component-wise addition is commutative because real-number addition is commutative. Opposite components sum to zero: the journey can move outward and return even though its resultant is the zero vector.",
+  };
+}
 
 const WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 const pair = (point: Readonly<Vector2>) => `(${point.x}, ${point.y})`.replaceAll("-", "−");

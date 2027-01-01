@@ -1,5 +1,184 @@
 # Learning architecture
 
+## Vector Addition capability — GE-005.3
+
+GE-005.2's bounded contract and GE-A01–GE-A11 are project-owner approved.
+GE-005.3 implements the capabilities below for isolated experimental fixtures.
+Targeted owner fixture acceptance is recorded below; this is not a complete Vector
+Addition lesson, publication authorization or comprehensive accessibility acceptance.
+The earlier four-family GE-D02 implementation record remains historical. This
+explicitly authorized extension adds two families in version two without changing version one.
+
+### Approved GE-A01–GE-A11 decisions
+
+| Decision | Approved requirement | Implementation and outstanding verification |
+| --- | --- | --- |
+| GE-A01 | Schema version 2 adds addition while preserving version-one documents, contracts, validation semantics and numerical policies. | Strict version dispatch; old four families retain their fields and −3…3 selector. |
+| GE-A02 | Reuse vector arithmetic, planes, transforms, primitives, numerical controls, playback, feedback and progression; no replacement learning engine or duplicated mathematical operations. | Addition adapts derived endpoints to the existing component reducer/preview/Check composition and sequence. |
+| GE-A03 | One pure deterministic scene derives intermediate/final positions, resultant, reversed construction and submitted endpoint using trusted math. | `vectorAdditionScene` and `additionPredictionScene`; finite derived geometry, immutable copies and independent mathematical tests. |
+| GE-A04 | One prediction family supports horizontal, general signed and cancellation examples; retain previews, immutable submissions, delayed feedback, retry, Reset and Continue. | `VectorAdditionPrediction` reuses `GroupBChallenge`; incorrect answers retain their actual endpoints. Targeted owner fixture acceptance is recorded below; broader native/device verification remains pending. |
+| GE-A05 | One discovery family supports the two trusted head-to-tail and commutativity/cancellation templates with a shared scene/figure. | `VectorAdditionDiscovery`, one SVG figure and a bounded composition on the existing playback clock. |
+| GE-A06 | Option D: operand integers −3…3; resultant integers −6…6; seven distinct configurable integers per editable component in −6…6; independent lists; fixed zero; derive correct answers and require availability; preserve authored order and version-one selection. | Strict seven-item tuples plus uniqueness checks, separate active-component choices and independently derived solvability. Zero remains distinct from unanswered. |
+| GE-A07 | Preserve the equal-scale [−8,8]² plane, trusted transforms, 4.0 units/second, distance-based linear motion, interruption and reduced motion; zero resultant must not suppress nonzero outward/return movement. | Same plane preset and speed helper; each construction segment has its own distance on one timeline. Reading holds are independent 650 ms phases. |
+| GE-A08 | Validate operands, results, selectors, templates, relationships, every permitted endpoint and both orders; reject instead of correcting, clipping or clamping. | Exhaustive permitted submissions, both intermediate positions and conservative graphical containment; no domain overrides. |
+| GE-A09 | Discoveries reference earlier validated prediction configurations: one for head-to-tail; distinct ordinary and opposite-vector challenges for comparison. Preserve GE-005.2 prerequisites. | Earlier-only same-document prediction references; no learner-attempt dependencies, discovery chains, future or cross-document references. |
+| GE-A10 | First addend teal, second violet, prediction/resultant blue, target orange, support slate; evaluation green/red only; retain identities across construction order and provide non-color distinctions. | Identity-based colors, u/v labels, dashed second addend, numerical/MathML alternatives; physical/assistive verification pending. |
+| GE-A11 | Invalid mathematics or clipped essential graphics fail. Label collisions are visual-readiness warnings admitted to isolated previews, requiring documented human clearance before publication. Never offset mathematical endpoints for readability. | Shared conservative label layout merges coincident identities. Normal rendering blocks unresolved warnings; only an explicit development preview admits them and lists warnings. No publication-clearance workflow is implemented. |
+
+### Final version-two generation contract
+
+Source of truth: [strict schemas and inferred TypeScript types](../lib/activities/exploreLessonSpec.ts).
+Version two preserves lesson identity/objectives/revision fields and supports the
+four unchanged version-one types plus:
+
+- `vector-addition-prediction`: `start`, exactly two ordered `addends`, `answer`,
+  `hint`, `visualization: "vector-addition-v1"`, and trusted `explanation.template`.
+  Common fields remain `id`, `title`, `question`, `objectiveIds`.
+- `answer.components`: horizontal then vertical; each is either
+  `{ "kind": "editable", "choices": [seven distinct integers] }` or
+  `{ "kind": "fixed", "value": 0 }`. `answer.notation` is `pair` or `column`.
+  At least one component must be editable. Lists are independent, may be
+  nonconsecutive and preserve authored order. Missing values are runtime `null`,
+  never implicitly zero. The active component uses one existing seven-tile strip.
+- Prediction templates: `addition-horizontal-v1` requires horizontal operands,
+  editable horizontal/fixed-zero vertical input and pair notation;
+  `addition-components-v1` supports general signed/zero-addend cases with compatible
+  fixed-zero components; `addition-cancellation-v1` requires nonzero opposite
+  addends, both components editable, zero available in both lists and column notation.
+- `vector-addition-discovery` has common fields, the same visualization preset,
+  and either `{ "template": "addition-head-to-tail-v1", "referenceStepId": "..." }`
+  or `{ "template": "addition-commutativity-cancellation-v1", "referenceStepId": "...",
+  "cancellationStepId": "..." }`. Referenced steps must be earlier addition predictions.
+  The ordinary comparison requires distinct nonzero addends and a nonzero resultant;
+  the separate cancellation reference requires nonzero opposite addends.
+
+Operands are integer component pairs within −3…3. Starting positions are integer
+coordinates. The trusted scene derives B = A + u, C = B + v, r = u + v,
+D = A + v, and submitted P = A + w. Authored targets, answer keys, TeX/HTML,
+timing, precision, color, transformation or domain overrides are not supported.
+Every fixed component must agree with the derived zero result; every editable
+correct component must be in its choices.
+
+The fixed plane remains [−8,8]² with one unit of mathematical margin: A, B, C, D,
+both construction orders and all permitted prediction endpoints must lie in
+[−7,7]². Two editable components require 49 endpoint checks; one requires seven.
+Marker/arrowhead envelopes and label boxes must remain inside the SVG. Equal
+scaling never changes during preview, submission or retry. Straight segment
+interiors stay within the convex endpoint bounds. Label placement uses conservative
+font envelopes, not a proof of browser/font collision freedom; unresolved fallback
+placements remain warnings requiring human review. Full preview sweeps are reserved
+for runtime label placement without changing coordinates.
+
+Unknown fields, versions, presets and templates are rejected. The existing document
+budgets remain: 1–32 steps and objectives, text at most 1,000 characters, IDs at
+most 80 characters with the existing syntax, 64 KiB compact UTF-8 JSON, depth 12,
+and 5,000 nodes. No universal lesson length is imposed. Generated questions/hints
+and educational quality still require human review; validation is not educational approval.
+
+### Shared execution and experimental fixtures
+
+The [pure scene](../lib/math/vectorAdditionScene.ts),
+[bounded timeline composition](../lib/animation/vectorAdditionPlayback.ts) and
+[shared figure](../components/lessons/vectors/VectorAdditionFigure.tsx) are separate
+from lesson progression. Prediction reuses `useDisplacementPreview`, immutable
+component submissions, `useExploreReveal`, feedback and explicit Continue.
+Selecting a complete draft previews the resultant while the learner stays at A;
+Check captures the selected values even during preview and moves to the actual
+submitted P. Feedback follows movement. Retry retains choices and restores A;
+Reset clears editable input and cancels playback. Workspace interruptions settle
+through existing hooks. Zero prediction has no directional movement/arrowhead.
+
+Discovery A constructs u then v and reveals the resultant. Discovery B compares
+both orders of the familiar ordinary example, then constructs the familiar
+cancellation example. It uses one figure, one playback clock, Replay and Continue.
+Real-number component addition supplies the commutativity reasoning; the examples
+illustrate it rather than proving a universal statement. Reduced motion and
+interruptions preserve complete final geometry plus equations/text sufficient
+without watching the full animation. Nonzero cancellation segments are retained.
+
+Development-only fixtures, not a published lesson:
+
+- [Ordinary fixture](../dev/fixtures/vector-addition-ordinary.json):
+  (3,0) + (2,2) = (5,2), then head-to-tail discovery.
+  Preview: `/_dev/vector-addition/ordinary`.
+- [Cancellation fixture](../dev/fixtures/vector-addition-cancellation.json):
+  ordinary reference, (3,−2) + (−3,2) = (0,0), then order/cancellation discovery.
+  Preview: `/_dev/vector-addition/cancellation`.
+
+The existing generated nine-step preview remains available unchanged. Route
+registration occurs only for Astro `dev`; production output must contain neither
+addition fixtures nor experimental routes. Both existing lesson JSON documents,
+Math and Transformer remain unchanged. No dependencies, AI APIs, full addition
+lesson or alternative animation controller are introduced.
+
+Beyond the eight owner-reported targeted fixture checks below, outstanding
+verification includes comprehensive desktop/mobile/iPhone/iPad native interaction
+and scrolling, specific label clearance, keyboard/focus behavior, VoiceOver, forced
+colors, system reduced motion and formal accessibility review. Passing automated
+tests does not establish that acceptance. Publication needs educational approval
+and resolution or documented clearance of visual warnings.
+
+Automated GE-005.3 verification: 2,484 tests across 74 files passed, including
+all 2,401 bounded operand-vector pairs in the pure scene, all 49 submitted vectors
+for each distinct fixture challenge, selector/reference rejection, lifecycle and
+both existing version-one lesson regressions. Production build passed; experimental
+route/fixture identifiers were absent from the output. The development Astro page
+also compiled using the installed compiler. Tracked/untracked whitespace and
+relevant local documentation links passed. Browser automation was unavailable
+during implementation; subsequent owner acceptance is separately recorded below.
+No comprehensive physical-device or assistive-technology acceptance is recorded.
+Exhaustive fixture validation reports two aggregated label-readiness warnings in
+the ordinary fixture (u/v labels in `combine`) and four in the cancellation fixture
+(u/v labels in both prediction steps). These concern some permitted predictions,
+not invalid mathematical endpoints or clipped essential graphics. They are listed
+in each development preview and require human review/clearance before publication.
+
+### Final engineering review and development checkpoint
+
+The project owner reports **eight targeted fixture checks passed, zero failed,
+zero pending**, with no additional improvements requested. This is owner-reported
+targeted fixture acceptance, separate from automated verification, comprehensive
+accessibility certification and publication authorization. The aggregate report
+does not identify the individual numerical configurations inspected; it therefore
+does not clear the specific label findings below.
+
+The final source review covers the approved 30-file scope against GE-D01–GE-D12
+and GE-A01–GE-A11. It found no blocking engineering defect: strict version dispatch,
+independent mathematical derivation, immutable submissions, constant-speed
+playback, explicit progression and development-only fixture isolation are retained.
+Both version-one lesson documents, Math, Transformer and dependency files remain
+unchanged. This preservation checkpoint introduces no further functionality or
+visual improvements and does not authorize complete-lesson generation or publication.
+Fresh checkpoint verification passed: 2,484 tests across 74 files, production
+build, tracked/untracked whitespace, relevant local documentation links and
+production exclusion of the experimental fixtures/routes. The checkpoint remains
+development-only acceptance; no publication clearance is recorded.
+
+### Exact outstanding label-readiness configurations
+
+The following are reproducible conservative label-solver fallbacks in the static
+prediction/submission geometry used by validation. They are **outstanding visual
+readiness findings**, not invalid endpoints or proven browser glyph overlaps.
+Every start is A = (0,0), so the submitted endpoint P equals the listed vector w.
+
+| Fixture and step | Fixed reference geometry | Submitted w causing fallback | Label |
+| --- | --- | --- | --- |
+| Both fixtures, `combine` | u = (3,0), v = (2,2), C = (5,2) | (2,−2), (4,−3) | u |
+| Both fixtures, `combine` | Same ordinary reference | (5,3) | v |
+| Cancellation fixture, `cancel` | u = (3,−2), v = (−3,2), C = (0,0) | (0,−3), (0,−2), (0,−1), (1,−3), (1,−2), (1,−1), (2,−3), (2,−2), (2,−1), (3,−1) | u and v |
+| Cancellation fixture, `cancel` | Same cancellation reference | (1,0), (3,−3) | v only |
+
+Thus `combine` has three warned submitted configurations in each fixture;
+`cancel` has twelve. The earlier two/four counts describe **deduplicated warning
+messages per fixture**, not numbers of submitted configurations. No fallback was
+reported for the incomplete-draft reference layouts or completed discovery layouts
+(ordinary u→v, ordinary v→u, cancellation u→v) in this enumeration. Animated
+retargeting sweeps were not exhaustively visually certified by this static check.
+The underlying endpoints and all proposed choices remain mathematically valid.
+Warnings remain visible in the isolated preview and block the normal rendering
+boundary; their specific configurations need documented human review before
+publication. The eight-check acceptance report is not evidence of that clearance.
+
 ## Generative Explore decisions
 
 GE-D01–GE-D12 are project-owner approved, December 18, 2026, for

@@ -2,7 +2,12 @@ import { addVectors, clampCoordinate, type Vector2 } from "../math/vectors";
 import { displacementBetween, displacementReveal } from "../math/displacement";
 
 export const DISPLACEMENT_VALUES = Object.freeze([-3, -2, -1, 0, 1, 2, 3]);
-export type ComponentSetting = Readonly<{ kind: "editable" }> | Readonly<{ kind: "fixed"; value: number }>;
+export type ComponentSetting = Readonly<{ kind: "editable"; choices?: readonly number[] }> | Readonly<{ kind: "fixed"; value: number }>;
+/** Runtime selection policy; version-one schema cannot author the optional list. */
+export function displacementChoices(setting: ComponentSetting): readonly number[] {
+  if (setting.kind === "fixed") return DISPLACEMENT_VALUES.includes(setting.value) ? [setting.value] : [];
+  return setting.choices ?? DISPLACEMENT_VALUES;
+}
 export interface DisplacementPair {
   readonly id: string;
   readonly start: Readonly<Vector2>;
@@ -84,7 +89,8 @@ export function initialDisplacementValues(config: DisplacementActivityConfig): [
   }
   const answer = [expected.x, expected.y];
   for (const [index, setting] of config.components.entries()) {
-    if (!DISPLACEMENT_VALUES.includes(answer[index]) || (setting.kind === "fixed" && setting.value !== answer[index])) throw new RangeError("The authored displacement must be selectable and agree with fixed components.");
+    const choices = displacementChoices(setting);
+    if (!choices.length || !choices.every(Number.isFinite) || new Set(choices).size !== choices.length || !choices.includes(answer[index])) throw new RangeError("The authored displacement must be selectable and agree with fixed components.");
   }
   return config.components.map(c => c.kind === "fixed" ? c.value : null) as [number | null, number | null];
 }
@@ -94,7 +100,7 @@ export function initialDisplacementValues(config: DisplacementActivityConfig): [
 export function displacementDraftVector(config: DisplacementActivityConfig, values: readonly (number | null)[]): Readonly<Vector2> | null {
   if (values.length !== 2 || !values.every((v, i) => {
     const setting = config.components[i];
-    return v !== null && DISPLACEMENT_VALUES.includes(v) && (setting.kind === "editable" || v === setting.value);
+    return v !== null && displacementChoices(setting).includes(v);
   })) return null;
   return Object.freeze({ x: values[0]!, y: values[1]! });
 }

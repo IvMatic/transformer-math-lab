@@ -202,4 +202,14 @@ describe("Retargetable displacement preview through shared playback",()=>{
     }
     expect(renderToStaticMarkup(actual.createElement(Example))).toBe('<div>Preview</div>');
   });
+  it("retargets wider addition predictions using displayed distance and retains cleanup",()=>{
+    const h=harness();h.select({x:6,y:-6});
+    expect(h.duration()).toBeCloseTo(Math.hypot(6,-6)*250,10);
+    closeVector(h.frame(h.duration()/2).preview?.vector,{x:3,y:-3});
+    const retargeted=h.select({x:-6,y:6});
+    closeVector(retargeted.preview?.from,{x:3,y:-3});
+    expect(h.duration()).toBeCloseTo(Math.hypot(-9,9)*250,10);
+    h.suspend(true);expect(h.commit().preview).toBeUndefined();
+    h.unmount();expect(h.media.size+h.visibility.size+h.mutations.size).toBe(0);
+  });
 });
